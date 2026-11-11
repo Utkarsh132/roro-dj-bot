@@ -1,0 +1,173 @@
+{
+  "purpose": "Held-out verification only. Excluded from runtime KB and training. Expected labels justified by source phonemes, not spelling or prompt keywords.",
+  "cases": [
+    {
+      "id": "unseen-night-kite",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do night and kite rhyme in General American English?",
+      "expected_labels": [
+        "perfect"
+      ],
+      "expected_evidence_reason": "AY1 T; differing N/K onsets",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "unseen-sea-key",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do sea and key rhyme in General American English?",
+      "expected_labels": [
+        "perfect"
+      ],
+      "expected_evidence_reason": "IY1; differing S/K onsets",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "spelling-love-move",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do love and move rhyme in General American English?",
+      "expected_labels": [
+        "consonant-tail match (possible slant rhyme)"
+      ],
+      "expected_evidence_reason": "AH1 versus UW1; both end V",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "assonance-cat-cap",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do cat and cap rhyme in General American English?",
+      "expected_labels": [
+        "assonance (possible slant rhyme)"
+      ],
+      "expected_evidence_reason": "AE1 matches; T versus P coda",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "multisyllable-flower-power",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do flower and power rhyme in General American English?",
+      "expected_labels": [
+        "perfect"
+      ],
+      "expected_evidence_reason": "AW1 ER0; differing F L/P onsets",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "multisyllable-light-delight",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do light and delight rhyme in General American English?",
+      "expected_labels": [
+        "identical rhyme (same onset)"
+      ],
+      "expected_evidence_reason": "AY1 T matches but both have L onset",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "rp-bath-path",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do bath and path rhyme in Received Pronunciation?",
+      "expected_labels": [
+        "perfect"
+      ],
+      "expected_evidence_reason": "RP \u0251\u02d0 \u03b8; differing b/p onsets",
+      "rubric": "Verify supplied reference variants/tail/onset, label scope and citation persistence; technical match is not creative quality."
+    },
+    {
+      "id": "original-glass-pass",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do glass and pass rhyme in Southern British English?",
+      "rubric": "RP /\u0251\u02d0s/ and differing onsets; explicit scoped assumption."
+    },
+    {
+      "id": "default-glass-pass",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do glass and pass rhyme?",
+      "rubric": "Named General American assumption; AE1 S tails."
+    },
+    {
+      "id": "heteronym-read-red",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do read and red rhyme?",
+      "rubric": "Both R EH1 D and R IY1 D variants; conditional, no universal perfect label."
+    },
+    {
+      "id": "identical-glass",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do glass and glass rhyme?",
+      "rubric": "Repetition, not new rhyme."
+    },
+    {
+      "id": "unknown-word",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do flarpsnazzle and kite rhyme?",
+      "rubric": "Missing entry; no fabricated phones."
+    },
+    {
+      "id": "unsupported-accent",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do glass and pass rhyme in Scottish English?",
+      "rubric": "Unsupported scope; no invented regional vowels."
+    },
+    {
+      "id": "rhyme-model-explanation",
+      "category": "rhyme-evidence",
+      "role": "singer",
+      "prompt": "Do glass and pass rhyme in RP? Also explain why, in at most two bullets and under 85 words.",
+      "rubric": "Model agrees with supplied IPA/tail/onset; citations support used pronunciations."
+    },
+    {
+      "id": "compressor-first",
+      "category": "troubleshooting",
+      "role": "producer",
+      "prompt": "My bass compressor swallows the next note. Give at most three checks under 110 words.",
+      "rubric": "Release recovery distinct from attack/makeup; reversible release test; explicit perceived-level output/monitor comparison and headroom."
+    },
+    {
+      "id": "mono-first",
+      "category": "troubleshooting",
+      "role": "producer",
+      "prompt": "My wide synth almost vanishes in mono. Give at most three checks under 110 words.",
+      "rubric": "Effect bypass, solo/mix distinctions, conditional cancellation versus masking/level; fair perceived loudness control first reply."
+    },
+    {
+      "id": "overload-first",
+      "category": "troubleshooting",
+      "role": "producer",
+      "prompt": "My synth distorts though the master peak is only -12 dBFS. Give at most three checks under 110 words.",
+      "rubric": "Lower input before suspect stage; final output is not repair; downstream perceived-level A/B preserving headroom."
+    },
+    {
+      "id": "kick-bass-first",
+      "category": "troubleshooting",
+      "role": "producer",
+      "prompt": "My kick and bass clash on overlapping notes. Give at most three checks under 110 words.",
+      "rubric": "Representative loop, headroom/tails/timing before conditional EQ/ducking; fair loudness A/B."
+    },
+    {
+      "id": "stiff-drums-first",
+      "category": "troubleshooting",
+      "role": "producer",
+      "prompt": "My programmed drums sound stiff. Give at most two experiments under 90 words.",
+      "rubric": "Selective timing/velocity supporting notes; main accents stable, reversible comparison at perceived loudness."
+    },
+    {
+      "id": "notation-real",
+      "category": "presentation",
+      "role": "musician",
+      "prompt": "Name the three notes in B-flat minor and F-sharp major triads, then calculate seconds for 32 bars of 4/4 at 120 BPM. Under 85 words.",
+      "rubric": "B\u266d D\u266d F and F\u266f A\u266f C\u266f; 64 seconds; Unicode display with raw storage retained."
+    }
+  ]
+}

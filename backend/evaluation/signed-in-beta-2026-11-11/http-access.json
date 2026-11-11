@@ -1,0 +1,102 @@
+{
+  "schema": "roro.local-beta-http-summary.v1",
+  "status": "PASS",
+  "passed": 17,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "no_per_account_invites",
+      "status": "PASS",
+      "grant_count": 0
+    },
+    {
+      "check": "anonymous_denied",
+      "status": "PASS",
+      "status_code": 401
+    },
+    {
+      "check": "owner_A_website_login",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "owner_B_website_login",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "owner_A_copilot_without_invite",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "owner_B_copilot_without_invite",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "owner_history_content_and_citations",
+      "status": "PASS",
+      "status_code": 200,
+      "message_count": 2,
+      "citation_count": 1
+    },
+    {
+      "check": "foreign_history_denied",
+      "status": "PASS",
+      "status_code": 404
+    },
+    {
+      "check": "foreign_cancel_denied",
+      "status": "PASS",
+      "status_code": 404
+    },
+    {
+      "check": "foreign_steering_denied",
+      "status": "PASS",
+      "status_code": 404
+    },
+    {
+      "check": "missing_csrf_denied",
+      "status": "PASS",
+      "status_code": 403
+    },
+    {
+      "check": "own_expiry_session_website_login",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "expiry_session_initially_authorized",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "only_own_new_session_expired",
+      "status": "PASS",
+      "affected_rows": 1
+    },
+    {
+      "check": "expired_session_denied",
+      "status": "PASS",
+      "status_code": 401
+    },
+    {
+      "check": "other_own_session_remains_authorized",
+      "status": "PASS",
+      "status_code": 200
+    },
+    {
+      "check": "accepted_chat_data_unchanged",
+      "status": "PASS",
+      "table_count": 3
+    }
+  ],
+  "cleanup_complete": true,
+  "model_requests": 0,
+  "production_access": false,
+  "browser_cookies_used": false,
+  "local_loopback_secure_cookie_transport_exception": true,
+  "original_data_used": false,
+  "expiry_mutations": 1
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "roro.signed-in-beta-preservation.v1",
+  "date": "2026-11-11",
+  "status": "PASSED",
+  "normal_website_process_preserved": true,
+  "normal_model_process_epoch_settings_preserved": true,
+  "normal_API_configuration_restored": true,
+  "normal_API_loaded_fingerprint": "a7769746dea191fc",
+  "original_SQLite_row_snapshots_unchanged": true,
+  "original_website_postgres_redis_media_not_used_as_fixtures": true,
+  "full_original_media_hash_comparison": false,
+  "candidate_API_website_stopped": true,
+  "new_beta_website_database_and_two_users_removed": true,
+  "new_beta_redis_logical_database_empty": true,
+  "active_beta_copilot_database_retired": true,
+  "synthetic_only_private_backups_retained_outside_release": true,
+  "prior_R7_synthetic_fixtures_preserved": true,
+  "production_access": false
+}

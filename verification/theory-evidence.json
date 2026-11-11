@@ -1,0 +1,270 @@
+{
+  "response": {
+    "session_id": "fixture-theory",
+    "reply": "B♭ minor is B♭, D♭, F. The 32 bars last 80 seconds; reserve the final phrase for a transition.",
+    "role": "musician",
+    "profile": {
+      "role": "musician",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "provider": "fixture",
+    "suggested_actions": [],
+    "sources": [
+      {
+        "title": "Existing citation",
+        "marker": "[KB1]",
+        "kind": "knowledge",
+        "url": "https://example.com/music"
+      }
+    ],
+    "quality": {
+      "status": "fallback",
+      "retry_count": 1,
+      "rule_ids": [
+        "theory.duration"
+      ],
+      "advisory_ids": [],
+      "retry_reason_ids": [
+        "theory.duration"
+      ],
+      "buffered": true
+    },
+    "performance": {
+      "validation_ms": 0.5
+    },
+    "tool_evidence": [
+      {
+        "id": "chord-1",
+        "operation": "chord_tones",
+        "inputs": {
+          "root": "Bb",
+          "quality": "minor"
+        },
+        "output": {
+          "notes": [
+            "Bb",
+            "Db",
+            "F"
+          ],
+          "is_supported": true,
+          "optional": null
+        },
+        "units": {},
+        "assumptions": [],
+        "supported_scope": "Root-position supported triad spelling.",
+        "tool_version": "rorodj-theory/1",
+        "status": "success",
+        "display": "B♭ minor: B♭, D♭, F.",
+        "clarification": null
+      },
+      {
+        "id": "duration-1",
+        "operation": "duration",
+        "inputs": {
+          "bars": "32",
+          "bpm": "96",
+          "meter": "4/4"
+        },
+        "output": {
+          "quarter_note_equivalents": "128",
+          "seconds": "80",
+          "rounded": false,
+          "nested": {
+            "raw_key": 0.5
+          }
+        },
+        "units": {
+          "seconds": "seconds",
+          "quarter_note_equivalents": "quarter notes"
+        },
+        "assumptions": [
+          "BPM counts quarter notes."
+        ],
+        "supported_scope": "Quarter-note tempo with explicit meter.",
+        "tool_version": "rorodj-theory/1",
+        "status": "success",
+        "display": "32 bars in 4/4 at quarter-note BPM 96 = 128 quarter notes = 80 seconds.",
+        "clarification": null
+      },
+      {
+        "id": "duration-2",
+        "operation": "duration",
+        "inputs": {
+          "bars": "32"
+        },
+        "output": {},
+        "units": {},
+        "assumptions": [],
+        "supported_scope": "Tempo and meter are required.",
+        "tool_version": "rorodj-theory/1",
+        "status": "clarification_needed",
+        "display": "Duration needs the tempo and meter.",
+        "clarification": "Which quarter-note BPM and meter should I use?"
+      },
+      {
+        "id": "chord-2",
+        "operation": "chord_tones",
+        "inputs": {
+          "chord": "Bb13#11"
+        },
+        "output": {},
+        "units": {},
+        "assumptions": [],
+        "supported_scope": "Extensions are outside the supported triad scope.",
+        "tool_version": "rorodj-theory/1",
+        "status": "unsupported",
+        "display": "Bb13#11 is unsupported. <script>bad()</script> remains inert text.",
+        "clarification": null
+      }
+    ]
+  },
+  "legacy_response": {
+    "session_id": "fixture-theory",
+    "reply": "B♭ minor is B♭, D♭, F. The 32 bars last 80 seconds; reserve the final phrase for a transition.",
+    "role": "musician",
+    "profile": {
+      "role": "musician",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "provider": "fixture",
+    "suggested_actions": [],
+    "sources": [
+      {
+        "title": "Existing citation",
+        "marker": "[KB1]",
+        "kind": "knowledge",
+        "url": "https://example.com/music"
+      }
+    ]
+  },
+  "history": {
+    "profile": {
+      "role": "musician",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fixture question",
+        "sources": []
+      },
+      {
+        "role": "assistant",
+        "content": "B♭ minor is B♭, D♭, F. The 32 bars last 80 seconds; reserve the final phrase for a transition.",
+        "sources": [
+          {
+            "title": "Existing citation",
+            "marker": "[KB1]",
+            "kind": "knowledge",
+            "url": "https://example.com/music"
+          }
+        ],
+        "tool_evidence": [
+          {
+            "id": "chord-1",
+            "operation": "chord_tones",
+            "inputs": {
+              "root": "Bb",
+              "quality": "minor"
+            },
+            "output": {
+              "notes": [
+                "Bb",
+                "Db",
+                "F"
+              ],
+              "is_supported": true,
+              "optional": null
+            },
+            "units": {},
+            "assumptions": [],
+            "supported_scope": "Root-position supported triad spelling.",
+            "tool_version": "rorodj-theory/1",
+            "status": "success",
+            "display": "B♭ minor: B♭, D♭, F.",
+            "clarification": null
+          },
+          {
+            "id": "duration-1",
+            "operation": "duration",
+            "inputs": {
+              "bars": "32",
+              "bpm": "96",
+              "meter": "4/4"
+            },
+            "output": {
+              "quarter_note_equivalents": "128",
+              "seconds": "80",
+              "rounded": false,
+              "nested": {
+                "raw_key": 0.5
+              }
+            },
+            "units": {
+              "seconds": "seconds",
+              "quarter_note_equivalents": "quarter notes"
+            },
+            "assumptions": [
+              "BPM counts quarter notes."
+            ],
+            "supported_scope": "Quarter-note tempo with explicit meter.",
+            "tool_version": "rorodj-theory/1",
+            "status": "success",
+            "display": "32 bars in 4/4 at quarter-note BPM 96 = 128 quarter notes = 80 seconds.",
+            "clarification": null
+          },
+          {
+            "id": "duration-2",
+            "operation": "duration",
+            "inputs": {
+              "bars": "32"
+            },
+            "output": {},
+            "units": {},
+            "assumptions": [],
+            "supported_scope": "Tempo and meter are required.",
+            "tool_version": "rorodj-theory/1",
+            "status": "clarification_needed",
+            "display": "Duration needs the tempo and meter.",
+            "clarification": "Which quarter-note BPM and meter should I use?"
+          },
+          {
+            "id": "chord-2",
+            "operation": "chord_tones",
+            "inputs": {
+              "chord": "Bb13#11"
+            },
+            "output": {},
+            "units": {},
+            "assumptions": [],
+            "supported_scope": "Extensions are outside the supported triad scope.",
+            "tool_version": "rorodj-theory/1",
+            "status": "unsupported",
+            "display": "Bb13#11 is unsupported. <script>bad()</script> remains inert text.",
+            "clarification": null
+          }
+        ]
+      }
+    ]
+  },
+  "legacy_history": {
+    "profile": {
+      "role": "musician",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "Old unchanged answer"
+      }
+    ]
+  }
+}

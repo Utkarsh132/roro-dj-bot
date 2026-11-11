@@ -1,0 +1,51 @@
+# Temporary HTTPS on a hostname that already resolves to this droplet.
+#
+# WHY THIS EXISTS: session cookies carry the Secure attribute whenever
+# NODE_ENV=production (src/lib/auth.ts), and browsers discard Secure cookies
+# received over plain HTTP. Served over http://<ip>, signup and login therefore
+# *succeed on the server* — the account row and the session row are both
+# written — and then the browser throws the cookie away, so the user lands back
+# on a signed-out page and reasonably concludes that signup is broken.
+#
+# The fix is a real certificate, not a weaker cookie. Turning Secure off would
+# ship session tokens in cleartext to every network between the user and the
+# droplet, which is a far worse bug than the one it papers over.
+#
+# sslip.io and nip.io answer <anything>.<ip>.sslip.io with that IP, so a
+# hostname pointing here already exists and Let's Encrypt can validate it —
+# without touching GoDaddy DNS. This is a stopgap for testing authenticated
+# flows before the real domain is pointed; deploy/Caddyfile is the production
+# configuration and takes over as soon as roromusic.de resolves here.
+#
+#   RORO_CADDYFILE=./deploy/Caddyfile.host
+#   RORO_DOMAIN=64.226.74.113.sslip.io
+#   APP_URL=https://64.226.74.113.sslip.io
+
+{
+	email {$RORO_TLS_EMAIL}
+}
+
+{$RORO_DOMAIN} {
+	log {
+		output stdout
+		format console
+	}
+
+	header -Server
+
+	# Server-Sent Events: no compression, no proxy buffering, or the stream
+	# stalls. Same reasoning as the other two Caddyfiles.
+	handle /api/events* {
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+		}
+	}
+}

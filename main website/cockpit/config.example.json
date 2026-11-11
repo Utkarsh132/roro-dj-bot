@@ -1,0 +1,43 @@
+{
+  "site": "https://roro-musik-preview.netlify.app",
+  "port": 7070,
+  "campaignStart": "2026-08-24",
+
+  "targets": {
+    "weeklyUnsubsidisedDeals": 5,
+    "producerRetention30d": 0.30,
+    "newsletterByWeek12": 700,
+    "producersByWeek12": 250
+  },
+
+  "connectors": {
+    "searchconsole": {
+      "enabled": true,
+      "siteUrl": "sc-domain:roro.de",
+      "clientId": "PASTE_CLIENT_ID.apps.googleusercontent.com",
+      "clientSecret": "PASTE_CLIENT_SECRET",
+      "refreshToken": "PASTE_REFRESH_TOKEN"
+    },
+    "ga4": {
+      "enabled": true,
+      "propertyId": "123456789",
+      "clientId": "PASTE_CLIENT_ID.apps.googleusercontent.com",
+      "clientSecret": "PASTE_CLIENT_SECRET",
+      "refreshToken": "PASTE_REFRESH_TOKEN"
+    },
+
+    "googleads": {
+      "enabled": false,
+      "customerId": "1234567890",
+      "developerToken": "",
+      "clientId": "",
+      "clientSecret": "",
+      "refreshToken": ""
+    },
+    "meta": {
+      "enabled": false,
+      "adAccountId": "",
+      "accessToken": ""
+    }
+  }
+}

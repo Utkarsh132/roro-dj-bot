@@ -1,0 +1,22 @@
+{
+  "schema": "roro.release-runtime-requirements.v1",
+  "release_id": "rorodj-signed-in-beta-20261111-r1",
+  "website_application_version": "0.1.0",
+  "worker_application_version": "0.1.0",
+  "app_worker_requirement": "Use the same immutable website image for both.",
+  "website_base_image_tag": "node:24-slim",
+  "api_base_image_tag": "python:3.12-slim",
+  "api_application_version": "0.1.0",
+  "website_lock_sha256": "8050949efa92aaf61443d1e58f504fb4b94e580a45691913bc1273ebda4d302c",
+  "embedded_client_lock_sha256": "553e8dfcc9d86314b81877eca90665b9f4c9e500844fe30b94c0f627671ad7ed",
+  "api_constraints_sha256": "387dc3b90c85fea6ed1b23b167e38db368956967bbb3f6340d57ba8bc3c0d957",
+  "inference_runtime_inspected": {
+    "python": "3.12.14",
+    "mlx": "0.32.3",
+    "mlx-lm": "0.32.0"
+  },
+  "model_revision": "549bd405037d98ba91de026f851569932fd73d3b",
+  "target_platform_and_built_image_digests": "Operator must verify and record before deployment.",
+  "externally_available": false,
+  "production_verified": false
+}

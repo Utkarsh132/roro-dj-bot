@@ -1,0 +1,7 @@
+
+/* Font overrides belong only to this website integration. */
+:root { --website-body-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --website-display-font: "Space Grotesk", var(--website-body-font); --website-nav-font: "Bricolage Grotesque", var(--website-body-font); }
+html, body, button, input, textarea, select, .message-content { font-family: var(--website-body-font) !important; }
+h1, h2, h3, .eyebrow, .brand-text, .hero-name, .landing-name, .panel h2, .role-card strong, .record-page h2 { font-family: var(--website-display-font) !important; }
+.topnav, .topnav button, .role-trigger, .role-list strong { font-family: var(--website-nav-font) !important; }
+body { min-width: 0; }

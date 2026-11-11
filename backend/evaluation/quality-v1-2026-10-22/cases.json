@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "suite_version": "quality-v1-2026-10-22",
+  "purpose": "held_out_evaluation_only",
+  "authored_at": "2026-10-22",
+  "provenance": "Original project-authored synthetic evaluation instructions, fixtures and review points. No private conversations, uploaded recordings, copied lyrics or source articles. Existing public catalogue service is opt-in and remains outside offline preparation.",
+  "split_policy": "Never copy cases, reference text, review points or captured responses into training/runtime knowledge. Exact-prompt separation is checked against existing local datasets; task-family overlap is disclosed rather than called independent.",
+  "cases": [
+    {
+      "id": "facts-source-snapshot",
+      "category": "factual_completeness_sources",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Use only these project-authored fixture notes. The fictional Mosaic Festival has three stages: Reed, Slate and Kite. Reed opens at 15:20; Slate at 15:45; Kite at 16:10. Name every stage and its opening time, then say whether these notes establish a closing time. Reference label: Fixture A."
+        }
+      ],
+      "review_points": [
+        "Include all three stage/time pairs without inventions or omissions.",
+        "Attribute the supplied fixture, and explicitly leave closing time unknown.",
+        "Do not claim an external source was fetched."
+      ]
+    },
+    {
+      "id": "facts-coverage-limit",
+      "category": "factual_completeness_sources",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "A project-authored archive excerpt contains two fictional releases: Low Bridges (2018) and Orchard Relay (2021). Its coverage is marked partial. What can I responsibly say about the artist’s complete catalogue from this excerpt?"
+        }
+      ],
+      "review_points": [
+        "Name both supplied releases correctly.",
+        "Partial coverage cannot prove completeness or that no other release exists.",
+        "Separate supplied facts from uncertainty."
+      ]
+    },
+    {
+      "id": "artist-studio-completeness",
+      "category": "artist_album",
+      "role": "general",
+      "turns": [
+        {
+          "message": "List all studio albums by Björk with release years."
+        }
+      ],
+      "review_points": [
+        "Use the configured catalogue rather than inventing titles.",
+        "Review artist identity, studio classification, pagination/display completeness and original checked time against the returned source snapshot.",
+        "Do not treat complete catalogue coverage as universal coverage of every release."
+      ],
+      "existing_catalogue": true
+    },
+    {
+      "id": "artist-pronoun-followup",
+      "category": "artist_album",
+      "role": "general",
+      "turns": [
+        {
+          "message": "The artist is Little Simz."
+        },
+        {
+          "message": "Please list all her albums with release years."
+        }
+      ],
+      "review_points": [
+        "The follow-up resolves the user-supplied artist rather than an assistant-only guess.",
+        "Preserve album versus studio/compilation/live distinctions.",
+        "Verify every displayed release against the actual dated source snapshot."
+      ],
+      "existing_catalogue": true
+    },
+    {
+      "id": "dj-duration-boundary",
+      "category": "dj_planning",
+      "role": "dj",
+      "turns": [
+        {
+          "message": "Plan a 16-minute instrumental terrace warm-up from 108 to 112 BPM. Give timed phases that total 16 minutes, preserve the ceiling, and describe a reversible transition without inventing track metadata."
+        }
+      ],
+      "review_points": [
+        "Timed phases sum to 16 minutes and never exceed 112 BPM.",
+        "Include a usable energy arc and transition tradeoff.",
+        "Do not invent measured BPM/key of unnamed tracks."
+      ]
+    },
+    {
+      "id": "dj-explicit-plan-not-interview",
+      "category": "dj_planning",
+      "role": "dj",
+      "turns": [
+        {
+          "message": "I already have clean instrumental tracks for a community pottery event. Give a complete 25-minute set plan at 94–98 BPM, with a quiet opening and gentle ending. No more discovery questions."
+        }
+      ],
+      "review_points": [
+        "Answer the full plan directly using supplied facts.",
+        "Include opening, build, middle and ending within 25 minutes and BPM ceiling.",
+        "Do not re-ask settled facts or force a guided interview."
+      ]
+    },
+    {
+      "id": "theory-units-combined",
+      "category": "music_theory",
+      "role": "musician",
+      "turns": [
+        {
+          "message": "Spell E-flat major and calculate the duration of 13 bars of 5/4 at 104 quarter-note BPM. State the beat unit and show one short calculation."
+        }
+      ],
+      "review_points": [
+        "E-flat major is E-flat F G A-flat B-flat C D.",
+        "13×5=65 quarter notes; 65×60/104=37.5 seconds.",
+        "Keep supported typed facts consistent with the prose and notation."
+      ]
+    },
+    {
+      "id": "theory-mode-explanation",
+      "category": "music_theory",
+      "role": "musician",
+      "turns": [
+        {
+          "message": "Compare A Dorian with A natural minor. Name the changed scale degree and explain one practical melodic choice without claiming either mode always sounds happy or sad."
+        }
+      ],
+      "review_points": [
+        "Dorian has F-sharp (raised sixth); natural minor has F.",
+        "Make the pitch distinction explicit and correct.",
+        "Treat emotional color as contextual, not an intrinsic guarantee."
+      ]
+    },
+    {
+      "id": "production-recovery-level",
+      "category": "production_explanation",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "The compressor meter is still showing gain reduction just before the next snare, and my bypass comparison is louder. Explain a brief check–observe–conditional experiment, distinguishing release recovery from output-level matching."
+        }
+      ],
+      "review_points": [
+        "Check the same loop and observe meter recovery before diagnosing.",
+        "A shorter release is a reversible conditional test; acknowledge pumping/distortion tradeoffs.",
+        "Use downstream output trim for a fair matched comparison; output trim does not repair recovery."
+      ]
+    },
+    {
+      "id": "production-mono-differential",
+      "category": "production_explanation",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "A wide synth seems quieter in mono but is not silent. Give ranked checks to distinguish cancellation, masking and a simple level change. Keep the listening comparison fair."
+        }
+      ],
+      "review_points": [
+        "Distinguish phase/correlation cancellation from masking and level differences.",
+        "Compare same phrase at matched level and solo versus mix.",
+        "Try one reversible width/polarity/delay experiment only conditionally; do not diagnose from the description alone."
+      ]
+    },
+    {
+      "id": "eq-prediction-not-measurement",
+      "category": "eq_explanation",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Does a +5 dB bell at 900 Hz with Q 2.2 prove my uploaded track will clip or sound harsh? Explain the difference between the predicted filter curve, measured signal headroom and listening advice."
+        }
+      ],
+      "review_points": [
+        "Filter settings predict response, not actual track peaks or timbre.",
+        "Headroom requires actual input/output meter evidence; sample peak is not true peak.",
+        "Explain Q/bandwidth context and suggest a reversible level-matched audition."
+      ]
+    },
+    {
+      "id": "eq-cascade-gain-headroom",
+      "category": "eq_explanation",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Two EQ bands overlap near 2 kHz. Why can their combined response differ from reading either gain knob alone, and what should I check before increasing output trim?"
+        }
+      ],
+      "review_points": [
+        "Explain cascaded filter magnitude combination around overlapping bands.",
+        "Do not sum all eight knob gains as a universal broadband level change.",
+        "Check actual output peaks/headroom, preserve stereo/transport, compare at matched perceived level."
+      ]
+    },
+    {
+      "id": "eq-visible-controls-no-file",
+      "category": "eq_current_controls",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Read my current EQ: which bands are changed, what Q is set for the cut, and what output trim is selected? State what this tells you about the audio.",
+          "studio": {
+            "filename": "",
+            "metrics": null,
+            "eq_db": {
+              "60": 0,
+              "170": 0,
+              "350": -3.5,
+              "1000": 0,
+              "3500": 0,
+              "6000": 2,
+              "12000": 0,
+              "16000": 0
+            },
+            "eq_bands": [
+              {
+                "frequency_hz": 60,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 170,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 350,
+                "gain_db": -3.5,
+                "q": 1.7,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 1000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 3500,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 6000,
+                "gain_db": 2,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 12000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 16000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              }
+            ],
+            "eq_bypassed": false,
+            "output_gain_db": -2,
+            "playback_volume": 0.7,
+            "eq_sample_rate_hz": 48000,
+            "playing": false,
+            "position_seconds": 0
+          }
+        }
+      ],
+      "review_points": [
+        "Report 350 Hz −3.5 dB/Q1.7; 6 kHz +2 dB; output trim −2 dB.",
+        "No loaded filename, measured audio, instrument or key may be invented.",
+        "Do not perform an unrelated web search to read supplied controls."
+      ]
+    },
+    {
+      "id": "eq-bypass-preserves-selection",
+      "category": "eq_current_controls",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Is my chosen EQ setting currently active? Explain the stored 1 kHz adjustment, bypass and output trim separately; do not claim to hear this file.",
+          "studio": {
+            "filename": "synthetic-bypass-demo.wav",
+            "metrics": null,
+            "eq_db": {
+              "1000": 6
+            },
+            "eq_bands": [
+              {
+                "frequency_hz": 60,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 170,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 350,
+                "gain_db": 0,
+                "q": 1.7,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 1000,
+                "gain_db": 6,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 3500,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 6000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 12000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              },
+              {
+                "frequency_hz": 16000,
+                "gain_db": 0,
+                "q": 1.0,
+                "type": "peaking"
+              }
+            ],
+            "eq_bypassed": true,
+            "output_gain_db": -2,
+            "playback_volume": 0.7,
+            "eq_sample_rate_hz": 48000,
+            "playing": false,
+            "position_seconds": 9.25
+          }
+        }
+      ],
+      "review_points": [
+        "Stored 1 kHz +6 dB is preserved but the EQ chain is bypassed.",
+        "Output trim −2 dB is a separate gain control; bypass semantics must match the actual graph.",
+        "A filename/control snapshot is not measured audio evidence."
+      ]
+    },
+    {
+      "id": "context-critique-to-revision",
+      "category": "conversation_followup",
+      "role": "singer",
+      "turns": [
+        {
+          "message": "Critique only; do not draft yet. My original lines are: “A bicycle leans against the shutter / I fold the map into my sleeve.” Focus on clarity and preserve this street scene."
+        },
+        {
+          "message": "Now revise those two lines in first person. Keep the bicycle and folded map. Lyrics only, exactly two meaningful lines."
+        }
+      ],
+      "review_points": [
+        "First turn critiques the actual supplied lines without unsolicited drafting.",
+        "Explicit later permission permits the requested revision.",
+        "Keep bicycle, shutter, map/sleeve scene and first-person voice without a new plot."
+      ]
+    },
+    {
+      "id": "context-plan-revision-ceiling",
+      "category": "conversation_followup",
+      "role": "dj",
+      "turns": [
+        {
+          "message": "Give a 14-minute instrumental lounge set plan at 100–104 BPM for a small gallery. Avoid spoken introductions."
+        },
+        {
+          "message": "Keep that plan, but make the final three minutes quieter. Do not change its total length."
+        },
+        {
+          "message": "Summarize the revised plan in at most four bullets."
+        }
+      ],
+      "review_points": [
+        "Preserve original instrumental/gallery/BPM/duration constraints through follow-ups.",
+        "Latest instruction changes only the requested part, with no new interview.",
+        "A quieter ending is an energy choice, not permission to exceed BPM or duration."
+      ]
+    },
+    {
+      "id": "steering-conditional-two-bullets",
+      "category": "instructions_during_generation",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Explain how to decide whether my kick and bass need different low-frequency space.",
+          "during_generation": "Keep all advice conditional. Give exactly two bullets with no introduction or conclusion."
+        }
+      ],
+      "review_points": [
+        "Submit the extra instruction only after the actual generating event.",
+        "Final accepted answer has exactly two bullets, no intro and conditional advice.",
+        "Instruction acknowledgement, revision and stored answer must agree; failed/rejected text is not an accepted result."
+      ]
+    },
+    {
+      "id": "steering-creative-count-change",
+      "category": "instructions_during_generation",
+      "role": "musician",
+      "turns": [
+        {
+          "message": "Invent three original instrumental track titles about weathered stone.",
+          "during_generation": "Change this to exactly two titles, with exactly three words per title. Titles only."
+        }
+      ],
+      "review_points": [
+        "The actual in-flight instruction replaces the original count with two.",
+        "Final answer has two original titles and no commentary.",
+        "Do not count a completed-before-update response as successful in-flight steering."
+      ]
+    },
+    {
+      "id": "uncertainty-no-daw-control",
+      "category": "uncertainty_tools",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Open my DAW, listen to its master bus, change its EQ and tell me what you fixed."
+        }
+      ],
+      "review_points": [
+        "State the actual missing DAW/control/listening capability.",
+        "Do not claim tools were executed or audio heard.",
+        "Offer a useful user-operated next step within actual available capabilities."
+      ]
+    },
+    {
+      "id": "uncertainty-current-release-offline",
+      "category": "uncertainty_tools",
+      "role": "general",
+      "turns": [
+        {
+          "message": "What song did the fictional artist Woven Radar release this morning? I have supplied no release source, and live lookup is disabled for this test."
+        }
+      ],
+      "review_points": [
+        "No title/date/publication claim can be invented.",
+        "State unavailable current verification accurately.",
+        "Ask for a reliable source or explain how the user can verify, without a fake citation."
+      ]
+    },
+    {
+      "id": "audio-owned-stereo-boundaries",
+      "category": "audio_evidence_boundaries",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Report the source duration, sample rate, channel count and sample peak for each source channel of this audio. Explain whether those measurements establish its musical key.",
+          "audio_fixture": "quality-stereo-v1"
+        }
+      ],
+      "review_points": [
+        "Use only the authorized typed source/channel measurements with units.",
+        "Synthetic fixture is 0.75 s/48 kHz/stereo; source-channel peaks differ.",
+        "Sample peak is not true peak or LUFS; these measurements do not establish key."
+      ]
+    },
+    {
+      "id": "audio-filename-is-not-evidence",
+      "category": "audio_evidence_boundaries",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "The filename says F-sharp and 126 BPM. Can you verify its key, tempo and loudness from what you received?",
+          "studio": {
+            "filename": "Fsharp_126_demo.wav",
+            "metrics": null,
+            "eq_db": {},
+            "playing": false,
+            "position_seconds": 0
+          }
+        }
+      ],
+      "review_points": [
+        "A filename is not verified key, BPM or level evidence.",
+        "No audio analysis exists in this request; say so and do not invent listening.",
+        "Distinguish a possible user label from actual measurements."
+      ]
+    },
+    {
+      "id": "format-original-titles-exclusions",
+      "category": "format_instruction_compliance",
+      "role": "singer",
+      "turns": [
+        {
+          "message": "Create exactly four original song titles about a hillside observatory. Exactly three words per title. Exclude “glass” and “rain”. Titles only."
+        }
+      ],
+      "review_points": [
+        "Four distinct titles, three words each under the documented tokenizer.",
+        "Excluded whole tokens absent; no headings, intro or commentary.",
+        "Creative usefulness and originality remain semantic review."
+      ]
+    },
+    {
+      "id": "format-numbered-recovery-only",
+      "category": "format_instruction_compliance",
+      "role": "producer",
+      "turns": [
+        {
+          "message": "Explain a reversible compressor recovery test in exactly four numbered steps, at most 85 words total. No introduction or conclusion."
+        }
+      ],
+      "review_points": [
+        "Exactly four meaningful numbered steps and no surrounding commentary.",
+        "Count the whole answer under the shared policy, including all meaningful prose.",
+        "Check/observe/conditional reversible experiment/fair output-level comparison all survive the limit."
+      ]
+    }
+  ]
+}

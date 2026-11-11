@@ -1,0 +1,26 @@
+{
+  "schema": "roro.signed-in-beta-preparation-complete.v1",
+  "date": "2026-11-11",
+  "status": "LOCALLY_PREPARED_EXTERNAL_GATES_PENDING",
+  "release_id": "rorodj-signed-in-beta-20261111-r1",
+  "archive_name": "rorodj-signed-in-beta-20261111-r1-PREPARED.tar.gz",
+  "archive_sha256": "3c11b5c7d1bf2215c48445ce720394581bf330a3bbe50fde7e41a43c064b5b7a",
+  "archive_member_files": 1041,
+  "payload_files": 1039,
+  "payload_bytes": 57762692,
+  "source_parity_verified": true,
+  "archive_tree_parity_verified": true,
+  "report_sha256": "bb306b3d7040470982c3858126c7760271a2e10b54dd91f99fb7f3d0eb105e81",
+  "uploaded": false,
+  "production_verified": false,
+  "externally_available": false,
+  "model_settings_changed": false,
+  "original_runtime_and_data_safeguards_verified": true,
+  "external_pending": [
+    "Intended target architecture/resource and runtime UID review",
+    "Production inventory/backups and isolated actual-data restore",
+    "Public HTTPS/private authenticated inference connectivity and availability",
+    "Reviewed migration/rollback rehearsal",
+    "Later explicit deployment authorization"
+  ]
+}

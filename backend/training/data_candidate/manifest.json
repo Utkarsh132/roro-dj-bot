@@ -1,0 +1,163 @@
+{
+  "dataset_version": "candidate-1",
+  "seed": 7,
+  "output_path": "training/data_candidate",
+  "source": "synthetic examples from training/build_dataset.py; do not treat as human-reviewed",
+  "counts": {
+    "train": 1034,
+    "valid": 125,
+    "test": 124,
+    "test_hard": 94
+  },
+  "deduplicated_prompt_rows_removed": 25,
+  "test_hard_duplicate_rows_removed": 2,
+  "exact_prompt_overlap_counts": {
+    "train_valid": 0,
+    "train_test": 0,
+    "valid_test": 0
+  },
+  "template_family_overlap_counts": {
+    "train_valid": 29,
+    "train_test": 27,
+    "valid_test": 26
+  },
+  "concept_overlap_counts": {
+    "train_valid": 0,
+    "train_test": 0,
+    "valid_test": 0
+  },
+  "split_rules_by_category": {
+    "camelot": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 24,
+      "template_ids": [
+        "camelot_compat_0",
+        "camelot_compat_1",
+        "camelot_compat_2",
+        "camelot_compat_3",
+        "camelot_compat_4",
+        "camelot_compat_5",
+        "camelot_to_key",
+        "key_to_camelot"
+      ]
+    },
+    "chord_check": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 192,
+      "template_ids": [
+        "chord_quality_0",
+        "chord_quality_1",
+        "chord_quality_2"
+      ]
+    },
+    "role_honesty": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 7,
+      "template_ids": [
+        "role_case_0",
+        "role_case_1",
+        "role_case_2",
+        "role_case_3",
+        "role_case_4",
+        "role_case_5",
+        "role_case_6"
+      ]
+    },
+    "scale": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 24,
+      "template_ids": [
+        "diatonic_chords",
+        "scale_notes"
+      ]
+    },
+    "set_plan": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 60,
+      "template_ids": [
+        "set_plan_direct",
+        "set_plan_slot"
+      ]
+    },
+    "studio_context": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 44,
+      "template_ids": [
+        "studio_advice_0",
+        "studio_advice_1",
+        "studio_advice_2",
+        "studio_advice_3"
+      ]
+    },
+    "tempo": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 127,
+      "template_ids": [
+        "tempo_math_0",
+        "tempo_math_1",
+        "tempo_math_2",
+        "tempo_math_3"
+      ]
+    },
+    "transpose": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 66,
+      "template_ids": [
+        "transpose_0",
+        "transpose_1",
+        "transpose_2",
+        "transpose_3"
+      ]
+    },
+    "unknown_track": {
+      "grouped_by": "musical_concept_within_task_category",
+      "concept_groups": 40,
+      "template_ids": [
+        "unknown_track_0",
+        "unknown_track_1",
+        "unknown_track_2",
+        "unknown_track_3"
+      ]
+    }
+  },
+  "category_counts": {
+    "train": {
+      "camelot": 160,
+      "chord_check": 462,
+      "role_honesty": 5,
+      "scale": 40,
+      "set_plan": 96,
+      "studio_context": 36,
+      "tempo": 143,
+      "transpose": 60,
+      "unknown_track": 32
+    },
+    "valid": {
+      "camelot": 16,
+      "chord_check": 57,
+      "role_honesty": 1,
+      "scale": 4,
+      "set_plan": 12,
+      "studio_context": 5,
+      "tempo": 17,
+      "transpose": 9,
+      "unknown_track": 4
+    },
+    "test": {
+      "camelot": 16,
+      "chord_check": 57,
+      "role_honesty": 1,
+      "scale": 4,
+      "set_plan": 12,
+      "studio_context": 4,
+      "tempo": 17,
+      "transpose": 9,
+      "unknown_track": 4
+    }
+  },
+  "limitations": [
+    "Splits are stratified by task category and grouped by musical concept so the same chord, key, tempo pair, track, or set-plan input cannot appear in multiple splits.",
+    "Prompt template styles may recur across splits; the separate, hand-authored challenge suite is intended to probe wording and workflows outside these synthetic templates.",
+    "The challenge suite is authored but pending human and music-domain review."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "roro.signed-in-beta-checks.v1",
+  "date": "2026-11-11",
+  "status": "PASSED_WITH_DOCUMENTED_SKIPS_WARNINGS",
+  "backend": {
+    "passed": 2578,
+    "skipped": 1,
+    "warnings": 216,
+    "test_seconds": 65.5,
+    "wall_seconds": 68.809,
+    "fresh_isolated_databases": true
+  },
+  "website_unit": {
+    "passed": 1189,
+    "skipped": 69,
+    "skipped_reason": "PostgreSQL integration cases not in unit run"
+  },
+  "clients": {
+    "focused_vitest_cases": 56,
+    "standalone_and_embedded_type_checks": "passed",
+    "auth_audio_evidence_notation_beta_checks": "passed",
+    "native_verification_suites": 5,
+    "production_vite_builds": "passed"
+  },
+  "website_final": {
+    "production_build": "passed",
+    "build_seconds": 6.851,
+    "typecheck": "passed",
+    "lint": "passed",
+    "lint_errors": 0,
+    "lint_warnings": 18,
+    "build_id": "FjgN4RQo_lGev2Ki81bU9"
+  },
+  "ops": {
+    "focused_checks_passed": 17,
+    "pure_runtime_recovery_checks_passed": 6,
+    "synthetic_postgres_new_target_restore": "passed",
+    "populated_target_restore_refused": true,
+    "synthetic_storage_bytes_and_sqlite_config": "passed",
+    "caddy_parse_only_configs": 4,
+    "compose_parse_only_configs": 2,
+    "real_public_HTTPS_verified": false,
+    "production_restore_verified": false
+  },
+  "receipt_sha256": {
+    "final-inputs-private.json": "e71a457dc06e0e19770f77a73af2cbdcd4c084a8f039a5482bf7b79bd1be398c",
+    "full-backend-d68990a621/result-private.json": "65e81a649931cf3cbfda6047705c0bd19a6afead930e54cbc2e72b48cb95a978",
+    "website-final-build-537a264703/result-private.json": "0c142ebf8674c2ec6d8b674e757c371aef04e8c0a0ead5d7172bf6638cfbae7f",
+    "ops-checks/preparation-final-v3-private.json": "3530ba436a3381c70d2a6bb080a1a8ee8b024d3a7ffb72e192fc4e933803f0d8",
+    "all-native-terminal-private.json": "a55c3a76125d76da4db9b1eaf41d92c0b2d9502c19534011e38086e5c73db28e"
+  },
+  "prior_failed_harness_attempts_retained": true,
+  "model_settings_changed": false,
+  "production_access": false
+}

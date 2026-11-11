@@ -1,0 +1,45 @@
+# Build artefacts and local state that must never enter the image.
+node_modules
+.next
+integrations/dj-bot/dist
+.git
+.storage
+.mail
+dev.log
+test-results
+playwright-report
+e2e
+coverage
+.local
+backups
+**/backups
+.refactor-backups
+**/.refactor-backups
+*.log
+*.dump
+*.db
+*.db-*
+*.sqlite*
+*.tsbuildinfo
+# Root-level private scratch exports; public media/archive assets stay included.
+/*.tar
+/*.tar.gz
+/*.tgz
+/*.zip
+peek*.mjs
+s.mjs
+SPICE + Part B_Approval Letter_AC6102132.pdf
+
+# Secrets. The image takes configuration from the environment at runtime.
+.env*
+!.env.example
+!.env.production.example
+
+# Generated Prisma client — rebuilt inside the image so it matches the schema
+# that was actually copied in, rather than whatever was last generated locally.
+src/generated
+
+# Editor and OS noise
+.DS_Store
+.vscode
+.idea

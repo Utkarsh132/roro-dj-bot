@@ -1,0 +1,23 @@
+# API network-namespace sidecar: loopback only, no published model/control port.
+# TLS verification is ON. Never add tls_insecure_skip_verify.
+{
+    admin off
+    auto_https off
+}
+http://127.0.0.1:8080 {
+    @native path /v1/chat/completions /v1/models /roro/*
+    handle @native {
+        reverse_proxy https://{$RORO_INFERENCE_UPSTREAM} {
+            header_up Host {$RORO_INFERENCE_TLS_NAME}
+            flush_interval -1
+            transport http {
+                tls_server_name {$RORO_INFERENCE_TLS_NAME}
+                dial_timeout 5s
+                response_header_timeout 125s
+                read_timeout 150s
+                write_timeout 30s
+            }
+        }
+    }
+    respond 404
+}

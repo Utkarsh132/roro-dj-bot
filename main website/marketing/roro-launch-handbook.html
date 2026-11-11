@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RORO — Launch Handbook</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1a1a1a; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1 { font-size: 26pt; margin: 0 0 4pt; letter-spacing: -0.5pt; }
+  h2 { font-size: 17pt; margin: 0 0 14pt; padding-bottom: 6pt;
+       border-bottom: 2.5pt solid #1f2937; letter-spacing: -0.3pt; }
+  h3 { font-size: 12pt; margin: 18pt 0 6pt; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 4pt; }
+  .part { page-break-before: always; }
+  .cover { page-break-after: always; padding-top: 40mm; }
+  .cover .sub { font-size: 13pt; color: #4b5563; margin-bottom: 30pt; }
+  .cover .meta { font-size: 9.5pt; color: #6b7280; margin-top: 40pt;
+                 border-top: 1pt solid #d1d5db; padding-top: 10pt; }
+  .lede { font-size: 11.5pt; color: #374151; margin-bottom: 16pt; }
+
+  .step { border: 1pt solid #d1d5db; border-radius: 5pt; padding: 10pt 12pt;
+          margin-bottom: 12pt; page-break-inside: avoid; }
+  .step.now    { border-left: 4pt solid #16a34a; }
+  .step.parked { border-left: 4pt solid #9ca3af; background: #fafafa; }
+  .step h4 { margin: 0 0 6pt; font-size: 11.5pt; }
+  .step h4 .n { display: inline-block; background: #1f2937; color: #fff;
+                border-radius: 3pt; padding: 1pt 6pt; font-size: 9.5pt; margin-right: 6pt; }
+  .meta-row { font-size: 9pt; color: #4b5563; margin-bottom: 7pt;
+              background: #f3f4f6; padding: 4pt 7pt; border-radius: 3pt; }
+  .meta-row b { color: #1f2937; }
+
+  .de { background: #eef2ff; border: 1pt solid #c7d2fe; border-radius: 4pt;
+        padding: 7pt 9pt; margin: 7pt 0; font-size: 9.5pt; page-break-inside: avoid; }
+  .de .w { font-weight: 700; color: #3730a3; }
+  .de .lit { color: #4338ca; font-style: italic; }
+
+  .warn { background: #fffbeb; border-left: 3pt solid #f59e0b; padding: 6pt 9pt;
+          margin: 7pt 0; font-size: 9.5pt; }
+  .warn b { color: #92400e; }
+  .stop { background: #fef2f2; border-left: 3pt solid #dc2626; padding: 6pt 9pt;
+          margin: 7pt 0; font-size: 9.5pt; }
+  .stop b { color: #991b1b; }
+  .ok { background: #f0fdf4; border-left: 3pt solid #16a34a; padding: 6pt 9pt;
+        margin: 7pt 0; font-size: 9.5pt; }
+  .ok b { color: #166534; }
+
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 14pt; font-size: 9pt;
+          page-break-inside: avoid; }
+  th { background: #1f2937; color: #fff; text-align: left; padding: 5pt 6pt; font-weight: 600; }
+  td { border-bottom: 0.5pt solid #e5e7eb; padding: 5pt 6pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .yes { color: #166534; font-weight: 600; }
+  .no  { color: #6b7280; }
+
+  dl.gloss { margin: 0; }
+  dl.gloss dt { font-weight: 700; margin-top: 9pt; color: #1f2937; font-size: 10pt; }
+  dl.gloss dd { margin: 1pt 0 0; padding-left: 0; font-size: 9.5pt; color: #374151; }
+  dl.gloss dd .lit { color: #4338ca; font-style: italic; }
+  .cols { column-count: 2; column-gap: 14pt; }
+  .cols dt { break-after: avoid; }
+  .toc li { margin-bottom: 5pt; }
+  .foot { margin-top: 20pt; padding-top: 8pt; border-top: 1pt solid #d1d5db;
+          font-size: 9pt; color: #6b7280; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <h1>RORO — Launch Handbook</h1>
+  <div class="sub">Every step to launch in Germany, explained in plain English —<br>
+  with the meaning of every German word.</div>
+
+  <p class="lede">This is the companion to <b>roro-fast-track-launch.xlsx</b>. The spreadsheet tells you
+  <i>what</i> to do and in what order. This document explains <i>what each thing actually is</i>,
+  why it exists, and what happens if you skip it.</p>
+
+  <h3>How to read it</h3>
+  <ul class="toc">
+    <li><b>Part 1</b> — The decision that makes everything else fast</li>
+    <li><b>Part 2</b> — The 15 steps to get live (green in the spreadsheet)</li>
+    <li><b>Part 3</b> — The 5 steps deliberately parked (grey)</li>
+    <li><b>Part 4</b> — The legal items, one by one</li>
+    <li><b>Part 5</b> — Where the producers are, and what was actually checked</li>
+    <li><b>Part 6</b> — The phrases that mean somebody is a prospect</li>
+    <li><b>Part 7</b> — German glossary, A–Z</li>
+  </ul>
+
+  <p>Blue boxes explain a German word. Amber boxes are warnings. Red boxes are things
+  that can genuinely stop the business.</p>
+
+  <div class="meta">
+    Prepared 26 August 2026 · Companion to RORO-BRAIN.md<br>
+    <b>Not legal advice.</b> Items marked ⚖️ need a Fachanwalt — a certified specialist lawyer.
+    Everything here is practical orientation so you walk into that conversation knowing what you
+    are buying.
+  </div>
+</div>
+
+<!-- ============================ PART 1 ============================ -->
+<div class="part">
+<h2>Part 1 — The decision that makes everything else fast</h2>
+
+<p class="lede">There are two ways to launch RORO. One takes two weeks. One takes three months.
+The difference is a single question: <b>does money pass through RORO?</b></p>
+
+<h3>Option A — a listing site (the fast route)</h3>
+<p>Producers list their beats, mixing services and studio time. Buyers browse, find someone,
+and <b>contact them directly</b>. The deal and the payment happen between those two people,
+off the platform. RORO is a noticeboard.</p>
+
+<h3>Option B — a full marketplace (the slow route)</h3>
+<p>The buyer pays on RORO. RORO holds the money, takes a commission, pays the seller later.
+This is what your code currently assumes.</p>
+
+<div class="stop">
+<b>Why Option B is slow, and why it is genuinely risky.</b><br>
+Taking someone's money, holding it, and paying it on to a third party later is — in the EU —
+very likely a <i>regulated payment service</i>. Regulated means you need a licence from BaFin,
+the German financial regulator. That is months of process and serious money. It is the single
+most common thing that stops a marketplace from launching.
+</div>
+
+<div class="de">
+<span class="w">ZAG</span> — Zahlungsdiensteaufsichtsgesetz.
+<span class="lit">Zahlungsdienste = payment services · Aufsicht = supervision · Gesetz = act.</span>
+The German law that decides whether what you are doing counts as a payment service.<br><br>
+<span class="w">BaFin</span> — Bundesanstalt für Finanzdienstleistungsaufsicht.
+<span class="lit">Federal Institute for Financial Services Supervision.</span>
+Germany's financial regulator. If they have to licence you, you are not launching this quarter.
+</div>
+
+<h3>The way around it, when you do want payments</h3>
+<p>You never touch the money. You use a payment company that already has the licence —
+Stripe Connect, Mangopay, Lemonway — and configure it so the buyer's payment is <b>split at the
+moment of sale</b>. The seller's share goes straight to the seller's account. Only your commission
+ever arrives in your account. You are not holding anyone's money, so the licensing question
+never arises.</p>
+
+<div class="warn">
+<b>This matters for your code today.</b> Your database has an <code>Order</code> with a platform fee
+and a seller share, a <code>Payment</code> that collects the whole amount, and a <code>Payout</code>
+table that pays sellers later in batches. That is exactly the shape that creates the problem.
+Your settings say <code>PAYMENT_PROVIDER=simulated</code>, so nothing is locked in — but decide this
+before writing any more checkout code, because it changes the data model, not just the integration.
+</div>
+
+<h3>What you gain and lose by starting with Option A</h3>
+<table>
+<tr><th style="width:34%"></th><th>Listing site</th><th>Full marketplace</th></tr>
+<tr><td>Payment licensing question</td><td class="yes">Does not arise</td><td>The whole BaFin problem</td></tr>
+<tr><td>Seller tax reporting (DAC7)</td><td class="yes">Not triggered</td><td>Full obligation</td></tr>
+<tr><td>14-day cancellation rules</td><td class="yes">Not yours — you are not the seller</td><td>Yours to get exactly right</td></tr>
+<tr><td>Contracts you need written</td><td>Simple terms of use</td><td>Two-sided terms + licence wording</td></tr>
+<tr><td>Time until Google can index you</td><td class="yes">~2 weeks</td><td>~2–3 months</td></tr>
+<tr><td>Cost</td><td class="yes">~€500–1,200</td><td>€2,000–4,500</td></tr>
+<tr><td>Commission income</td><td class="no">€0</td><td>10%</td></tr>
+</table>
+
+<div class="ok">
+<b>The trade in one sentence.</b> You give up commission you are not currently earning — because you
+have almost no users — in exchange for being findable on Google three months earlier, and for
+finding out whether German producers actually want this before you spend €4,000 proving they don't.
+</div>
+
+<p>Your own plan has a kill criterion at week 9. You cannot test a week-9 criterion if you are still
+waiting on a lawyer in week 10.</p>
+</div>
+
+<!-- ============================ PART 2 ============================ -->
+<div class="part">
+<h2>Part 2 — The 15 steps to get live</h2>
+<p class="lede">These are the green rows in the spreadsheet, in order. Roughly two weeks of
+work, and only one of them needs a lawyer.</p>
+
+<div class="step now">
+<h4><span class="n">1</span> Decide: listing site first, no payments at launch</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0</div>
+<p><b>What it is.</b> A yes/no decision, written down, that you then stop revisiting.</p>
+<p><b>Why it matters.</b> Everything else in this document branches off it. Say yes and five of the
+hardest items disappear from your critical path. Say no and you are in a three-month process with
+a lawyer and a regulator.</p>
+<p><b>If you skip it,</b> you will drift — building checkout code in the evenings while the legal
+pages never get written, and the site stays invisible to Google the whole time.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">2</span> Decide the domain</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €10–30/year</div>
+<p><b>What it is.</b> Choosing between roro.de, roro.fm, roro-musik.de or similar. Still listed as
+an open decision in your strategy doc.</p>
+<p><b>Why it matters.</b> Your Impressum has to state a real operator for a real domain. Your
+trademark filing references a brand. And every article you publish starts building search authority
+on whichever domain you pick — start on the wrong one and you throw that away when you move.</p>
+<div class="warn"><b>The name problem.</b> <i>rororo</i> is Rowohlt's paperback imprint, a well-known
+German publishing brand. Different industry, so probably not a legal fight — but it is a search
+problem. Always write the brand as capital <b>RORO</b>, and never try to rank for the bare word
+"roro". Target "RORO Musik" and "RORO Beats".</div>
+</div>
+
+<div class="step now">
+<h4><span class="n">3</span> Decide your legal form: sole trader or UG</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0 now, €500–1,000 if UG</div>
+<div class="de">
+<span class="w">Einzelunternehmen</span> <span class="lit">— "single enterprise" — sole trader.</span>
+You and the business are the same legal person. Fastest and cheapest to start.<br><br>
+<span class="w">UG (haftungsbeschränkt)</span> — Unternehmergesellschaft
+<span class="lit">— "entrepreneur company", liability-limited.</span> A mini version of a GmbH. Can be
+founded with €1 of share capital, but realistically €500–1,000 once you pay the notary and the
+register fee. Takes 2–4 weeks.<br><br>
+<span class="w">GmbH</span> — Gesellschaft mit beschränkter Haftung
+<span class="lit">— "company with limited liability".</span> The standard German limited company.
+Needs €25,000 of capital, half paid in. Too heavy for now.<br><br>
+<span class="w">Haftung</span> <span class="lit">= liability.</span> <span class="w">beschränkt</span>
+<span class="lit">= limited.</span>
+</div>
+<p><b>The trade-off.</b> Sole trader: you can register this week for about €40, but if the business
+is ever sued or owes money, your personal savings are on the line. A UG puts a wall between the
+business and you.</p>
+<p><b>My read:</b> for a listing site that never touches anyone's money, sole trader is defensible
+and lets you move now. The moment you start handling payments, get the wall up first. Converting
+later costs more than starting right, so if you already know you will take payments within six
+months, do the UG now.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">4</span> Register the business — Gewerbeanmeldung</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> same day · <b>Cost:</b> €20–60</div>
+<div class="de">
+<span class="w">Gewerbe</span> <span class="lit">= trade / commercial activity.</span>
+<span class="w">Anmeldung</span> <span class="lit">= registration.</span>
+So <span class="w">Gewerbeanmeldung</span> = registering that you are running a business.<br><br>
+<span class="w">Gewerbeamt</span> <span class="lit">= trade office</span> — the local council department
+where you file it. Many cities now let you do it online.
+</div>
+<p><b>What it is.</b> A short form telling your local council you are trading. You get a slip back —
+the <i>Gewerbeschein</i> — the same day.</p>
+<p><b>Why it matters.</b> It is legally required before you operate, and the details on it are what
+goes into your Impressum. Filing it also automatically tells the tax office you exist, which starts
+the next step.</p>
+<p><b>If you skip it,</b> you are trading unregistered, which is a fine, and your Impressum cannot be
+truthful.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">5</span> File the tax questionnaire through ELSTER</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour of work, 2–6 weeks of waiting · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">ELSTER</span> — from <i>Elektronische Steuererklärung</i>
+<span class="lit">= electronic tax return.</span> Germany's official online tax portal. Everything
+with the tax office goes through it.<br><br>
+<span class="w">Fragebogen zur steuerlichen Erfassung</span> —
+<span class="lit">Fragebogen = questionnaire · steuerliche Erfassung = tax registration.</span>
+The form that formally puts you on the tax office's books.<br><br>
+<span class="w">Finanzamt</span> <span class="lit">= tax office.</span>
+<span class="w">Steuernummer</span> <span class="lit">= tax number.</span>
+</div>
+<p><b>What it is.</b> A questionnaire about what your business does and what you expect to earn.
+Filing it gets you a <i>Steuernummer</i> — without which you cannot write a proper invoice to anyone.</p>
+<p><b>The hidden delay, and why timing matters.</b> To use ELSTER you must register first — and
+registration involves them <b>posting you an activation code on paper</b>. One to two weeks in the
+post. No email version, no shortcut. Then you file, then you wait again for the tax number.</p>
+<div class="warn"><b>Two postal delays stack up here:</b><br>
+Register with ELSTER → wait 1–2 weeks for the code in the post → file the questionnaire →
+wait 2–6 weeks for the tax number.<br><br>
+<b>So register with ELSTER today.</b> You do not need the Gewerbeanmeldung finished first. Start the
+postal clock now and do everything else in parallel. If that envelope sits unopened for a week, you
+have added a week to the end of the whole project.</div>
+<p><b>Ask for your VAT number on the same form.</b></p>
+<div class="de">
+<span class="w">USt-IdNr</span> — Umsatzsteuer-Identifikationsnummer.
+<span class="lit">Umsatz = turnover · Steuer = tax · Identifikationsnummer = identification number.</span>
+Your EU VAT number. You need it to invoice businesses in other EU countries without charging
+German VAT.
+</div>
+</div>
+
+<div class="step now">
+<h4><span class="n">6</span> Decide: do <i>not</i> take the small-business rule</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> part of step 5 · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">Kleinunternehmerregelung</span> —
+<span class="lit">klein = small · Unternehmer = entrepreneur · Regelung = rule.</span>
+Section 19 of the <span class="w">UStG</span> (<i>Umsatzsteuergesetz</i>
+<span class="lit">= VAT Act</span>). If your turnover was under €25,000 last year and stays under
+€100,000 this year, you may choose not to charge VAT at all.
+</div>
+<p><b>What it is.</b> A tick-box on the questionnaire in step 5. Say yes and your invoices carry no
+VAT — simpler, and your prices look 19% cheaper to consumers.</p>
+<p><b>Why I would say no anyway.</b> Two reasons. First, if you do not charge VAT you also cannot
+<b>reclaim</b> the VAT you pay on hosting, tools and lawyers — and right now you are all costs and no
+revenue, so that reclaim is real money back. Second, businesses reading your invoice see the
+small-business note and read it as amateur.</p>
+<div class="warn"><b>The irony worth noticing.</b> This exact rule is one of your best content topics —
+your sellers desperately need it explained. It just does not help <i>you</i>.</div>
+</div>
+
+<div class="step now">
+<h4><span class="n">7</span> Trademark: clearance search, then file</h4>
+<div class="meta-row"><b>Who:</b> You for the search, ⚖️ ideally for the filing · <b>Time:</b> months · <b>Cost:</b> ~€290+</div>
+<div class="de">
+<span class="w">DPMA</span> — Deutsches Patent- und Markenamt
+<span class="lit">= German Patent and Trade Mark Office.</span><br><br>
+<span class="w">Wortmarke</span> <span class="lit">= word mark.</span> A trademark on the text of the
+name itself, in any font — as opposed to a <i>Bildmarke</i> (<span class="lit">picture mark</span>),
+which protects a specific logo design.
+</div>
+<p><b>What it is.</b> Registering RORO as a trademark in classes 9, 35, 41 and 42 — roughly software,
+advertising and business services, entertainment, and technology services.</p>
+<p><b>Why do it now even though it does not block launch.</b> Registration takes months. And the
+clearance search — checking nobody already owns something too similar — could come back badly
+because of the rororo publishing imprint. Better to find that out now than after you have printed
+stickers and built backlinks.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">8</span> Write the Impressum</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">Impressum</span> <span class="lit">— literally "imprint",</span> borrowed from
+publishing, where every book had to name its printer. A legally required page identifying who runs
+the site.<br><br>
+Required by <span class="w">§5 DDG</span> — Digitale-Dienste-Gesetz
+<span class="lit">= Digital Services Act.</span> This replaced the older TMG law in 2024, so any
+guide referring to "§5 TMG" is out of date.
+</div>
+<p><b>What goes on it.</b> Your full legal name, a real postal address (a PO box is not enough),
+an email address, a phone number or contact form, your legal form and who represents it, and your
+VAT number once you have one.</p>
+<div class="stop"><b>This is the classic German trap.</b> A missing or incomplete Impressum is one of
+the most commonly punished website faults in Germany, because competitors and specialised law firms
+actively look for it.
+<div class="de" style="margin-top:6pt;background:#fff;border-color:#fca5a5">
+<span class="w">Abmahnung</span> <span class="lit">= formal warning letter.</span> A lawyer writes to
+you on a competitor's behalf, demands you stop, demands you sign a promise never to do it again,
+and demands you pay their fees. It is a whole industry in Germany.
+<span class="w">abmahnfähig</span> <span class="lit">= "warnable"</span> — something that could earn
+you one.
+</div>
+</div>
+<p><b>It also goes on every commercial social profile.</b> Your Instagram bio needs a link to it too,
+not just the website footer.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">9</span> Write the Datenschutzerklärung</h4>
+<div class="meta-row"><b>Who:</b> You, then get it reviewed · <b>Time:</b> 3–4 hours · <b>Cost:</b> €0–200</div>
+<div class="de">
+<span class="w">Datenschutz</span> <span class="lit">— Daten = data · Schutz = protection.</span>
+<span class="w">Erklärung</span> <span class="lit">= statement, declaration.</span>
+So: your privacy policy.<br><br>
+<span class="w">DSGVO</span> — Datenschutz-Grundverordnung
+<span class="lit">= Data Protection Basic Regulation.</span> This is simply the German name for
+<b>GDPR</b>. Same law, different acronym.
+</div>
+<p><b>What it must say.</b> What personal data you collect, why, on what legal basis, who else sees it,
+how long you keep it, and what rights people have to see or delete it.</p>
+<p><b>Where generators fail.</b> A generator gives you a generic template. It becomes wrong the moment
+it lists processors you do not use, or omits ones you do. Yours must name: your hosting (Netlify),
+your email sender, any analytics, your payment provider when you have one — and what your own app
+stores. From your database that includes login sessions, email verification tokens, profile-view
+records, analytics events, play tracking and asset access logs.</p>
+<div class="ok"><b>I can help with the factual part.</b> Pulling a complete inventory out of your
+database schema — every table, what personal data sits in it, why — is a mechanical job, and it is
+the input a lawyer would otherwise charge you to extract.</div>
+</div>
+
+<div class="step now">
+<h4><span class="n">10</span> Check your cookies</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">TDDDG</span> — Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz.
+<span class="lit">Telecommunications and Digital Services Data Protection Act.</span> Renamed from
+TTDSG in 2024. <b>Section 25</b> is the cookie rule.
+</div>
+<p><b>The rule, simply.</b> Anything stored on a visitor's device that is not strictly necessary to
+run the site needs their active permission first. Strictly necessary means things like the cookie
+that keeps someone logged in.</p>
+<p><b>The good news.</b> If you only use strictly necessary cookies, <b>you do not need a consent
+banner at all</b> — you just have to describe them in the privacy policy. No annoying pop-up, faster
+site, better first impression.</p>
+<div class="warn"><b>This changes the moment you add analytics.</b> Adding Google Analytics or any
+tracking pixel means you need a proper opt-in banner where "reject" is as easy as "accept". Decide
+before you add it whether the data is worth the banner.</div>
+</div>
+
+<div class="step now">
+<h4><span class="n">11</span> ⚖️ Terms of use for a listing site</h4>
+<div class="meta-row"><b>Who:</b> Lawyer · <b>Time:</b> ~1 week · <b>Cost:</b> €400–900</div>
+<div class="de">
+<span class="w">AGB</span> — Allgemeine Geschäftsbedingungen.
+<span class="lit">Allgemeine = general · Geschäfts = business · Bedingungen = conditions.</span>
+Terms and conditions.
+</div>
+<p><b>What this version covers.</b> Who is allowed to register, what may and may not be listed, what
+happens when you remove a listing, and where your liability ends. Because no money passes through
+RORO, this is a <i>much</i> lighter document than a real marketplace needs.</p>
+<div class="warn"><b>Why not just copy someone's.</b> German courts strike down unfair terms
+aggressively — sections 305 to 310 of the civil code. A clause a US marketplace uses happily can
+simply be void here, and a void clause is worse than no clause, because you thought you were
+covered. There is also a rule that the customer must be able to read and save the terms
+<i>before</i> the contract forms — so burying them behind a link nobody clicks does not count.</div>
+<p>This is the one line item in the green list I would actually pay for. A vetted template plus a
+short specialist review is realistic at this budget.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">12</span> Add the consumer-arbitration sentence</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 10 minutes · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">VSBG</span> — Verbraucherstreitbeilegungsgesetz.
+<span class="lit">Verbraucher = consumer · Streit = dispute · Beilegung = settlement · Gesetz = act.</span>
+Section 36 requires you to state your position on consumer arbitration.
+</div>
+<p><b>What it is.</b> Literally one sentence, usually at the bottom of your terms, saying whether you
+are willing to take part in dispute resolution before an official consumer arbitration board. You are
+allowed to say no — you just have to <b>say</b> something.</p>
+<p><b>Why it is on the list.</b> It costs ten minutes and its absence is another easy target for the
+warning-letter industry.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">13</span> DSA basics — a way to report content, and a contact point</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> ~1 day · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">DSA</span> — Digital Services Act. An EU-wide law covering any site that hosts
+content other people upload. In German law it lands via the <span class="w">DDG</span> mentioned in
+step 8.
+</div>
+<p><b>What you need, minimally.</b> A form or email address where anyone can report illegal content;
+a stated point of contact for authorities; your moderation rules written into your terms; and, when
+you take something down, telling the person why.</p>
+<div class="ok"><b>You are further along than you think.</b> Your database already has tables for
+moderation reports, copyright reports, moderation actions and an audit log. The plumbing exists —
+this is mostly about exposing a form and writing the rules down.</div>
+<p><b>Small operators get relief</b> from the heavier parts — transparency reports, formal internal
+appeals — but not from the basics above.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">14</span> Link every legal page in the footer of every page</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0</div>
+<p><b>What "published" actually means.</b> Not written. Not uploaded. Reachable:</p>
+<ul>
+<li>from <b>every</b> page, including sign-up and any checkout</li>
+<li>in <b>one click</b>, with a clear label — "Impressum", not "Legal bits"</li>
+<li><b>without logging in</b></li>
+<li>as a normal web page, <b>not a PDF download</b></li>
+</ul>
+<p>Date them, and keep a copy of each version, so that in two years you can prove what was on the
+site on a given day.</p>
+</div>
+
+<div class="step now">
+<h4><span class="n">15</span> Turn off noindex and submit your sitemap</h4>
+<div class="meta-row"><b>Who:</b> You · <b>Time:</b> 1 hour · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">noindex</span> — an instruction in your site's code telling Google not to list it in
+search results. Your site currently has it on, deliberately.
+</div>
+<p><b>What happens here.</b> You remove that instruction and tell Google the site exists, through
+Google Search Console.</p>
+<p><b>Why this is the finish line.</b> Everything in steps 8 to 14 exists so that this moment is safe.
+An indexed German commercial site with no Impressum is exactly what the warning-letter industry
+searches for. While you are noindexed, you are effectively invisible to them.</p>
+<div class="stop"><b>And this is the real cost of delay.</b> Your entire strategy is search content
+about legal clarity — articles about GEMA, about VAT, about invoicing. <b>None of that can work while
+the site is noindexed.</b> Every week the legal pages are unwritten is a week your main growth channel
+is switched off. The other channels — Instagram, forums, direct messages — work fine meanwhile.
+Search does not.</div>
+</div>
+</div>
+
+<!-- ============================ PART 3 ============================ -->
+<div class="part">
+<h2>Part 3 — The 5 steps deliberately parked</h2>
+<p class="lede">These are the grey rows. Not forgotten — postponed until money actually moves
+through RORO. Each one wakes up the day you switch payments on.</p>
+
+<div class="step parked">
+<h4><span class="n">21</span> Choose a payment provider that splits at source</h4>
+<div class="meta-row"><b>Time:</b> ~1 week · <b>Cost:</b> a percentage of sales</div>
+<p>Stripe Connect with destination charges, or Mangopay. The provider is already licensed; it takes
+the buyer's payment and routes the seller's share straight to the seller. Your commission is the only
+money that reaches you.</p>
+<p><b>A useful side effect:</b> these providers do the seller identity checks for you, and that
+overlaps heavily with the tax data you need for step 25.</p>
+</div>
+
+<div class="step parked">
+<h4><span class="n">22</span> Rework the payment data model</h4>
+<div class="meta-row"><b>Time:</b> 1–2 weeks · <b>Cost:</b> €0</div>
+<p>Today's tables assume RORO collects, holds, then disburses in batches. The split-at-source model
+is a different shape: there is no pot of seller money sitting with you, so there is no payout run.
+Changing this later, with real money and real sellers, is far harder than changing it now.</p>
+</div>
+
+<div class="step parked">
+<h4><span class="n">23</span> ⚖️ Full marketplace terms and licence wording</h4>
+<div class="meta-row"><b>Time:</b> 2–3 weeks · <b>Cost:</b> €1,500–2,500</div>
+<p>Now you need <b>two</b> contracts: RORO↔user, and buyer↔seller. Plus the actual licence text the
+buyer receives — in both flavours, GEMA-free and GEMA-liable.</p>
+<div class="de">
+<span class="w">GEMA</span> — Gesellschaft für musikalische Aufführungs- und mechanische
+Vervielfältigungsrechte.
+<span class="lit">Society for musical performing and mechanical reproduction rights.</span>
+Germany's music collecting society.<br><br>
+<span class="w">GEMA-frei</span> <span class="lit">= free of GEMA</span> — the creator is not a member,
+so they can grant the buyer a clean licence.<br>
+<span class="w">GEMA-pflichtig</span> <span class="lit">= subject to GEMA</span> — the creator is a
+member, so GEMA holds rights they cannot simply sign away.
+</div>
+<p><b>Why this is the expensive one.</b> It is the heart of your entire pitch. Your strategy doc
+already says the licence wording must be checked by a specialist before you advertise it — because
+one wrong public statement about GEMA under your name is a warning letter <i>and</i> a credibility hit
+a new brand does not recover from.</p>
+<div class="de">
+<span class="w">Fachanwalt für Urheber- und Medienrecht</span> —
+<span class="lit">Fachanwalt = certified specialist lawyer · Urheberrecht = copyright
+(Urheber = author, creator) · Medienrecht = media law.</span>
+Not just any lawyer: a formally certified specialisation. This is who you want for this item.
+</div>
+</div>
+
+<div class="step parked">
+<h4><span class="n">24</span> ⚖️ Cancellation notice and the waiver step in checkout</h4>
+<div class="meta-row"><b>Time:</b> ~1 week · <b>Cost:</b> included in step 23</div>
+<div class="de">
+<span class="w">Widerruf</span> <span class="lit">= revocation, withdrawal, cancellation.</span>
+<span class="w">Widerrufsrecht</span> <span class="lit">= the right to cancel.</span>
+<span class="w">Widerrufsbelehrung</span> <span class="lit">— Belehrung = formal instruction —</span>
+the notice explaining that right.<br><br>
+<span class="w">Muster-Widerrufsformular</span>
+<span class="lit">= model cancellation form.</span> A standard form you must supply.
+</div>
+<p><b>The rule.</b> A consumer buying at a distance can normally cancel within 14 days, no reason
+needed. For a downloadable file that is obviously a problem — they already have it.</p>
+<p><b>The way out, and why it is not just a page.</b> The right falls away only if, <b>at the moment of
+delivery</b>, the buyer explicitly agrees to immediate delivery <i>and</i> acknowledges that doing so
+loses them the cancellation right. That means a specific step in your checkout flow, and a record
+that they did it. A beautifully written notice page with no checkbox behind it protects you from
+nothing.</p>
+</div>
+
+<div class="step parked">
+<h4><span class="n">25</span> Seller tax reporting — DAC7</h4>
+<div class="meta-row"><b>Time:</b> 1–2 weeks to build · <b>Cost:</b> €0</div>
+<div class="de">
+<span class="w">PStTG</span> — Plattformen-Steuertransparenzgesetz.
+<span class="lit">Platform Tax Transparency Act.</span> Germany's implementation of the EU rule
+known as <b>DAC7</b>.<br><br>
+<span class="w">BZSt</span> — Bundeszentralamt für Steuern
+<span class="lit">= Federal Central Tax Office.</span> Who you report to.<br><br>
+<span class="w">Meldepflicht</span> <span class="lit">= reporting obligation.</span>
+</div>
+<p><b>What it is.</b> Platforms must tell the tax office who is earning money through them. Reporting
+kicks in once a seller passes 30 transactions or €2,000 in a year, with the annual report due by
+31 January.</p>
+<div class="warn"><b>The trap in the timing.</b> Those thresholds decide when you <i>report</i>. The
+duty to <b>collect</b> the data — name, address, date of birth, tax identification number — starts at
+the very first transaction. If you bolt this on later you have to go back and chase every seller you
+ever had. Build it into sign-up from day one of payments.</div>
+</div>
+</div>
+
+<!-- ============================ PART 4 ============================ -->
+<div class="part">
+<h2>Part 4 — The legal list, item by item</h2>
+<p class="lede">The same items as the spreadsheet's Legal sheet, with the two columns that matter:
+what the listing launch needs, and what waits.</p>
+
+<table>
+<tr><th style="width:26%">Item</th><th style="width:19%">Listing launch</th><th style="width:19%">Once you take money</th><th>The short version</th></tr>
+<tr><td><b>Impressum</b></td><td class="yes">Required</td><td class="yes">Required</td><td>Who runs the site. On the site and on every commercial social profile.</td></tr>
+<tr><td><b>Datenschutzerklärung</b></td><td class="yes">Required</td><td class="yes">Required</td><td>Privacy policy, naming your real suppliers and your app's real data.</td></tr>
+<tr><td><b>Cookie consent</b></td><td>Only if you add analytics</td><td>Same</td><td>Essential cookies only means no banner needed.</td></tr>
+<tr><td><b>VSBG sentence</b></td><td class="yes">Required</td><td class="yes">Required</td><td>One line on consumer arbitration. Ten minutes.</td></tr>
+<tr><td><b>Terms of use</b> ⚖️</td><td class="yes">Required (light)</td><td>Replaced by full terms</td><td>Who may list what, and where your liability stops.</td></tr>
+<tr><td><b>DSA reporting route</b></td><td class="yes">Required</td><td class="yes">Required</td><td>A way to report illegal content, plus a contact point.</td></tr>
+<tr><td><b>Gewerbeanmeldung</b></td><td class="yes">Required</td><td class="yes">Required</td><td>Trade registration. Same day, about €40.</td></tr>
+<tr><td><b>Steuernummer / USt-IdNr</b></td><td class="yes">Required</td><td class="yes">Required</td><td>Via ELSTER. Watch the postal delay.</td></tr>
+<tr><td><b>Trademark (DPMA)</b></td><td>Not blocking — start anyway</td><td class="yes">Yes</td><td>Slow. The rororo clash makes the search worth doing early.</td></tr>
+<tr><td><b>Full marketplace terms</b> ⚖️</td><td class="no">Deferred</td><td class="yes">Yes</td><td>Two contracts instead of one. The expensive item.</td></tr>
+<tr><td><b>Licence wording</b> ⚖️</td><td class="no">Deferred</td><td class="yes">Yes</td><td>You can still show sample terms as content before this.</td></tr>
+<tr><td><b>Widerrufsbelehrung</b> ⚖️</td><td class="no">Not yours — you are not the seller</td><td class="yes">Yes</td><td>Needs a checkout step, not just a page.</td></tr>
+<tr><td><b>DAC7 registration</b></td><td class="no">Not triggered</td><td class="yes">Yes</td><td>Collect the data from transaction one.</td></tr>
+<tr><td><b>Payment licensing</b></td><td class="no">Does not arise</td><td>Avoid by design</td><td>Never licence yourself. Use a licensed provider that splits at source.</td></tr>
+<tr><td><b>GEMA licence for previews</b></td><td>Ask now, in writing</td><td class="yes">Yes</td><td>Streaming previews on your site may need its own licence.</td></tr>
+<tr><td><b>Verpackungsgesetz</b></td><td class="no">No</td><td class="no">No</td><td>Packaging law. Physical goods only, so it never applies to you.</td></tr>
+</table>
+
+<h3>The GEMA letter — send it early</h3>
+<p>GEMA is slow, and their answer affects what your product may do. Ask three things, and ask in
+writing so you can quote the answer later:</p>
+<ol>
+<li>If RORO plays short preview clips of beats on the website, does RORO itself need a licence?
+Putting music on a public website counts as making it publicly available — it is not automatically
+free just because the clip is thirty seconds.</li>
+<li>If a seller is a GEMA member, what exactly can they still grant a buyer?</li>
+<li>Is there an existing tariff that fits a marketplace of this kind?</li>
+</ol>
+<div class="ok"><b>Why written matters.</b> Your own rules say never give legal advice. Quoting GEMA's
+own written answer is not advice — it is a citation. That is the difference between your GEMA content
+being authoritative and being someone's opinion.</div>
+</div>
+
+<!-- ============================ PART 5 ============================ -->
+<div class="part">
+<h2>Part 5 — Where the producers are</h2>
+<p class="lede">The Communities sheet, sorted by how quickly each place produces a real prospect.
+Everything below was actually opened and checked on 26 August 2026.</p>
+
+<h3>Do now</h3>
+<table>
+<tr><th style="width:32%">Where</th><th style="width:24%">German name means</th><th>What is actually there</th></tr>
+<tr><td><b>Instagram hashtags</b><br>#deutschrapproducer, #typebeatdeutsch, #producerdeutschland</td><td>—</td><td>Your own plan's number-one channel, and the only one still untested. Start here.</td></tr>
+<tr><td><b>musiker-board.de</b> — Musikbusiness</td><td>Music business</td><td>People asking about music rights and tax <i>right now</i>. The highest-intent place found anywhere. Threads on GEMA, on VAT charged by distributors, on what a producer should charge.</td></tr>
+<tr><td><b>recording.de</b> — Jobs</td><td>Jobs</td><td>Real paid briefs — people hiring for mixing, mastering, recording. Genuine but slow: roughly one or two a month.</td></tr>
+<tr><td><b>musiker-board.de</b> — Kostengebundene Dienstleistungen</td><td><span class="lit">kostengebunden = cost-bound</span> → paid services</td><td>Producers and engineers advertising for work. Two to four new posts a month.</td></tr>
+<tr><td><b>musiker-board.de</b> — Musiker-Suche</td><td>Musician search</td><td>The artist side — bands and singers looking for people.</td></tr>
+</table>
+
+<h3>After launch</h3>
+<table>
+<tr><th style="width:32%">Where</th><th style="width:24%">German name means</th><th>What is actually there</th></tr>
+<tr><td><b>recording.de</b> — Music Cooperation</td><td>Music cooperation</td><td>Board rules say non-commercial, so approach as collaboration, never as a pitch.</td></tr>
+<tr><td><b>sequencer.de</b> — Gemeinschaft</td><td><span class="lit">Gemeinschaft = community</span></td><td>Synthesizer and electronic music, older crowd. Real, but not German rap.</td></tr>
+<tr><td><b>mzee.com</b> — producer interview series</td><td>—</td><td>A press target, not a lead source. They already publish producer profiles, so pitch them once you have something to show.</td></tr>
+<tr><td><b>delamar.de</b> and <b>bonedo.de</b></td><td>—</td><td>Allies rather than rivals: they publish "how to sell your music" articles and have no product to send readers to.</td></tr>
+<tr><td><b>Discord directories</b></td><td>—</td><td>Untested — the directories block automated checking, so browse them by hand. Worth thirty minutes.</td></tr>
+</table>
+
+<h3>Parked</h3>
+<p><b>Reeperbahn Festival, 16–19 September 2026, Hamburg.</b> The biggest gathering of the German music
+industry, and a hard date three weeks away. Decide or drop it — it will not wait.</p>
+<p><b>Music schools</b> — SAE, Deutsche POP, Popakademie, HOFA-College. The best-quality supply you can
+find, because students are exactly the people about to hit the paperwork problem for the first time.
+But it is slow and depends on term dates.</p>
+
+<h3>Checked and dead — do not revisit</h3>
+<div class="stop">
+<b>Telegram is empty for this market.</b> Every search below was run inside a real logged-in account
+on 26 August 2026:
+<ul style="margin-top:6pt">
+<li><b>Musikproduktion</b> <span class="lit">(German for "music production")</span> — <b>zero results
+worldwide</b>.</li>
+<li><b>Deutschrap Producer</b> — zero results.</li>
+<li><b>Deutschrap</b> — five channels. Two are "Leakzz" piracy channels sharing unreleased music
+illegally. The largest, with 2,702 subscribers, is marked <i>"Not Active anymore"</i>.</li>
+<li><b>Beatmaker</b> — three channels, all Russian. The biggest shares cracked FL Studio plugins.</li>
+<li><b>Musiker</b> — four channels of 357, 229, 85 and 17 members. One is a Covid-era protest group,
+not a music business community.</li>
+<li><b>Music Producers of Berlin</b> — 831 members, but approval-only, written in <b>English</b>, and
+the content is Berlin techno and rave listings. The international club scene, not German-speaking
+beatmakers.</li>
+</ul>
+<b>And a brand warning:</b> the German rap presence that does exist on Telegram is substantially
+piracy channels. For a brand whose whole promise is being the legally clean option, being active in
+those rooms is worse than being absent.
+</div>
+</div>
+
+<!-- ============================ PART 6 ============================ -->
+<div class="part">
+<h2>Part 6 — The phrases that mean somebody is a prospect</h2>
+<p class="lede">These stay in German because that is what people actually type. Watching for the
+top four is worth more than watching for the rest combined — they signal a problem RORO exists to
+solve, which beats mere availability.</p>
+
+<h3>Highest value — somebody has the exact problem</h3>
+<table>
+<tr><th style="width:27%">German</th><th style="width:23%">Means</th><th>What it tells you, and what to say</th></tr>
+<tr><td><b>GEMA-Mitglied<br>GEMA-pflichtig<br>GEMA-frei</b></td>
+    <td>GEMA member<br>subject to GEMA<br>free of GEMA<br><span class="lit">Mitglied = member</span></td>
+    <td>They are stuck on who actually owns the rights to their own music. Your strongest opening.
+    State facts, never advise, link the article.</td></tr>
+<tr><td><b>Kleinunternehmer<br>Umsatzsteuer</b></td>
+    <td>small-business rule<br>VAT <span class="lit">(Umsatz = turnover)</span></td>
+    <td>They do not know whether they must charge tax. Describe the two thresholds; describe the
+    rule, never tell them what to do.</td></tr>
+<tr><td><b>Rechnung schreiben<br>Finanzamt<br>Beleg</b></td>
+    <td>writing an invoice<br>tax office<br>receipt</td>
+    <td>They cannot produce paperwork the tax office accepts. This is your tagline word for word —
+    the strongest buying signal there is.</td></tr>
+<tr><td><b>Widerruf<br>Rückgabe digitaler Ware</b></td>
+    <td>cancellation<br>returning digital goods <span class="lit">(Rückgabe = return, Ware = goods)</span></td>
+    <td>Confusion about the 14-day right. The same problem you solve in your own checkout.</td></tr>
+</table>
+
+<h3>Medium — somebody is buying or selling</h3>
+<table>
+<tr><th style="width:27%">German</th><th style="width:23%">Means</th><th>What it tells you, and what to say</th></tr>
+<tr><td><b>suche Aufträge<br>nehme Aufträge an<br>freie Kapazitäten</b></td>
+    <td>looking for work<br>I take on work<br>free capacity <span class="lit">(Auftrag = commission, order)</span></td>
+    <td>Openly available to hire. A spotlight candidate — but ask permission before posting about them.</td></tr>
+<tr><td><b>biete Mixing<br>Abmischung</b></td>
+    <td>offering mixing<br>mixing <span class="lit">(bieten = to offer)</span></td>
+    <td>Selling a service right now. A straight supply-side recruit.</td></tr>
+<tr><td><b>Beats zu verkaufen<br>Type Beat</b></td>
+    <td>beats for sale <span class="lit">(verkaufen = to sell)</span></td>
+    <td>Selling beats, most likely on a US site in dollars. The switch conversation — compare facts,
+    never run competitors down.</td></tr>
+<tr><td><b>suche Producer<br>suche Beat<br>suche Feature</b></td>
+    <td>looking for a producer / beat / guest verse <span class="lit">(suchen = to look for)</span></td>
+    <td>They are buying. Rarer than sellers, and worth more.</td></tr>
+</table>
+
+<h3>Lower — worth answering, not chasing</h3>
+<table>
+<tr><th style="width:27%">German</th><th style="width:23%">Means</th><th>What it tells you, and what to say</th></tr>
+<tr><td><b>wer mixt<br>Empfehlung Studio</b></td>
+    <td>who mixes<br>studio recommendation</td>
+    <td>Asking for a referral. Be useful first; mention RORO only if it genuinely fits.</td></tr>
+<tr><td><b>Split Sheet<br>Beteiligung<br>Vertrag</b></td>
+    <td>split sheet<br>share, participation<br>contract</td>
+    <td>Confused about dividing ownership. Next door to your pitch — a good trigger for an article.</td></tr>
+</table>
+
+<div class="warn"><b>One rule that overrides all of the above.</b> Never disparage a competitor by
+name. Section 6 of the German unfair-competition act makes running down a named rival legally risky.
+Factual comparison is fine; "BeatStars is bad" is not.</div>
+</div>
+
+<!-- ============================ PART 7 ============================ -->
+<div class="part">
+<h2>Part 7 — German glossary, A–Z</h2>
+<p class="lede">Every German term used anywhere in the plan. Italics show the literal
+word-by-word meaning where it helps.</p>
+
+<div class="cols">
+<dl class="gloss">
+<dt>Abmahnung</dt><dd><span class="lit">Formal warning.</span> A lawyer's letter demanding you stop
+doing something, sign a promise never to repeat it, and pay their fees. A whole industry in Germany.</dd>
+
+<dt>abmahnfähig</dt><dd><span class="lit">"Warnable".</span> Something that could earn you an Abmahnung.</dd>
+
+<dt>AGB</dt><dd>Allgemeine Geschäftsbedingungen. <span class="lit">General business conditions.</span>
+Terms and conditions.</dd>
+
+<dt>Auftrag</dt><dd><span class="lit">Commission, order, job.</span> "Aufträge annehmen" = to take on work.</dd>
+
+<dt>BaFin</dt><dd>Bundesanstalt für Finanzdienstleistungsaufsicht.
+<span class="lit">Federal Financial Services Supervisory Authority.</span> The regulator you want to
+avoid needing a licence from.</dd>
+
+<dt>Beleg</dt><dd><span class="lit">Receipt, voucher, proof.</span> What the tax office wants to see.</dd>
+
+<dt>Beteiligung</dt><dd><span class="lit">Participation, share.</span> In music, someone's cut of a track.</dd>
+
+<dt>BZSt</dt><dd>Bundeszentralamt für Steuern. <span class="lit">Federal Central Tax Office.</span>
+Where platform seller reports go.</dd>
+
+<dt>DDG</dt><dd>Digitale-Dienste-Gesetz. <span class="lit">Digital Services Act.</span> Section 5 is the
+Impressum rule. Replaced the older TMG in 2024.</dd>
+
+<dt>Deutschrap</dt><dd><span class="lit">German rap.</span> The genre and the scene.</dd>
+
+<dt>DPMA</dt><dd>Deutsches Patent- und Markenamt.
+<span class="lit">German Patent and Trade Mark Office.</span></dd>
+
+<dt>DSGVO</dt><dd>Datenschutz-Grundverordnung.
+<span class="lit">Data Protection Basic Regulation.</span> The German name for GDPR.</dd>
+
+<dt>Einzelunternehmen</dt><dd><span class="lit">Single enterprise.</span> Sole trader. You and the
+business are one legal person.</dd>
+
+<dt>ELSTER</dt><dd>From Elektronische Steuererklärung
+<span class="lit">= electronic tax return.</span> Germany's official online tax portal. Registration
+requires an activation code sent by post.</dd>
+
+<dt>Fachanwalt</dt><dd><span class="lit">Specialist lawyer</span> with a formally certified
+specialisation — not just any solicitor who says they do media work.</dd>
+
+<dt>Finanzamt</dt><dd><span class="lit">Tax office.</span> Your local one.</dd>
+
+<dt>Flohmarkt</dt><dd><span class="lit">Flea market.</span> On forums, the classified-ads section.</dd>
+
+<dt>Fragebogen zur steuerlichen Erfassung</dt><dd><span class="lit">Questionnaire for tax
+registration.</span> The form that gets you a tax number.</dd>
+
+<dt>GEMA</dt><dd>Gesellschaft für musikalische Aufführungs- und mechanische Vervielfältigungsrechte.
+<span class="lit">Society for musical performing and mechanical reproduction rights.</span> Germany's
+music collecting society.</dd>
+
+<dt>GEMA-frei / GEMA-pflichtig</dt><dd><span class="lit">Free of GEMA / subject to GEMA.</span> Whether
+the creator is a member — which decides what they can legally sell you.</dd>
+
+<dt>Gemeinschaft</dt><dd><span class="lit">Community.</span> A common forum section name.</dd>
+
+<dt>Gewerbe</dt><dd><span class="lit">Trade, commercial activity.</span></dd>
+
+<dt>Gewerbeamt</dt><dd><span class="lit">Trade office.</span> The council department where you register.</dd>
+
+<dt>Gewerbeanmeldung</dt><dd><span class="lit">Trade registration.</span> Same day, €20–60.</dd>
+
+<dt>GmbH</dt><dd>Gesellschaft mit beschränkter Haftung.
+<span class="lit">Company with limited liability.</span> Needs €25,000 capital.</dd>
+
+<dt>Haftung / haftungsbeschränkt</dt><dd><span class="lit">Liability / liability-limited.</span></dd>
+
+<dt>Impressum</dt><dd><span class="lit">Imprint.</span> The legally required page saying who runs the
+site. Borrowed from publishing.</dd>
+
+<dt>Kleinunternehmerregelung</dt><dd><span class="lit">Small-entrepreneur rule.</span> Section 19 VAT
+Act. Under €25,000 last year and €100,000 this year, you may skip charging VAT.</dd>
+
+<dt>Kostengebundene Dienstleistungen</dt><dd><span class="lit">Cost-bound services.</span> Forum section
+for paid work.</dd>
+
+<dt>Meldepflicht</dt><dd><span class="lit">Reporting obligation.</span></dd>
+
+<dt>Musiker / Musiker-Suche</dt><dd><span class="lit">Musician / musician search.</span></dd>
+
+<dt>Musikproduktion</dt><dd><span class="lit">Music production.</span> Returns zero Telegram results
+worldwide — a useful fact.</dd>
+
+<dt>Muster-Widerrufsformular</dt><dd><span class="lit">Model cancellation form.</span> A standard form
+you must provide.</dd>
+
+<dt>noindex</dt><dd>Not German — a code instruction telling Google not to list your site.</dd>
+
+<dt>PStTG</dt><dd>Plattformen-Steuertransparenzgesetz.
+<span class="lit">Platform Tax Transparency Act.</span> Germany's version of DAC7.</dd>
+
+<dt>Rechnung</dt><dd><span class="lit">Invoice.</span> "Rechnung schreiben" = to write an invoice.</dd>
+
+<dt>Rückgabe</dt><dd><span class="lit">Return</span> of goods. "Ware" = goods.</dd>
+
+<dt>Steuer / Steuernummer</dt><dd><span class="lit">Tax / tax number.</span></dd>
+
+<dt>suchen / suche…</dt><dd><span class="lit">To look for.</span> "Suche Producer" = looking for a producer.</dd>
+
+<dt>TDDDG</dt><dd>Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz. Section 25 is the cookie rule.
+Renamed from TTDSG in 2024.</dd>
+
+<dt>Umsatzsteuer</dt><dd><span class="lit">Turnover tax</span> — VAT. <b>USt-IdNr</b> is your EU VAT
+identification number.</dd>
+
+<dt>Urheberrecht</dt><dd><span class="lit">Copyright</span> — literally "author's right".
+<i>Urheber</i> = creator.</dd>
+
+<dt>UG (haftungsbeschränkt)</dt><dd>Unternehmergesellschaft.
+<span class="lit">Entrepreneur company.</span> A mini-GmbH, foundable from €1 of capital.</dd>
+
+<dt>UStG</dt><dd>Umsatzsteuergesetz. <span class="lit">VAT Act.</span></dd>
+
+<dt>UWG</dt><dd>Gesetz gegen den unlauteren Wettbewerb.
+<span class="lit">Act against unfair competition.</span> Section 5 covers misleading claims, 6 covers
+running down competitors, 7 covers unwanted advertising.</dd>
+
+<dt>Verbraucher</dt><dd><span class="lit">Consumer.</span></dd>
+
+<dt>Verpackungsgesetz</dt><dd><span class="lit">Packaging act.</span> Physical goods only — never
+applies to you.</dd>
+
+<dt>Vertrag</dt><dd><span class="lit">Contract.</span></dd>
+
+<dt>VSBG</dt><dd>Verbraucherstreitbeilegungsgesetz.
+<span class="lit">Consumer dispute settlement act.</span> Section 36 needs one sentence from you.</dd>
+
+<dt>Widerruf</dt><dd><span class="lit">Revocation, cancellation.</span> <b>Widerrufsrecht</b> = the
+right to cancel. <b>Widerrufsbelehrung</b> = the notice explaining it
+(<i>Belehrung</i> = formal instruction).</dd>
+
+<dt>Wortmarke</dt><dd><span class="lit">Word mark.</span> A trademark on the name as text, in any font.</dd>
+
+<dt>ZAG</dt><dd>Zahlungsdiensteaufsichtsgesetz.
+<span class="lit">Payment services supervision act.</span> Decides whether you need a payment licence.</dd>
+</dl>
+</div>
+
+<div class="foot">
+<b>RORO Launch Handbook</b> · prepared 26 August 2026 · companion to
+<i>roro-fast-track-launch.xlsx</i> and <i>RORO-BRAIN.md</i><br>
+Not legal advice. Kein Rechtsrat, nur Praxis — für Verbindliches zum Fachanwalt.
+<span class="lit">(No legal advice, only practice — for anything binding, see a specialist lawyer.)</span>
+</div>
+</div>
+
+</body>
+</html>

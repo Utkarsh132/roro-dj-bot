@@ -1,0 +1,21 @@
+# PREPARATION ONLY. Not installed or activated by the private-beta task.
+# Requires an explicitly approved domain/network configuration and a publicly
+# trusted certificate. Replace the invalid placeholder before validating.
+# Serve the built web client and API at one HTTPS origin for SameSite cookies.
+# Keep Uvicorn on 127.0.0.1:8000 with --forwarded-allow-ips=127.0.0.1
+beta.example.invalid {
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle /health {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle /ready {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        root * /REVIEWED_ABSOLUTE_PATH/frontend/dist
+        try_files {path} /index.html
+        file_server
+    }
+}

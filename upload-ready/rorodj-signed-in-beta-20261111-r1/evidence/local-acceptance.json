@@ -1,0 +1,105 @@
+{
+  "schema": "roro.signed-in-beta-local-acceptance.v1",
+  "date": "2026-11-11",
+  "recorded_at_utc": "2026-11-11T13:30:00.804892+00:00",
+  "status": "LOCAL_FUNCTIONAL_ACCEPTANCE_PASSED_EXTERNAL_GATES_PENDING",
+  "api_fingerprint": "a7769746dea191fc",
+  "website_build_id": "FjgN4RQo_lGev2Ki81bU9",
+  "scope": {
+    "synthetic_website_accounts": 2,
+    "new_invitation_grants": 0,
+    "model_settings_changed": false,
+    "production_access": false,
+    "formal_latency_cases": 0,
+    "physical_device_checks": 0
+  },
+  "browser_checks": {
+    "existing_website_login_both_accounts": "passed",
+    "ordinary_unseeded_new": "passed",
+    "foreign_history_denial_no_text_or_source_leak": "passed",
+    "same_owner_answer_and_citations_after_refresh": "passed",
+    "actual_api_restart_history_and_accounting": "passed",
+    "temporary_api_outage_recoverable_request": "passed",
+    "temporary_verification_draft_retained_not_logged_out": "passed",
+    "actual_native_active_stop": "passed",
+    "stopped_provisional_answer_removed": "passed",
+    "busy_response_draft_restored_to_composer": "passed",
+    "ordered_mid_generation_updates": "passed",
+    "single_final_save_after_updates": "passed",
+    "logout_and_account_change_clear_draft": "passed",
+    "beta_notice_and_private_safe_feedback_link": "passed",
+    "emergency_disable_independent_of_other_website_pages": "passed",
+    "disable_recovery_existing_saved_answer": "passed"
+  },
+  "actual_model": {
+    "logical_admissions": 4,
+    "native_passes": 6,
+    "completed_confirmed": 3,
+    "stopped_confirmed": 3,
+    "failed_native": 0,
+    "accepted_turns": 3,
+    "saved_chat_rows": 6,
+    "stopped_turn_saved_rows": 0,
+    "corrections": 0,
+    "truncated_accepted_answers": 0,
+    "source_cards_restored": 1,
+    "ordered_updates": 2,
+    "all_leases_closed": true,
+    "reserved_units_remaining": 0,
+    "global_requests_charged": 4,
+    "global_units_charged": 3000,
+    "owner_A_requests_charged": 3,
+    "owner_A_units_charged": 2500,
+    "owner_B_requests_charged": 1,
+    "owner_B_units_charged": 500
+  },
+  "timing": {
+    "native_first_content_seconds_in_run_order": [
+      26.985802,
+      5.004798,
+      1.196162,
+      2.860675,
+      2.210707
+    ],
+    "A1_provider_first_content_seconds": 26.985802,
+    "A1_server_attempt_total_seconds": 32.031240000000004,
+    "B1_provider_first_content_seconds": 2.2107069999999998,
+    "B1_server_attempt_total_seconds": 9.78181,
+    "A3_send_to_first_accepted_revision_visible_seconds": 28.2472,
+    "A3_latest_update_to_first_accepted_revision_visible_seconds": 11.4785,
+    "A3_final_generation_buffer_seconds": 10.248569999999999,
+    "A3_final_validation_ms": 1.12,
+    "A3_persistence_ms": 16.35,
+    "A3_correction_seconds": 0,
+    "causal_speedup_claim": false,
+    "representative_latency_SLO_verified": false
+  },
+  "semantic_limitations": [
+    "B1 energy-crate reply over-associates BPM, rhythmic complexity and dynamic range with energy; access and persistence pass do not certify that musical heuristic.",
+    "Earlier detector-filter clarity disagreement remains unresolved; musical polish is explicitly deferred.",
+    "One short unbuffered cited answer started at about27seconds; no general20/25second guarantee."
+  ],
+  "controlled_only": [
+    "Provider outage and recovery with exactly-once save",
+    "Quota exhaustion and duplicate/restart accounting",
+    "Revocation/disable during initial and corrective prefill",
+    "Authority outage, disallowed owner and foreign cancel/steer",
+    "Native start/restart failure safe recovery"
+  ],
+  "known_limits": [
+    "One global generation and zero model queue",
+    "Conservative durable daily account/global quotas",
+    "Live microphone/transcription and optional bounded continuation off",
+    "Current Mac is not always-on inference",
+    "External HTTPS/private inference/production restore/target architecture unverified"
+  ],
+  "screenshot_sha256": {
+    "verified-beta-result.png": "7c0ede5105238fd565bdedd7429f72cc14ab3895fba387c17a60be1c3e52275f",
+    "A2-stopped.png": "21fc0268d5b7998ab376ec2864dea79e0fe077b8785441d0c6ab25697e8aa34c",
+    "A3-ordered-accepted.png": "b6d53f66a64d7a35ecd18b1e53b6e1c93bec02da6197c8205557a0eab0908440",
+    "B-foreign-denied.png": "1901c0e460ac4aec0167cc46eb9faf7c7e172ec9fbae9120b79c0df1595c3373",
+    "copilot-disabled.png": "6350696de89eacac847f2f16d4e87f3fe7fa335d89fa799ee6e5abd2d8bae807",
+    "feedback.png": "33899569b9bf5183d0b2e9d9f1ec6530aa71f0c014b780b61398229756d77341"
+  },
+  "private_evidence_exported": false
+}

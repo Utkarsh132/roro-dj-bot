@@ -1,0 +1,1261 @@
+{
+  "fixture_scope": "Synthetic transport/rendering only; not DSP correctness or music quality",
+  "analysis": {
+    "filename": "fixture-antiphase.wav",
+    "metrics": {
+      "duration_seconds": 1.0,
+      "sample_rate_hz": 8000,
+      "bpm": null,
+      "key_estimate": null,
+      "rms_dbfs": -180.0,
+      "peak_dbfs": -180.0,
+      "clipping_percent": 0.0,
+      "silence_percent": 100.0,
+      "spectral_centroid_hz": null,
+      "bpm_confidence": "not_assessed",
+      "key_confidence": "not_assessed",
+      "analysis_notes": []
+    },
+    "warnings": [],
+    "suggestions": [],
+    "provider": "dsp",
+    "analysis_id": "2e5a93ad-dfa7-4d23-9ec8-2e18b3517732",
+    "analysis_version": "dsp-bands-v1",
+    "created_at": "2026-10-10T00:00:00Z",
+    "expires_at": "2026-11-09T00:00:00Z",
+    "status": "succeeded",
+    "measurements": {
+      "analysis_version": "dsp-bands-v1",
+      "source": {
+        "sample_rate_hz": 8000,
+        "channel_count": 2,
+        "sample_count": 8000,
+        "duration_seconds": 1.0,
+        "nyquist_hz": 4000
+      },
+      "method": {
+        "spectral_method": "Fixture PSD display test",
+        "window": "hann",
+        "frame_size_samples": 1024,
+        "hop_size_samples": 512,
+        "band_convention": "Fixture project boundaries",
+        "measured_frequency_max_hz": 4000,
+        "band_energy_unit": "normalized sample-amplitude squared",
+        "proportion_denominator": "sum of measured bands",
+        "level_method": "Sample amplitude RMS/peak",
+        "stereo_method": "Pearson; mono arithmetic mean",
+        "heavy_estimate_sample_rate_hz": 8000,
+        "sources": []
+      },
+      "channels": [
+        {
+          "channel_index": 0,
+          "label": "Left",
+          "rms_dbfs": -9.03,
+          "sample_peak_dbfs": -6.02,
+          "crest_db": 3.01,
+          "near_full_scale_percent": 0.0,
+          "below_minus60_dbfs_percent": 0.0,
+          "bands": [
+            {
+              "band_id": "subaudible_dc",
+              "label": "Subaudible/DC",
+              "requested_low_hz": 0,
+              "requested_high_hz": 20,
+              "measured_low_hz": 0,
+              "measured_high_hz": 20,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "sub",
+              "label": "Sub",
+              "requested_low_hz": 20,
+              "requested_high_hz": 60,
+              "measured_low_hz": 20,
+              "measured_high_hz": 60,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "bass",
+              "label": "Bass",
+              "requested_low_hz": 60,
+              "requested_high_hz": 250,
+              "measured_low_hz": 60,
+              "measured_high_hz": 250,
+              "coverage": "full",
+              "mean_square_energy": 0.125,
+              "proportion": 1.0
+            },
+            {
+              "band_id": "mid",
+              "label": "Mid",
+              "requested_low_hz": 250,
+              "requested_high_hz": 2000,
+              "measured_low_hz": 250,
+              "measured_high_hz": 2000,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "upper_mid",
+              "label": "Upper mid",
+              "requested_low_hz": 2000,
+              "requested_high_hz": 6000,
+              "measured_low_hz": 2000,
+              "measured_high_hz": 4000,
+              "coverage": "partial",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "treble",
+              "label": "Treble",
+              "requested_low_hz": 6000,
+              "requested_high_hz": 20000,
+              "measured_low_hz": null,
+              "measured_high_hz": null,
+              "coverage": "unavailable",
+              "mean_square_energy": null,
+              "proportion": null
+            }
+          ]
+        },
+        {
+          "channel_index": 1,
+          "label": "Right",
+          "rms_dbfs": -9.03,
+          "sample_peak_dbfs": -6.02,
+          "crest_db": 3.01,
+          "near_full_scale_percent": 0.0,
+          "below_minus60_dbfs_percent": 0.0,
+          "bands": [
+            {
+              "band_id": "subaudible_dc",
+              "label": "Subaudible/DC",
+              "requested_low_hz": 0,
+              "requested_high_hz": 20,
+              "measured_low_hz": 0,
+              "measured_high_hz": 20,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "sub",
+              "label": "Sub",
+              "requested_low_hz": 20,
+              "requested_high_hz": 60,
+              "measured_low_hz": 20,
+              "measured_high_hz": 60,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "bass",
+              "label": "Bass",
+              "requested_low_hz": 60,
+              "requested_high_hz": 250,
+              "measured_low_hz": 60,
+              "measured_high_hz": 250,
+              "coverage": "full",
+              "mean_square_energy": 0.125,
+              "proportion": 1.0
+            },
+            {
+              "band_id": "mid",
+              "label": "Mid",
+              "requested_low_hz": 250,
+              "requested_high_hz": 2000,
+              "measured_low_hz": 250,
+              "measured_high_hz": 2000,
+              "coverage": "full",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "upper_mid",
+              "label": "Upper mid",
+              "requested_low_hz": 2000,
+              "requested_high_hz": 6000,
+              "measured_low_hz": 2000,
+              "measured_high_hz": 4000,
+              "coverage": "partial",
+              "mean_square_energy": 0.0,
+              "proportion": 0.0
+            },
+            {
+              "band_id": "treble",
+              "label": "Treble",
+              "requested_low_hz": 6000,
+              "requested_high_hz": 20000,
+              "measured_low_hz": null,
+              "measured_high_hz": null,
+              "coverage": "unavailable",
+              "mean_square_energy": null,
+              "proportion": null
+            }
+          ]
+        }
+      ],
+      "stereo": {
+        "applicable": true,
+        "correlation": -1.0,
+        "mean_channel_energy": 0.125,
+        "mono_sum_energy": 0.0,
+        "mono_sum_relative_db": null
+      },
+      "segments": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 1.0,
+          "spectral_frame_size_samples": 1024,
+          "spectral_hop_size_samples": 512,
+          "frequency_resolution_hz": 7.8125,
+          "channels": [
+            {
+              "channel_index": 0,
+              "label": "Left",
+              "rms_dbfs": -9.03,
+              "sample_peak_dbfs": -6.02,
+              "crest_db": 3.01,
+              "near_full_scale_percent": 0.0,
+              "below_minus60_dbfs_percent": 0.0,
+              "bands": [
+                {
+                  "band_id": "subaudible_dc",
+                  "label": "Subaudible/DC",
+                  "requested_low_hz": 0,
+                  "requested_high_hz": 20,
+                  "measured_low_hz": 0,
+                  "measured_high_hz": 20,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "sub",
+                  "label": "Sub",
+                  "requested_low_hz": 20,
+                  "requested_high_hz": 60,
+                  "measured_low_hz": 20,
+                  "measured_high_hz": 60,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "bass",
+                  "label": "Bass",
+                  "requested_low_hz": 60,
+                  "requested_high_hz": 250,
+                  "measured_low_hz": 60,
+                  "measured_high_hz": 250,
+                  "coverage": "full",
+                  "mean_square_energy": 0.125,
+                  "proportion": 1.0
+                },
+                {
+                  "band_id": "mid",
+                  "label": "Mid",
+                  "requested_low_hz": 250,
+                  "requested_high_hz": 2000,
+                  "measured_low_hz": 250,
+                  "measured_high_hz": 2000,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "upper_mid",
+                  "label": "Upper mid",
+                  "requested_low_hz": 2000,
+                  "requested_high_hz": 6000,
+                  "measured_low_hz": 2000,
+                  "measured_high_hz": 4000,
+                  "coverage": "partial",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "treble",
+                  "label": "Treble",
+                  "requested_low_hz": 6000,
+                  "requested_high_hz": 20000,
+                  "measured_low_hz": null,
+                  "measured_high_hz": null,
+                  "coverage": "unavailable",
+                  "mean_square_energy": null,
+                  "proportion": null
+                }
+              ]
+            },
+            {
+              "channel_index": 1,
+              "label": "Right",
+              "rms_dbfs": -9.03,
+              "sample_peak_dbfs": -6.02,
+              "crest_db": 3.01,
+              "near_full_scale_percent": 0.0,
+              "below_minus60_dbfs_percent": 0.0,
+              "bands": [
+                {
+                  "band_id": "subaudible_dc",
+                  "label": "Subaudible/DC",
+                  "requested_low_hz": 0,
+                  "requested_high_hz": 20,
+                  "measured_low_hz": 0,
+                  "measured_high_hz": 20,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "sub",
+                  "label": "Sub",
+                  "requested_low_hz": 20,
+                  "requested_high_hz": 60,
+                  "measured_low_hz": 20,
+                  "measured_high_hz": 60,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "bass",
+                  "label": "Bass",
+                  "requested_low_hz": 60,
+                  "requested_high_hz": 250,
+                  "measured_low_hz": 60,
+                  "measured_high_hz": 250,
+                  "coverage": "full",
+                  "mean_square_energy": 0.125,
+                  "proportion": 1.0
+                },
+                {
+                  "band_id": "mid",
+                  "label": "Mid",
+                  "requested_low_hz": 250,
+                  "requested_high_hz": 2000,
+                  "measured_low_hz": 250,
+                  "measured_high_hz": 2000,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "upper_mid",
+                  "label": "Upper mid",
+                  "requested_low_hz": 2000,
+                  "requested_high_hz": 6000,
+                  "measured_low_hz": 2000,
+                  "measured_high_hz": 4000,
+                  "coverage": "partial",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "treble",
+                  "label": "Treble",
+                  "requested_low_hz": 6000,
+                  "requested_high_hz": 20000,
+                  "measured_low_hz": null,
+                  "measured_high_hz": null,
+                  "coverage": "unavailable",
+                  "mean_square_energy": null,
+                  "proportion": null
+                }
+              ]
+            }
+          ],
+          "stereo": {
+            "applicable": true,
+            "correlation": -1.0,
+            "mean_channel_energy": 0.125,
+            "mono_sum_energy": 0.0,
+            "mono_sum_relative_db": null
+          }
+        }
+      ],
+      "timings": {
+        "decode_ms": 1.0,
+        "measurement_ms": 2.0,
+        "legacy_estimates_ms": 3.0,
+        "total_processing_ms": 6.0
+      },
+      "limitations": [
+        "Fixture only. No instrument, melody or perceptual loudness determination.",
+        "<script>unsafe text stays inert</script>"
+      ]
+    },
+    "asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "limitations": [
+      "Fixture only. No instrument, melody or perceptual loudness determination.",
+      "<script>unsafe text stays inert</script>"
+    ]
+  },
+  "response": {
+    "session_id": "fixture-audio",
+    "role": "producer",
+    "provider": "fixture",
+    "profile": {
+      "role": "producer",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "reply": "Measured channel evidence, with uncertainty.",
+    "suggested_actions": [],
+    "sources": [],
+    "tool_evidence": [],
+    "audio_evidence": [
+      {
+        "filename": "fixture-antiphase.wav",
+        "metrics": {
+          "duration_seconds": 1.0,
+          "sample_rate_hz": 8000,
+          "bpm": null,
+          "key_estimate": null,
+          "rms_dbfs": -180.0,
+          "peak_dbfs": -180.0,
+          "clipping_percent": 0.0,
+          "silence_percent": 100.0,
+          "spectral_centroid_hz": null,
+          "bpm_confidence": "not_assessed",
+          "key_confidence": "not_assessed",
+          "analysis_notes": []
+        },
+        "warnings": [],
+        "suggestions": [],
+        "provider": "dsp",
+        "analysis_id": "2e5a93ad-dfa7-4d23-9ec8-2e18b3517732",
+        "analysis_version": "dsp-bands-v1",
+        "created_at": "2026-10-10T00:00:00Z",
+        "expires_at": "2026-11-09T00:00:00Z",
+        "status": "succeeded",
+        "measurements": {
+          "analysis_version": "dsp-bands-v1",
+          "source": {
+            "sample_rate_hz": 8000,
+            "channel_count": 2,
+            "sample_count": 8000,
+            "duration_seconds": 1.0,
+            "nyquist_hz": 4000
+          },
+          "method": {
+            "spectral_method": "Fixture PSD display test",
+            "window": "hann",
+            "frame_size_samples": 1024,
+            "hop_size_samples": 512,
+            "band_convention": "Fixture project boundaries",
+            "measured_frequency_max_hz": 4000,
+            "band_energy_unit": "normalized sample-amplitude squared",
+            "proportion_denominator": "sum of measured bands",
+            "level_method": "Sample amplitude RMS/peak",
+            "stereo_method": "Pearson; mono arithmetic mean",
+            "heavy_estimate_sample_rate_hz": 8000,
+            "sources": []
+          },
+          "channels": [
+            {
+              "channel_index": 0,
+              "label": "Left",
+              "rms_dbfs": -9.03,
+              "sample_peak_dbfs": -6.02,
+              "crest_db": 3.01,
+              "near_full_scale_percent": 0.0,
+              "below_minus60_dbfs_percent": 0.0,
+              "bands": [
+                {
+                  "band_id": "subaudible_dc",
+                  "label": "Subaudible/DC",
+                  "requested_low_hz": 0,
+                  "requested_high_hz": 20,
+                  "measured_low_hz": 0,
+                  "measured_high_hz": 20,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "sub",
+                  "label": "Sub",
+                  "requested_low_hz": 20,
+                  "requested_high_hz": 60,
+                  "measured_low_hz": 20,
+                  "measured_high_hz": 60,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "bass",
+                  "label": "Bass",
+                  "requested_low_hz": 60,
+                  "requested_high_hz": 250,
+                  "measured_low_hz": 60,
+                  "measured_high_hz": 250,
+                  "coverage": "full",
+                  "mean_square_energy": 0.125,
+                  "proportion": 1.0
+                },
+                {
+                  "band_id": "mid",
+                  "label": "Mid",
+                  "requested_low_hz": 250,
+                  "requested_high_hz": 2000,
+                  "measured_low_hz": 250,
+                  "measured_high_hz": 2000,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "upper_mid",
+                  "label": "Upper mid",
+                  "requested_low_hz": 2000,
+                  "requested_high_hz": 6000,
+                  "measured_low_hz": 2000,
+                  "measured_high_hz": 4000,
+                  "coverage": "partial",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "treble",
+                  "label": "Treble",
+                  "requested_low_hz": 6000,
+                  "requested_high_hz": 20000,
+                  "measured_low_hz": null,
+                  "measured_high_hz": null,
+                  "coverage": "unavailable",
+                  "mean_square_energy": null,
+                  "proportion": null
+                }
+              ]
+            },
+            {
+              "channel_index": 1,
+              "label": "Right",
+              "rms_dbfs": -9.03,
+              "sample_peak_dbfs": -6.02,
+              "crest_db": 3.01,
+              "near_full_scale_percent": 0.0,
+              "below_minus60_dbfs_percent": 0.0,
+              "bands": [
+                {
+                  "band_id": "subaudible_dc",
+                  "label": "Subaudible/DC",
+                  "requested_low_hz": 0,
+                  "requested_high_hz": 20,
+                  "measured_low_hz": 0,
+                  "measured_high_hz": 20,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "sub",
+                  "label": "Sub",
+                  "requested_low_hz": 20,
+                  "requested_high_hz": 60,
+                  "measured_low_hz": 20,
+                  "measured_high_hz": 60,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "bass",
+                  "label": "Bass",
+                  "requested_low_hz": 60,
+                  "requested_high_hz": 250,
+                  "measured_low_hz": 60,
+                  "measured_high_hz": 250,
+                  "coverage": "full",
+                  "mean_square_energy": 0.125,
+                  "proportion": 1.0
+                },
+                {
+                  "band_id": "mid",
+                  "label": "Mid",
+                  "requested_low_hz": 250,
+                  "requested_high_hz": 2000,
+                  "measured_low_hz": 250,
+                  "measured_high_hz": 2000,
+                  "coverage": "full",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "upper_mid",
+                  "label": "Upper mid",
+                  "requested_low_hz": 2000,
+                  "requested_high_hz": 6000,
+                  "measured_low_hz": 2000,
+                  "measured_high_hz": 4000,
+                  "coverage": "partial",
+                  "mean_square_energy": 0.0,
+                  "proportion": 0.0
+                },
+                {
+                  "band_id": "treble",
+                  "label": "Treble",
+                  "requested_low_hz": 6000,
+                  "requested_high_hz": 20000,
+                  "measured_low_hz": null,
+                  "measured_high_hz": null,
+                  "coverage": "unavailable",
+                  "mean_square_energy": null,
+                  "proportion": null
+                }
+              ]
+            }
+          ],
+          "stereo": {
+            "applicable": true,
+            "correlation": -1.0,
+            "mean_channel_energy": 0.125,
+            "mono_sum_energy": 0.0,
+            "mono_sum_relative_db": null
+          },
+          "segments": [
+            {
+              "start_seconds": 0.0,
+              "end_seconds": 1.0,
+              "spectral_frame_size_samples": 1024,
+              "spectral_hop_size_samples": 512,
+              "frequency_resolution_hz": 7.8125,
+              "channels": [
+                {
+                  "channel_index": 0,
+                  "label": "Left",
+                  "rms_dbfs": -9.03,
+                  "sample_peak_dbfs": -6.02,
+                  "crest_db": 3.01,
+                  "near_full_scale_percent": 0.0,
+                  "below_minus60_dbfs_percent": 0.0,
+                  "bands": [
+                    {
+                      "band_id": "subaudible_dc",
+                      "label": "Subaudible/DC",
+                      "requested_low_hz": 0,
+                      "requested_high_hz": 20,
+                      "measured_low_hz": 0,
+                      "measured_high_hz": 20,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "sub",
+                      "label": "Sub",
+                      "requested_low_hz": 20,
+                      "requested_high_hz": 60,
+                      "measured_low_hz": 20,
+                      "measured_high_hz": 60,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "bass",
+                      "label": "Bass",
+                      "requested_low_hz": 60,
+                      "requested_high_hz": 250,
+                      "measured_low_hz": 60,
+                      "measured_high_hz": 250,
+                      "coverage": "full",
+                      "mean_square_energy": 0.125,
+                      "proportion": 1.0
+                    },
+                    {
+                      "band_id": "mid",
+                      "label": "Mid",
+                      "requested_low_hz": 250,
+                      "requested_high_hz": 2000,
+                      "measured_low_hz": 250,
+                      "measured_high_hz": 2000,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "upper_mid",
+                      "label": "Upper mid",
+                      "requested_low_hz": 2000,
+                      "requested_high_hz": 6000,
+                      "measured_low_hz": 2000,
+                      "measured_high_hz": 4000,
+                      "coverage": "partial",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "treble",
+                      "label": "Treble",
+                      "requested_low_hz": 6000,
+                      "requested_high_hz": 20000,
+                      "measured_low_hz": null,
+                      "measured_high_hz": null,
+                      "coverage": "unavailable",
+                      "mean_square_energy": null,
+                      "proportion": null
+                    }
+                  ]
+                },
+                {
+                  "channel_index": 1,
+                  "label": "Right",
+                  "rms_dbfs": -9.03,
+                  "sample_peak_dbfs": -6.02,
+                  "crest_db": 3.01,
+                  "near_full_scale_percent": 0.0,
+                  "below_minus60_dbfs_percent": 0.0,
+                  "bands": [
+                    {
+                      "band_id": "subaudible_dc",
+                      "label": "Subaudible/DC",
+                      "requested_low_hz": 0,
+                      "requested_high_hz": 20,
+                      "measured_low_hz": 0,
+                      "measured_high_hz": 20,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "sub",
+                      "label": "Sub",
+                      "requested_low_hz": 20,
+                      "requested_high_hz": 60,
+                      "measured_low_hz": 20,
+                      "measured_high_hz": 60,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "bass",
+                      "label": "Bass",
+                      "requested_low_hz": 60,
+                      "requested_high_hz": 250,
+                      "measured_low_hz": 60,
+                      "measured_high_hz": 250,
+                      "coverage": "full",
+                      "mean_square_energy": 0.125,
+                      "proportion": 1.0
+                    },
+                    {
+                      "band_id": "mid",
+                      "label": "Mid",
+                      "requested_low_hz": 250,
+                      "requested_high_hz": 2000,
+                      "measured_low_hz": 250,
+                      "measured_high_hz": 2000,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "upper_mid",
+                      "label": "Upper mid",
+                      "requested_low_hz": 2000,
+                      "requested_high_hz": 6000,
+                      "measured_low_hz": 2000,
+                      "measured_high_hz": 4000,
+                      "coverage": "partial",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "treble",
+                      "label": "Treble",
+                      "requested_low_hz": 6000,
+                      "requested_high_hz": 20000,
+                      "measured_low_hz": null,
+                      "measured_high_hz": null,
+                      "coverage": "unavailable",
+                      "mean_square_energy": null,
+                      "proportion": null
+                    }
+                  ]
+                }
+              ],
+              "stereo": {
+                "applicable": true,
+                "correlation": -1.0,
+                "mean_channel_energy": 0.125,
+                "mono_sum_energy": 0.0,
+                "mono_sum_relative_db": null
+              }
+            }
+          ],
+          "timings": {
+            "decode_ms": 1.0,
+            "measurement_ms": 2.0,
+            "legacy_estimates_ms": 3.0,
+            "total_processing_ms": 6.0
+          },
+          "limitations": [
+            "Fixture only. No instrument, melody or perceptual loudness determination.",
+            "<script>unsafe text stays inert</script>"
+          ]
+        },
+        "asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "limitations": [
+          "Fixture only. No instrument, melody or perceptual loudness determination.",
+          "<script>unsafe text stays inert</script>"
+        ]
+      }
+    ],
+    "components": [
+      "audio_measurements"
+    ],
+    "quality": {
+      "status": "accepted",
+      "retry_count": 0,
+      "rule_ids": [],
+      "advisory_ids": [],
+      "retry_reason_ids": [],
+      "buffered": true
+    }
+  },
+  "history": {
+    "profile": {
+      "role": "producer",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "Measured channel evidence, with uncertainty.",
+        "audio_evidence": [
+          {
+            "filename": "fixture-antiphase.wav",
+            "metrics": {
+              "duration_seconds": 1.0,
+              "sample_rate_hz": 8000,
+              "bpm": null,
+              "key_estimate": null,
+              "rms_dbfs": -180.0,
+              "peak_dbfs": -180.0,
+              "clipping_percent": 0.0,
+              "silence_percent": 100.0,
+              "spectral_centroid_hz": null,
+              "bpm_confidence": "not_assessed",
+              "key_confidence": "not_assessed",
+              "analysis_notes": []
+            },
+            "warnings": [],
+            "suggestions": [],
+            "provider": "dsp",
+            "analysis_id": "2e5a93ad-dfa7-4d23-9ec8-2e18b3517732",
+            "analysis_version": "dsp-bands-v1",
+            "created_at": "2026-10-10T00:00:00Z",
+            "expires_at": "2026-11-09T00:00:00Z",
+            "status": "succeeded",
+            "measurements": {
+              "analysis_version": "dsp-bands-v1",
+              "source": {
+                "sample_rate_hz": 8000,
+                "channel_count": 2,
+                "sample_count": 8000,
+                "duration_seconds": 1.0,
+                "nyquist_hz": 4000
+              },
+              "method": {
+                "spectral_method": "Fixture PSD display test",
+                "window": "hann",
+                "frame_size_samples": 1024,
+                "hop_size_samples": 512,
+                "band_convention": "Fixture project boundaries",
+                "measured_frequency_max_hz": 4000,
+                "band_energy_unit": "normalized sample-amplitude squared",
+                "proportion_denominator": "sum of measured bands",
+                "level_method": "Sample amplitude RMS/peak",
+                "stereo_method": "Pearson; mono arithmetic mean",
+                "heavy_estimate_sample_rate_hz": 8000,
+                "sources": []
+              },
+              "channels": [
+                {
+                  "channel_index": 0,
+                  "label": "Left",
+                  "rms_dbfs": -9.03,
+                  "sample_peak_dbfs": -6.02,
+                  "crest_db": 3.01,
+                  "near_full_scale_percent": 0.0,
+                  "below_minus60_dbfs_percent": 0.0,
+                  "bands": [
+                    {
+                      "band_id": "subaudible_dc",
+                      "label": "Subaudible/DC",
+                      "requested_low_hz": 0,
+                      "requested_high_hz": 20,
+                      "measured_low_hz": 0,
+                      "measured_high_hz": 20,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "sub",
+                      "label": "Sub",
+                      "requested_low_hz": 20,
+                      "requested_high_hz": 60,
+                      "measured_low_hz": 20,
+                      "measured_high_hz": 60,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "bass",
+                      "label": "Bass",
+                      "requested_low_hz": 60,
+                      "requested_high_hz": 250,
+                      "measured_low_hz": 60,
+                      "measured_high_hz": 250,
+                      "coverage": "full",
+                      "mean_square_energy": 0.125,
+                      "proportion": 1.0
+                    },
+                    {
+                      "band_id": "mid",
+                      "label": "Mid",
+                      "requested_low_hz": 250,
+                      "requested_high_hz": 2000,
+                      "measured_low_hz": 250,
+                      "measured_high_hz": 2000,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "upper_mid",
+                      "label": "Upper mid",
+                      "requested_low_hz": 2000,
+                      "requested_high_hz": 6000,
+                      "measured_low_hz": 2000,
+                      "measured_high_hz": 4000,
+                      "coverage": "partial",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "treble",
+                      "label": "Treble",
+                      "requested_low_hz": 6000,
+                      "requested_high_hz": 20000,
+                      "measured_low_hz": null,
+                      "measured_high_hz": null,
+                      "coverage": "unavailable",
+                      "mean_square_energy": null,
+                      "proportion": null
+                    }
+                  ]
+                },
+                {
+                  "channel_index": 1,
+                  "label": "Right",
+                  "rms_dbfs": -9.03,
+                  "sample_peak_dbfs": -6.02,
+                  "crest_db": 3.01,
+                  "near_full_scale_percent": 0.0,
+                  "below_minus60_dbfs_percent": 0.0,
+                  "bands": [
+                    {
+                      "band_id": "subaudible_dc",
+                      "label": "Subaudible/DC",
+                      "requested_low_hz": 0,
+                      "requested_high_hz": 20,
+                      "measured_low_hz": 0,
+                      "measured_high_hz": 20,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "sub",
+                      "label": "Sub",
+                      "requested_low_hz": 20,
+                      "requested_high_hz": 60,
+                      "measured_low_hz": 20,
+                      "measured_high_hz": 60,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "bass",
+                      "label": "Bass",
+                      "requested_low_hz": 60,
+                      "requested_high_hz": 250,
+                      "measured_low_hz": 60,
+                      "measured_high_hz": 250,
+                      "coverage": "full",
+                      "mean_square_energy": 0.125,
+                      "proportion": 1.0
+                    },
+                    {
+                      "band_id": "mid",
+                      "label": "Mid",
+                      "requested_low_hz": 250,
+                      "requested_high_hz": 2000,
+                      "measured_low_hz": 250,
+                      "measured_high_hz": 2000,
+                      "coverage": "full",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "upper_mid",
+                      "label": "Upper mid",
+                      "requested_low_hz": 2000,
+                      "requested_high_hz": 6000,
+                      "measured_low_hz": 2000,
+                      "measured_high_hz": 4000,
+                      "coverage": "partial",
+                      "mean_square_energy": 0.0,
+                      "proportion": 0.0
+                    },
+                    {
+                      "band_id": "treble",
+                      "label": "Treble",
+                      "requested_low_hz": 6000,
+                      "requested_high_hz": 20000,
+                      "measured_low_hz": null,
+                      "measured_high_hz": null,
+                      "coverage": "unavailable",
+                      "mean_square_energy": null,
+                      "proportion": null
+                    }
+                  ]
+                }
+              ],
+              "stereo": {
+                "applicable": true,
+                "correlation": -1.0,
+                "mean_channel_energy": 0.125,
+                "mono_sum_energy": 0.0,
+                "mono_sum_relative_db": null
+              },
+              "segments": [
+                {
+                  "start_seconds": 0.0,
+                  "end_seconds": 1.0,
+                  "spectral_frame_size_samples": 1024,
+                  "spectral_hop_size_samples": 512,
+                  "frequency_resolution_hz": 7.8125,
+                  "channels": [
+                    {
+                      "channel_index": 0,
+                      "label": "Left",
+                      "rms_dbfs": -9.03,
+                      "sample_peak_dbfs": -6.02,
+                      "crest_db": 3.01,
+                      "near_full_scale_percent": 0.0,
+                      "below_minus60_dbfs_percent": 0.0,
+                      "bands": [
+                        {
+                          "band_id": "subaudible_dc",
+                          "label": "Subaudible/DC",
+                          "requested_low_hz": 0,
+                          "requested_high_hz": 20,
+                          "measured_low_hz": 0,
+                          "measured_high_hz": 20,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "sub",
+                          "label": "Sub",
+                          "requested_low_hz": 20,
+                          "requested_high_hz": 60,
+                          "measured_low_hz": 20,
+                          "measured_high_hz": 60,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "bass",
+                          "label": "Bass",
+                          "requested_low_hz": 60,
+                          "requested_high_hz": 250,
+                          "measured_low_hz": 60,
+                          "measured_high_hz": 250,
+                          "coverage": "full",
+                          "mean_square_energy": 0.125,
+                          "proportion": 1.0
+                        },
+                        {
+                          "band_id": "mid",
+                          "label": "Mid",
+                          "requested_low_hz": 250,
+                          "requested_high_hz": 2000,
+                          "measured_low_hz": 250,
+                          "measured_high_hz": 2000,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "upper_mid",
+                          "label": "Upper mid",
+                          "requested_low_hz": 2000,
+                          "requested_high_hz": 6000,
+                          "measured_low_hz": 2000,
+                          "measured_high_hz": 4000,
+                          "coverage": "partial",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "treble",
+                          "label": "Treble",
+                          "requested_low_hz": 6000,
+                          "requested_high_hz": 20000,
+                          "measured_low_hz": null,
+                          "measured_high_hz": null,
+                          "coverage": "unavailable",
+                          "mean_square_energy": null,
+                          "proportion": null
+                        }
+                      ]
+                    },
+                    {
+                      "channel_index": 1,
+                      "label": "Right",
+                      "rms_dbfs": -9.03,
+                      "sample_peak_dbfs": -6.02,
+                      "crest_db": 3.01,
+                      "near_full_scale_percent": 0.0,
+                      "below_minus60_dbfs_percent": 0.0,
+                      "bands": [
+                        {
+                          "band_id": "subaudible_dc",
+                          "label": "Subaudible/DC",
+                          "requested_low_hz": 0,
+                          "requested_high_hz": 20,
+                          "measured_low_hz": 0,
+                          "measured_high_hz": 20,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "sub",
+                          "label": "Sub",
+                          "requested_low_hz": 20,
+                          "requested_high_hz": 60,
+                          "measured_low_hz": 20,
+                          "measured_high_hz": 60,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "bass",
+                          "label": "Bass",
+                          "requested_low_hz": 60,
+                          "requested_high_hz": 250,
+                          "measured_low_hz": 60,
+                          "measured_high_hz": 250,
+                          "coverage": "full",
+                          "mean_square_energy": 0.125,
+                          "proportion": 1.0
+                        },
+                        {
+                          "band_id": "mid",
+                          "label": "Mid",
+                          "requested_low_hz": 250,
+                          "requested_high_hz": 2000,
+                          "measured_low_hz": 250,
+                          "measured_high_hz": 2000,
+                          "coverage": "full",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "upper_mid",
+                          "label": "Upper mid",
+                          "requested_low_hz": 2000,
+                          "requested_high_hz": 6000,
+                          "measured_low_hz": 2000,
+                          "measured_high_hz": 4000,
+                          "coverage": "partial",
+                          "mean_square_energy": 0.0,
+                          "proportion": 0.0
+                        },
+                        {
+                          "band_id": "treble",
+                          "label": "Treble",
+                          "requested_low_hz": 6000,
+                          "requested_high_hz": 20000,
+                          "measured_low_hz": null,
+                          "measured_high_hz": null,
+                          "coverage": "unavailable",
+                          "mean_square_energy": null,
+                          "proportion": null
+                        }
+                      ]
+                    }
+                  ],
+                  "stereo": {
+                    "applicable": true,
+                    "correlation": -1.0,
+                    "mean_channel_energy": 0.125,
+                    "mono_sum_energy": 0.0,
+                    "mono_sum_relative_db": null
+                  }
+                }
+              ],
+              "timings": {
+                "decode_ms": 1.0,
+                "measurement_ms": 2.0,
+                "legacy_estimates_ms": 3.0,
+                "total_processing_ms": 6.0
+              },
+              "limitations": [
+                "Fixture only. No instrument, melody or perceptual loudness determination.",
+                "<script>unsafe text stays inert</script>"
+              ]
+            },
+            "asset_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "limitations": [
+              "Fixture only. No instrument, melody or perceptual loudness determination.",
+              "<script>unsafe text stays inert</script>"
+            ]
+          }
+        ],
+        "components": [
+          "audio_measurements"
+        ]
+      }
+    ]
+  },
+  "legacy_history": {
+    "profile": {
+      "role": "producer",
+      "genres": [],
+      "goals": [],
+      "preferences": {}
+    },
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "Legacy"
+      }
+    ]
+  }
+}

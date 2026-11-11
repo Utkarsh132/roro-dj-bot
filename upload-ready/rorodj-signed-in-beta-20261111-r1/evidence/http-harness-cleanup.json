@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "checked": 3,
+  "revoked": 3,
+  "all_revoked": true,
+  "accounts_changed": 0,
+  "other_sessions_changed": 0,
+  "production_access": false,
+  "original_data_used": false,
+  "recorded_at_utc": "2026-11-11T13:34:57.133272+00:00"
+}

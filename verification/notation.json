@@ -1,0 +1,212 @@
+[
+  {
+    "id": "flat",
+    "input": "B$\\flat$ minor",
+    "expected": "B♭ minor"
+  },
+  {
+    "id": "sharp",
+    "input": "$F\\sharp$",
+    "expected": "F♯"
+  },
+  {
+    "id": "standalone",
+    "input": "\\flat and \\sharp",
+    "expected": "♭ and ♯"
+  },
+  {
+    "id": "arithmetic",
+    "input": "$32 \\times 4 \\times 60 \\div 120 = 64$",
+    "expected": "32 × 4 × 60 ÷ 120 = 64"
+  },
+  {
+    "id": "inline",
+    "input": "\\(60 \\div 120 = 0.5\\)",
+    "expected": "60 ÷ 120 = 0.5"
+  },
+  {
+    "id": "block",
+    "input": "\\[a \\leq b\\]",
+    "expected": "a ≤ b"
+  },
+  {
+    "id": "dollars-block",
+    "input": "$$60 \\times 4 = 240$$",
+    "expected": "60 × 4 = 240"
+  },
+  {
+    "id": "fraction",
+    "input": "$\\frac{60}{120}$",
+    "expected": "60/120"
+  },
+  {
+    "id": "nested-fraction",
+    "input": "\\(\\frac{32 \\times 4 \\times 60}{120}\\)",
+    "expected": "(32 × 4 × 60)/120"
+  },
+  {
+    "id": "text-units",
+    "input": "$\\text{80 seconds}$",
+    "expected": "80 seconds"
+  },
+  {
+    "id": "ipa-wrapper",
+    "input": "$\\text{/ɡlɑːs/}$",
+    "expected": "/ɡlɑːs/"
+  },
+  {
+    "id": "ipa-direct",
+    "input": "/pɑːs/ and /ˈrɛkɔːd/",
+    "expected": "/pɑːs/ and /ˈrɛkɔːd/"
+  },
+  {
+    "id": "ipa-dollar",
+    "input": "$/ɡlɑːs/$",
+    "expected": "/ɡlɑːs/"
+  },
+  {
+    "id": "multiple",
+    "input": "B$\\flat$, F$\\sharp$, $2 \\times 3 = 6$",
+    "expected": "B♭, F♯, 2 × 3 = 6"
+  },
+  {
+    "id": "comparisons",
+    "input": "$a \\geq b \\neq c \\approx d \\pm 1$",
+    "expected": "a ≥ b ≠ c ≈ d ± 1"
+  },
+  {
+    "id": "standalone-fraction",
+    "input": "\\frac{60}{120}",
+    "expected": "60/120"
+  },
+  {
+    "id": "standalone-ipa",
+    "input": "\\text{/ɑːs/}",
+    "expected": "/ɑːs/"
+  },
+  {
+    "id": "currency",
+    "input": "Costs $5 and $10.",
+    "expected": "Costs $5 and $10."
+  },
+  {
+    "id": "currency-plus",
+    "input": "Costs $5 + $10.",
+    "expected": "Costs $5 + $10."
+  },
+  {
+    "id": "code-inline",
+    "input": "Use `B$\\flat$`.",
+    "expected": "Use `B$\\flat$`."
+  },
+  {
+    "id": "code-fence",
+    "input": "```\n$\\frac{60}{120}$\n```",
+    "expected": "```\n$\\frac{60}{120}$\n```"
+  },
+  {
+    "id": "url",
+    "input": "https://example.com/\\flat?q=$2\\times3$",
+    "expected": "https://example.com/\\flat?q=$2\\times3$"
+  },
+  {
+    "id": "link",
+    "input": "[B$\\flat$](https://example.com/B$\\flat$)",
+    "expected": "[B♭](https://example.com/B$\\flat$)"
+  },
+  {
+    "id": "ascii",
+    "input": "Bb F# file.b #hash C:\\notes",
+    "expected": "Bb F# file.b #hash C:\\notes"
+  },
+  {
+    "id": "escaped-command",
+    "input": "\\\\flat",
+    "expected": "\\\\flat"
+  },
+  {
+    "id": "escaped-math",
+    "input": "\\$\\flat\\$",
+    "expected": "\\$\\flat\\$"
+  },
+  {
+    "id": "literal-math",
+    "input": "`$\\flat$` and `$\\text{IPA}$`",
+    "expected": "`$\\flat$` and `$\\text{IPA}$`"
+  },
+  {
+    "id": "unknown",
+    "input": "$\\sqrt{2}$",
+    "expected": "$\\sqrt{2}$"
+  },
+  {
+    "id": "malformed",
+    "input": "$\\frac{60}{120$",
+    "expected": "$\\frac{60}{120$"
+  },
+  {
+    "id": "partial",
+    "input": "$\\frac{60}{",
+    "expected": "$\\frac{60}{"
+  },
+  {
+    "id": "partial-inline",
+    "input": "\\(60 \\tim",
+    "expected": "\\(60 \\tim"
+  },
+  {
+    "id": "unfinished-code",
+    "input": "`$\\flat$",
+    "expected": "`$\\flat$"
+  },
+  {
+    "id": "unfinished-fence",
+    "input": "```\n$\\flat$",
+    "expected": "```\n$\\flat$"
+  },
+  {
+    "id": "malicious",
+    "input": "<script>window.bad=1</script> $\\text{<img src=x onerror=bad()>}$",
+    "expected": "<script>window.bad=1</script> <img src=x onerror=bad()>"
+  },
+  {
+    "id": "unsupported-power",
+    "input": "$x^{2}$",
+    "expected": "$x^{2}$"
+  },
+  {
+    "id": "quotes",
+    "input": "\"plain text\"",
+    "expected": "\"plain text\""
+  },
+  {
+    "id": "numeric-closed",
+    "input": "$0.5$ seconds and $2$ beats",
+    "expected": "0.5 seconds and 2 beats"
+  },
+  {
+    "id": "currency-following",
+    "input": "Costs $5 + $10 = $15",
+    "expected": "Costs $5 + $10 = $15"
+  },
+  {
+    "id": "windows-file",
+    "input": "C:\\flat\\notes.txt",
+    "expected": "C:\\flat\\notes.txt"
+  },
+  {
+    "id": "identifier",
+    "input": "ID_\\sharp",
+    "expected": "ID_\\sharp"
+  },
+  {
+    "id": "command-filename",
+    "input": "\\flat.txt /tmp/\\sharp.md",
+    "expected": "\\flat.txt /tmp/\\sharp.md"
+  },
+  {
+    "id": "bare-note-markup",
+    "input": "B\\flat and F\\sharp",
+    "expected": "B♭ and F♯"
+  }
+]

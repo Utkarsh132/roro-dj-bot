@@ -1,0 +1,176 @@
+{
+  "run_id": "v5-history",
+  "captured_at": "2026-10-03T23:56:40.260731+00:00",
+  "run_status": "training_completed",
+  "model": {
+    "id": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+    "revision": "549bd405037d98ba91de026f851569932fd73d3b",
+    "license": "Apache-2.0",
+    "license_url": "https://ai.google.dev/gemma/apache_2",
+    "license_evidence": "Cached pinned model card and official Google license page inspected 2026-10-04; distribution compliance review remains pending."
+  },
+  "dataset": {
+    "path": "training/data_history_v5",
+    "sha256": "ca048ffb91e1745d5f687669da0125815b677e8afa1ef9db075529ee1f6d663c",
+    "file_sha256": {
+      "train.jsonl": "07f8a5866fe32c7ca2e5962a748a1ff6ffefd7b8f79fede4edfdf2c1b77a17ed",
+      "valid.jsonl": "0eac9bc8fc48f0cf5b303e139f3dcdbf16375da4a690c8b6e85e51f41dac1258",
+      "test.jsonl": "1d7fefc4ff8cc959f89afb96d6f78c81a30f3436468f171ac61fc4a3bd652404"
+    },
+    "license": "Project-authored factual summaries and examples; linked source materials retain their own rights",
+    "manifest": {
+      "dataset_version": "history-v5-pilot-1",
+      "seed": 17,
+      "counts": {
+        "train": 342,
+        "valid": 133,
+        "test": 132
+      },
+      "inherited_candidate_counts": {
+        "train": 282,
+        "valid": 125,
+        "test": 124
+      },
+      "source_sha256": "ca8bacb695b7152612d1fa722f57655e9733669dedfaeb4434fd9193dfacd77a",
+      "source_file": "training/sources/music_history_2026-10-04.json",
+      "content_origin": "Original factual summaries and authored exercises; no copied articles, lyrics or recordings. Source pages retain their own rights. Not a blanket license to reuse source media.",
+      "review_status": "agent_checked_against_primary_sources; independent_music_expert_review_pending",
+      "exact_prompt_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "concept_overlap_counts": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      },
+      "historical_split_policy": "Entire source-card topics held out; historical prompt families differ across splits.",
+      "inherited_limitation": "Candidate theory/behavior template families still overlap. No claim of a fully independent industry evaluation.",
+      "category_counts": {
+        "train": {
+          "camelot": 35,
+          "transpose": 35,
+          "tempo": 35,
+          "chord_check": 35,
+          "music_history": 40,
+          "set_plan": 35,
+          "scale": 35,
+          "studio_context": 35,
+          "unknown_track": 32,
+          "studio_grounding": 20,
+          "role_honesty": 5
+        },
+        "valid": {
+          "unknown_track": 4,
+          "tempo": 17,
+          "transpose": 9,
+          "studio_context": 5,
+          "chord_check": 57,
+          "scale": 4,
+          "camelot": 16,
+          "music_history": 4,
+          "set_plan": 12,
+          "role_honesty": 1,
+          "studio_grounding": 4
+        },
+        "test": {
+          "chord_check": 57,
+          "tempo": 17,
+          "music_history": 4,
+          "scale": 4,
+          "camelot": 16,
+          "studio_grounding": 4,
+          "transpose": 9,
+          "set_plan": 12,
+          "unknown_track": 4,
+          "studio_context": 4,
+          "role_honesty": 1
+        }
+      },
+      "file_sha256": {
+        "train": "07f8a5866fe32c7ca2e5962a748a1ff6ffefd7b8f79fede4edfdf2c1b77a17ed",
+        "valid": "0eac9bc8fc48f0cf5b303e139f3dcdbf16375da4a690c8b6e85e51f41dac1258",
+        "test": "1d7fefc4ff8cc959f89afb96d6f78c81a30f3436468f171ac61fc4a3bd652404"
+      }
+    }
+  },
+  "training": {
+    "iterations": 400,
+    "command": "Exact command saved in training/run_history.sh; adapter_config.json contains resolved arguments",
+    "batch_size": 1,
+    "num_layers": 8,
+    "max_sequence_length": 512,
+    "gradient_checkpointing": true,
+    "learning_rate": 1e-05,
+    "adapter_config_path": "training/adapters/v5-history/adapter_config.json",
+    "adapter_config": {
+      "adapter_path": "training/adapters/v5-history",
+      "batch_size": 1,
+      "clear_cache_threshold": 0,
+      "config": null,
+      "data": "training/data_history_v5",
+      "fine_tune_type": "lora",
+      "grad_accumulation_steps": 1,
+      "grad_checkpoint": true,
+      "iters": 400,
+      "learning_rate": 1e-05,
+      "lora_parameters": {
+        "rank": 8,
+        "dropout": 0.0,
+        "scale": 20.0
+      },
+      "lr_schedule": null,
+      "mask_prompt": true,
+      "max_seq_length": 512,
+      "model": "/Users/utkarshrv/.cache/huggingface/hub/models--unsloth--gemma-4-E4B-it-UD-MLX-4bit/snapshots/549bd405037d98ba91de026f851569932fd73d3b",
+      "num_layers": 8,
+      "optimizer": "adam",
+      "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+      },
+      "project_name": null,
+      "report_to": null,
+      "resume_adapter_file": null,
+      "save_every": 100,
+      "seed": 17,
+      "steps_per_eval": 100,
+      "steps_per_report": 10,
+      "test": false,
+      "test_batches": 500,
+      "train": true,
+      "trust_remote_code": false,
+      "val_batches": 20
+    },
+    "mask_prompt": true,
+    "seed": 17,
+    "val_batches": 20
+  },
+  "source": {
+    "git_revision": "57914e5e886dc54245c54d5fe22538e09e1a3ffa",
+    "file_sha256": {
+      "backend/training/build_dataset.py": "3462431e62888438b6365c400e3fe4a48aa6da126913fe982c46ce8016fe3b7c",
+      "backend/training/write_run_provenance.py": "d51ada9ae712f8696915577ebd1b5a10bafa6f187fd329def380d4e40f548370",
+      "dashboard/train_logged.sh": "d7f089eb2538e8e4a17c66a779c67196dcd30ab89802ad35b1fb61175bb71e07",
+      "backend/training/run_history.sh": "beb6f98e8156b7101b60f10862909c1c8bdeaaf0b4abea6a4df7cf79f2584a72",
+      "backend/training/build_history_dataset.py": "c0e455dcfd0e5b212fbad5b11b11d4c675eef84f09c5add70947b4f0efb774e9",
+      "backend/training/sources/music_history_2026-10-04.json": "ca8bacb695b7152612d1fa722f57655e9733669dedfaeb4434fd9193dfacd77a"
+    }
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "mlx": "0.32.3",
+    "mlx_lm": "0.32.0"
+  },
+  "adapter": {
+    "path": "training/adapters/v5-history",
+    "sha256": "3ae34ca1852b5b0d660a267ac5d7e6981304d885b0cebc6c9dbe749bbddb0f26"
+  },
+  "training_log": "training/logs/v5-history.log",
+  "license_review_status": "unreviewed",
+  "release_eligible": false
+}

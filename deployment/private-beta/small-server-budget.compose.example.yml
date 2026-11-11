@@ -1,0 +1,44 @@
+# INACTIVE FUTURE OVERRIDE. Do not apply to a live server from this task.
+# Review/staging-test beside main website/docker-compose.prod.yml first.
+# The supplied baseline is 1 vCPU / 2 GiB / 70 GB total disk, not free disk.
+# These are starting budgets, not measured throughput guarantees.
+services:
+  app:
+    environment:
+      DATABASE_POOL_MAX: "4"
+      DATABASE_CONNECTION_TIMEOUT_MS: "5000"
+      DATABASE_IDLE_TIMEOUT_MS: "10000"
+    cpu_shares: 1024
+    mem_limit: 640m
+
+  worker:
+    # One job at a time protects interactive work on one core. The CPU cap
+    # needs timeout/queue-age verification; it intentionally reduces throughput.
+    command: ["node", "--import", "tsx", "--conditions=react-server", "src/lib/queue/worker.ts", "--strict", "--concurrency=1"]
+    environment:
+      DATABASE_POOL_MAX: "2"
+      DATABASE_CONNECTION_TIMEOUT_MS: "5000"
+      DATABASE_IDLE_TIMEOUT_MS: "10000"
+    cpus: 0.25
+    cpu_shares: 128
+    mem_limit: 320m
+
+  postgres:
+    # Connection count is a whole-database budget, unlike the per-process pool.
+    # Four web + two worker + migration/operations reserve fit well below32.
+    # Measure sort/hash concurrency before raising work_mem or connections.
+    command: ["postgres", "-c", "max_connections=32", "-c", "shared_buffers=96MB", "-c", "work_mem=2MB", "-c", "maintenance_work_mem=32MB"]
+    cpu_shares: 1024
+    mem_limit: 384m
+
+  redis:
+    # Redis is rate/cache/realtime infrastructure. New jobs are durable in PG.
+    # Legacy BullMQ data must be inventoried/drained before changing persistence.
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--save", ""]
+    mem_limit: 96m
+
+  caddy:
+    mem_limit: 64m
+
+# Sum1,504MiB leaves544MiB for the host, filesystem pressure and monitoring.
+# Memory caps cannot prove peak safety; inspect actual charge/RSS and OOM events.

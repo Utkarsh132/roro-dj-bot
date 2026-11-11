@@ -1,0 +1,37 @@
+{
+  "schema": "roro.full-source-git-check.v1",
+  "date": "2026-11-11",
+  "status": "PASSED",
+  "scope": "Curated full maintained development source; no runtime data or private captures",
+  "backend": {
+    "passed": 2578,
+    "skipped": 1,
+    "warnings": 216,
+    "test_seconds": 63.57,
+    "fresh_isolated_startup_database": true
+  },
+  "clients": {
+    "Prisma_client_regeneration": "passed",
+    "native_verification_suites": 5,
+    "website_unit_passed": 1189,
+    "website_unit_skipped": 69,
+    "standalone_beta_check": "passed",
+    "embedded_beta_check": "passed"
+  },
+  "source_and_test_fixture_closure": "passed",
+  "synthetic_training": {
+    "candidate_rows_reproduced_in_memory": 1377,
+    "history_rows_manifest_hash_verified": 607,
+    "legacy_unverified_corpora_uploaded": false
+  },
+  "credential_scan": {
+    "known_local_private_values_checked": 13,
+    "matches": 0,
+    "credential_format_findings": 0,
+    "JWT_findings": 0
+  },
+  "maximum_file_bytes": 9497720,
+  "original_application_or_model_changed": false,
+  "live_services_used": false,
+  "deployment": false
+}

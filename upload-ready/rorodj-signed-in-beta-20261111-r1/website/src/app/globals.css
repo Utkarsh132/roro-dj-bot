@@ -1,0 +1,2267 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   RORO music design system
+
+   RORO's identity is its own: a bright, near-white ground, an electric purple
+   accent, and an acid green secondary for collaboration surfaces. The pairing
+   sits near-opposite on the wheel, so the two never blur into each other at a
+   glance — green reads as "go", purple as "this is ours". A wider confetti set
+   carries category, chart and backdrop colour so the place feels populated
+   rather than corporate.
+
+   Light leads. Dark is a full, equal palette reached through the toggle in the
+   nav — not a system setting the visitor cannot override.
+
+   All colour is declared here as tokens. Components reference tokens, never
+   raw hex, so the whole surface can be retuned in one place.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* Neutrals — tinted toward the accent rather than pure grey, so the greys sit
+     under the purple instead of fighting it. The chroma is deliberately tiny;
+     any more and large surfaces start to look tinted rather than neutral. */
+  --color-ink-50: oklch(0.985 0.003 300);
+  --color-ink-100: oklch(0.96 0.005 300);
+  --color-ink-200: oklch(0.91 0.007 300);
+  --color-ink-300: oklch(0.83 0.009 300);
+  --color-ink-400: oklch(0.68 0.011 300);
+  --color-ink-500: oklch(0.55 0.013 300);
+  --color-ink-600: oklch(0.44 0.014 300);
+  --color-ink-700: oklch(0.34 0.015 300);
+  --color-ink-800: oklch(0.24 0.016 300);
+  --color-ink-900: oklch(0.17 0.017 300);
+  --color-ink-950: oklch(0.115 0.018 300);
+  --color-ink-1000: oklch(0.08 0.016 300);
+
+  /* Purple — the primary accent. Play state, price, primary actions. */
+  --color-purple-300: oklch(0.84 0.12 305);
+  --color-purple-400: oklch(0.75 0.17 303);
+  --color-purple-500: oklch(0.67 0.21 302);
+  --color-purple-600: oklch(0.58 0.23 301);
+  --color-purple-700: oklch(0.49 0.21 300);
+
+  /* Green — collaboration, projects, rights.
+     Pulled toward lime (hue ~132) rather than a true green, and held at high
+     chroma. That is deliberate: --color-success-500 already sits at hue 152, and
+     a brand green landing on the same hue would make every collaboration badge
+     read as a success tick. The hue gap is what keeps "this is a project" and
+     "this worked" distinguishable at a glance. */
+  --color-green-300: oklch(0.91 0.16 136);
+  --color-green-400: oklch(0.85 0.20 134);
+  --color-green-500: oklch(0.77 0.22 132);
+  --color-green-600: oklch(0.66 0.19 131);
+  --color-green-700: oklch(0.54 0.16 130);
+
+  /* Confetti — the wider cast.
+     Purple leads and lime answers it, but a marketplace full of people and
+     their work wants more than two voices. These are for category chips, empty
+     states, charts, avatar fallbacks and the backdrop: places where variety is
+     information, not decoration. They are held at matched lightness (~0.72) and
+     chroma so no single one shouts over the others when several sit together —
+     which is what separates a palette from a bag of highlighters. */
+  --color-coral-500: oklch(0.72 0.19 25);
+  --color-tangerine-500: oklch(0.76 0.17 62);
+  --color-sun-500: oklch(0.85 0.16 95);
+  --color-mint-500: oklch(0.80 0.15 165);
+  --color-cyan-500: oklch(0.75 0.14 210);
+  --color-cobalt-500: oklch(0.65 0.18 255);
+  --color-magenta-500: oklch(0.70 0.22 340);
+
+  /* Semantic */
+  --color-success-500: oklch(0.72 0.16 152);
+  --color-success-600: oklch(0.62 0.15 152);
+  --color-warning-500: oklch(0.80 0.15 85);
+  --color-danger-500: oklch(0.63 0.21 25);
+  --color-danger-600: oklch(0.55 0.20 25);
+  --color-info-500: oklch(0.70 0.13 230);
+
+  /* Body text stays on the system UI stack — it is what every OS renders best
+     at small sizes, and it costs nothing to download. --font-display is the
+     face with an opinion, supplied by next/font (see app/fonts.ts) and used for
+     the header, the wordmark and headings. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  /* Header only — see app/fonts.ts for why it is a different face. */
+  --font-nav: var(--font-nav-face), ui-sans-serif, system-ui, sans-serif;
+  /* Hero banner only — a single heavy condensed cut. */
+  --font-banner: var(--font-banner-face), Impact, ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --radius-pill: 9999px;
+
+  /* The player is fixed to the viewport bottom; every scroll container needs
+     to reserve this much room or content hides behind it. */
+  --spacing-player: 5.5rem;
+  --spacing-mobile-nav: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+
+  /* Page width.
+     Each of these grows with the viewport instead of stopping dead at a fixed
+     pixel count — the previous hard 1600px cap left large empty margins on a
+     wide monitor. The vw term is what uses the screen; the px term stops a line
+     of text becoming unreadably long on an ultrawide.
+
+     These exist because the same container classes were hand-copied into ~40
+     page files and drifted: the feed capped content at 720px while the header
+     and footer ran at 1600px, so the page never lined up with its own chrome.
+
+     --width-wide is full bleed on purpose. Listing pages are card grids, and a
+     grid has no reading-length problem — it just gains another column, which is
+     what makes a big screen feel used rather than letterboxed. The gutter comes
+     from padding alone, so content breathes without the page looking boxed in.
+     --width-read still caps, because prose genuinely does become unreadable
+     past a certain line length no matter how wide the monitor is. */
+  --width-wide: 100%;
+  --width-mid: min(96vw, 1600px);
+  --width-read: min(94vw, 900px);
+}
+
+/* --- Single dark palette ------------------------------------------------- */
+
+:root {
+  --ground-base: #08070a;
+  --joy-1: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 0));
+  --joy-2: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 40));
+  --joy-3: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 80));
+  --joy-4: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 120));
+  --joy-5: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 160));
+  --joy-6: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 200));
+  --joy-7: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 240));
+  --joy-8: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 280));
+  --joy-9: oklch(0.68 var(--roro-chroma) calc(var(--roro-hue) + 320));
+
+  --surface-base: #000000;
+  --surface-raised: #161618;
+  --surface-sunken: #070708;
+  --surface-overlay: #1c1c1f;
+  --surface-inset: #1a1a1d;
+
+  --border-subtle: oklch(1 0 0 / 0.08);
+  --border-strong: oklch(1 0 0 / 0.16);
+
+  --text-primary: var(--color-ink-50);
+  --text-secondary: var(--color-ink-300);
+  --text-muted: var(--color-ink-400);
+  --text-inverse: var(--color-ink-950);
+
+  --accent: oklch(0.75 var(--roro-chroma) var(--roro-hue));
+  --accent-hover: oklch(0.83 var(--roro-chroma) var(--roro-hue));
+  --accent-contrast: var(--color-ink-1000);
+  --accent-soft: oklch(0.67 var(--roro-chroma) var(--roro-hue) / 0.18);
+
+  --secondary: oklch(0.82 var(--roro-chroma) calc(var(--roro-hue) + 150));
+  --secondary-soft: oklch(0.77 var(--roro-chroma) calc(var(--roro-hue) + 150) / 0.18);
+
+  --waveform-track: oklch(1 0 0 / 0.18);
+  --waveform-played: oklch(0.75 var(--roro-chroma) var(--roro-hue));
+
+  --backdrop-blob-alpha: 0.2;
+  --backdrop-shape-alpha: 0.16;
+
+  --gleam-blend: screen;
+  --gleam-strength: 0.95;
+
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4), 0 4px 16px oklch(0 0 0 / 0.3);
+  --shadow-overlay: 0 8px 40px oklch(0 0 0 / 0.55);
+
+  color-scheme: dark;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Nothing on this site is meant to be reached by scrolling sideways, and the
+     chrome kept making the document wider than the viewport anyway — measured
+     at 1515px against a 1440, a 1280 and a 1024 viewport alike, so a reader at
+     any desktop size could drag the whole page left and find dead space.
+     The cause is a decorative layer in the header that paints past its own box;
+     the page should not be able to scroll sideways regardless of which layer
+     does it next.
+
+     `clip`, not `hidden`, and this is the whole reason the fix is safe:
+     `overflow: hidden` makes the element a scroll container, and a scroll
+     container between `position: sticky` and the viewport silently stops the
+     sticky working. The header is sticky. `clip` trims the overflow without
+     creating that container, so the nav still sticks.
+
+     It is set on BOTH html and body deliberately. On the root element,
+     overflow propagates to the viewport, and the propagated value did not trim
+     anything — measured live, `html { overflow-x: clip }` alone left the
+     document at 1515px. Setting it on body as well is what actually brings it
+     to 1440. */
+  overflow-x: clip;
+}
+
+body {
+  /* See the note on `html` above — this is the declaration that actually
+     trims the 75px the header chrome was adding to the document. */
+  overflow-x: clip;
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* The global player is fixed to the bottom of the viewport. */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Respect the platform setting rather than animating regardless. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A visible, high-contrast focus ring is a requirement, not a nicety. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+/* Scrollbars tuned to the surface so panels don't get bright grey gutters. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: var(--radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --- Utilities ----------------------------------------------------------- */
+
+@utility surface-card {
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Skeletons stand in for content that is genuinely still loading — never as a
+   permanent placeholder for a feature that does not exist. */
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-inset) 25%,
+    var(--surface-sunken) 37%,
+    var(--surface-inset) 63%
+  );
+  background-size: 400% 100%;
+  animation: roro-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes roro-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* Clamp helpers used across cards and feed items. */
+@utility line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@utility line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Wide content (tables, waveforms, filter rows) scrolls inside its own
+   container so the page body never scrolls horizontally. */
+@utility scroll-x {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+@utility visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion
+
+   Berlin editorial: type that arrives with weight, surfaces that settle rather
+   than bounce. Durations stay short and easing stays flat-ish — springy motion
+   reads as consumer-playful and fights the material we are going for.
+
+   Everything here is disabled wholesale by the prefers-reduced-motion block
+   further up, so no individual rule needs to repeat that guard.
+--------------------------------------------------------------------------- */
+
+@keyframes roro-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes roro-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes roro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 -2% 0);
+  }
+}
+
+@keyframes roro-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Route transition. Applied by app/template.tsx, which React remounts on every
+   navigation — so this replays per page without any client router state. */
+@utility page-enter {
+  animation: roro-fade-up 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@utility rise-in {
+  animation: roro-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility fade-in {
+  animation: roro-fade-in 400ms ease-out both;
+}
+
+/* Stagger children without writing a delay per element. */
+@utility stagger {
+  & > * {
+    animation: roro-fade-up 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  & > *:nth-child(1) { animation-delay: 0ms; }
+  & > *:nth-child(2) { animation-delay: 45ms; }
+  & > *:nth-child(3) { animation-delay: 90ms; }
+  & > *:nth-child(4) { animation-delay: 135ms; }
+  & > *:nth-child(5) { animation-delay: 180ms; }
+  & > *:nth-child(6) { animation-delay: 225ms; }
+  & > *:nth-child(7) { animation-delay: 270ms; }
+  & > *:nth-child(8) { animation-delay: 315ms; }
+}
+
+/* Scroll-driven reveal where the browser supports it. This is progressive: with
+   no support the element is simply visible, never stuck at opacity 0. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: roro-fade-up 600ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: roro-marquee 40s linear infinite;
+}
+
+@utility marquee-mask {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+/* Editorial display type: tight, large, slightly negative tracking. */
+@utility display-xl {
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+@utility display-lg {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+/* A hairline rule that reads as print, not as a div border. */
+@utility rule {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Lift on hover for cards. Transform only — animating box-shadow or layout
+   properties on a grid of 24 cards is what makes a page feel cheap. */
+@utility lift {
+  transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  &:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Gate transition
+
+   Two panels part on every route change, with a thin line of accent along the
+   seam. Restrained rather than theatrical: it plays on every navigation, so it
+   has to stay out of the way on the hundredth view as much as the first.
+
+   Only transforms and opacity animate, so the whole thing stays on the
+   compositor. The panels are decorative — pointer-events off, hidden from
+   assistive tech — and the reduced-motion block above collapses them.
+--------------------------------------------------------------------------- */
+
+@keyframes roro-gate-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-101%, 0, 0); }
+}
+
+@keyframes roro-gate-right {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(101%, 0, 0); }
+}
+
+@keyframes roro-gate-seam {
+  0% { opacity: 0.9; transform: scaleY(1); }
+  70% { opacity: 0.45; }
+  100% { opacity: 0; transform: scaleY(0.2); }
+}
+
+@utility gate-panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 51vw;
+  z-index: 70;
+  pointer-events: none;
+  background: var(--surface-base);
+  will-change: transform;
+}
+
+@utility gate-left {
+  left: 0;
+  border-right: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  animation: roro-gate-left 520ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@utility gate-right {
+  right: 0;
+  border-left: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  animation: roro-gate-right 520ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@utility gate-seam {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  z-index: 71;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 80%, transparent),
+    transparent
+  );
+  animation: roro-gate-seam 520ms ease-out both;
+}
+
+/* ---------------------------------------------------------------------------
+   Texture and editorial furniture
+
+   Berlin print culture: riso grain, hard rules, oversized numerals, type that
+   behaves like signage. Everything here is decorative and pointer-transparent,
+   so none of it can intercept a click.
+--------------------------------------------------------------------------- */
+
+/* Film grain over the whole page. An SVG turbulence data URI rather than a
+   raster, so it costs nothing to download and never blurs on a retina screen. */
+@utility grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A band of oversized type that slides past — the poster-wall gesture. */
+@utility band {
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-sunken);
+}
+
+@utility band-text {
+  font-size: clamp(2rem, 5.5vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  /* Outlined type reads as signage and stops the band shouting over the page. */
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--text-primary) 32%, transparent);
+}
+
+@utility band-text-solid {
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+
+/* Bento tile. The hover sheen follows the pointer via vars set by TiltCard. */
+@utility bento-tile {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  transition: border-color 200ms ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms ease;
+    background: radial-gradient(
+      320px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+      color-mix(in oklab, var(--accent) 12%, transparent),
+      transparent 70%
+    );
+  }
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--border-subtle));
+  }
+
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Oversized numeral used to index sections, like a contents page. */
+@utility index-numeral {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+/* Section heading with a rule running out to the right. */
+@utility heading-rule {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   After-dark
+
+   The feed runs hotter than the marketplace: saturated light, hard edges,
+   motion that reacts to you. Berlin at 2am rather than a product page.
+
+   All of it is transform/opacity/filter only, so it stays on the compositor,
+   and the reduced-motion block above switches the whole lot off.
+--------------------------------------------------------------------------- */
+
+@keyframes roro-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(4%, -3%, 0) scale(1.08); }
+  66% { transform: translate3d(-3%, 4%, 0) scale(0.96); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes roro-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes roro-burst {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  70% { opacity: 0.35; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+@keyframes roro-pulse-soft {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Slow-moving colour fields behind the feed column. */
+@utility aurora {
+  position: fixed;
+  inset: -20%;
+  z-index: -20;
+  pointer-events: none;
+  filter: blur(56px);
+  opacity: 0.5;
+}
+
+@utility aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  animation: roro-drift 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Story ring that actually rotates, so unseen rails read as live. */
+@utility story-ring-live {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 9999px;
+    background: conic-gradient(
+      from 0deg,
+      var(--accent),
+      var(--secondary),
+      var(--color-danger-500),
+      var(--accent)
+    );
+    animation: roro-ring-spin 4s linear infinite;
+  }
+}
+
+/* Ripple emitted when a reaction lands. */
+@utility burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 60%, transparent), transparent 70%);
+  animation: roro-burst 520ms ease-out forwards;
+}
+
+/* A hairline that lights up along a card's top edge on hover. */
+@utility edge-light {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--accent) 85%, transparent),
+      color-mix(in oklab, var(--secondary) 70%, transparent),
+      transparent
+    );
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+}
+
+@utility live-dot {
+  animation: roro-pulse-soft 2.4s ease-in-out infinite;
+}
+
+/* Feed heading: heavy, tight, with a slash rule. */
+@utility feed-title {
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+/* ---------------------------------------------------------------------------
+   Hot treatment
+
+   The restrained version read as tasteful. This is the loud one: neon bloom on
+   headline type, scanlines, chromatic fringing on hover, duotone artwork that
+   floods with colour when you touch it.
+
+   Still transform/opacity/filter only, still switched off wholesale by the
+   reduced-motion block, still pointer-transparent where decorative.
+--------------------------------------------------------------------------- */
+
+@keyframes roro-flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  94% { opacity: 0.72; }
+  96% { opacity: 1; }
+  97% { opacity: 0.85; }
+  98% { opacity: 1; }
+}
+
+@keyframes roro-scan {
+  from { transform: translate3d(0, -100%, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@keyframes roro-hue {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}
+
+/* Neon sign: layered text-shadow bloom, with a slight tube flicker. */
+@utility neon {
+  color: var(--text-primary);
+  text-shadow:
+    0 0 6px color-mix(in oklab, var(--accent) 55%, transparent),
+    0 0 22px color-mix(in oklab, var(--accent) 40%, transparent),
+    0 0 56px color-mix(in oklab, var(--accent) 26%, transparent);
+  animation: roro-flicker 7s infinite steps(1, end);
+}
+
+@utility neon-secondary {
+  color: var(--secondary);
+  text-shadow:
+    0 0 6px color-mix(in oklab, var(--secondary) 60%, transparent),
+    0 0 24px color-mix(in oklab, var(--secondary) 45%, transparent),
+    0 0 60px color-mix(in oklab, var(--secondary) 28%, transparent);
+}
+
+/* CRT scanlines. Fixed and pointer-transparent, sits under the grain. */
+@utility scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.16;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.5) 3px,
+    rgba(0, 0, 0, 0.5) 4px
+  );
+}
+
+/* A single bright line sweeping down, like a monitor refresh. */
+@utility scan-sweep {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 28vh;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.05;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 70%, transparent),
+    transparent
+  );
+  animation: roro-scan 7s linear infinite;
+}
+
+/* Artwork sits desaturated until touched, then floods with colour. */
+@utility duotone {
+  filter: saturate(0.55) contrast(1.12);
+  transition: filter 320ms ease, transform 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  &:hover {
+    filter: saturate(1.5) contrast(1.2);
+  }
+}
+
+/* Chromatic fringing: red and cyan ghosts offset either side on hover. */
+@utility fringe {
+  position: relative;
+  transition: text-shadow 180ms ease;
+
+  &:hover {
+    text-shadow:
+      -1.5px 0 0 color-mix(in oklab, var(--color-danger-500) 85%, transparent),
+      1.5px 0 0 color-mix(in oklab, var(--color-info-500) 85%, transparent);
+  }
+}
+
+/* Hard-edged, no radius — the flyer register. */
+@utility hard {
+  border-radius: 0 !important;
+}
+
+/* Type that shouts: filled, tight, slightly condensed. */
+@utility shout {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+/* A slow hue cycle for accent furniture. Used sparingly. */
+@utility hue-cycle {
+  animation: roro-hue 18s linear infinite;
+}
+
+/* --- Decorative backdrop ---------------------------------------------------
+   Drives components/effects/backdrop.tsx. Transform and opacity only, so the
+   whole layer stays on the compositor and never triggers layout.
+--------------------------------------------------------------------------- */
+
+@keyframes backdrop-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-3%, 3%, 0) scale(0.95);
+  }
+}
+
+@keyframes backdrop-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--shape-rotate, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--shape-rotate, 0deg) + 5deg));
+  }
+}
+
+.backdrop-blob {
+  animation: backdrop-drift 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.backdrop-shape {
+  animation: backdrop-bob 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Motion here is pure decoration, so it is removed outright rather than
+   shortened. The shapes and colour remain — only the movement stops. */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-blob,
+  .backdrop-shape {
+    animation: none;
+  }
+}
+
+
+/* --- Page shells ----------------------------------------------------------
+   One source of truth for how wide a page is and how far its content sits from
+   the edge. Chrome (nav, footer, player) uses shell-wide too, so content and
+   chrome share an edge at every viewport.
+--------------------------------------------------------------------------- */
+
+@utility shell-wide {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--width-wide);
+  padding-inline: 1rem;
+}
+
+@utility shell-mid {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--width-mid);
+  padding-inline: 1rem;
+}
+
+@utility shell-read {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--width-read);
+  padding-inline: 1rem;
+}
+
+@media (width >= 40rem) {
+  .shell-wide,
+  .shell-mid,
+  .shell-read {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (width >= 96rem) {
+  .shell-wide {
+    padding-inline: 2rem;
+  }
+}
+
+
+/* --- Card grids -----------------------------------------------------------
+   Fixed breakpoint column counts (sm:3, lg:4, xl:5) stop adding columns at the
+   largest breakpoint, so on a full-bleed page past ~1900px the cards simply
+   inflate and the grid looks stretched. auto-fill keeps adding columns for as
+   long as there is room, which is what makes a wide screen read as "more
+   catalogue" rather than "bigger pictures".
+
+   Set --card-min on the element to change the shape; the default suits a
+   square-artwork track card.
+--------------------------------------------------------------------------- */
+
+@utility card-grid {
+  display: grid;
+  /* min() so the track never overflows a narrow viewport: below ~15rem wide the
+     column falls back to 100% instead of forcing a horizontal scrollbar. */
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min, 15rem), 100%), 1fr));
+}
+
+/* --- Living palette --------------------------------------------------------
+   The colour scheme is never still: the hue rotates continuously through the
+   full circle, and chroma breathes in and out over a shorter cycle. Together
+   they read as the site inhaling rather than as a slideshow of colours.
+
+   Driven entirely by CSS. @property gives --roro-hue and --roro-chroma real
+   types, which is what lets the browser *interpolate* them — an unregistered
+   custom property animates as a discrete swap, so the colour would jump rather
+   than glide. Because it is a registered property animation, the whole effect
+   runs off the main thread; the earlier JavaScript version wrote fifteen
+   properties on every click and could not have run continuously without
+   costing a frame budget.
+
+   LIGHTNESS IS NOT ANIMATED, and that is the point. --accent-contrast is the
+   text sitting on --accent across ~50 files; it is a fixed near-white in light
+   mode and near-black in dark. Holding L constant means the contrast ratio is
+   the same at every instant of the animation, so no moment of the cycle is
+   unreadable. Hue and chroma are safe to move because neither changes how light
+   the colour is.
+--------------------------------------------------------------------------- */
+
+@property --roro-hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 302;
+}
+
+@property --roro-chroma {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.19;
+}
+
+@keyframes roro-hue-drift {
+  to {
+    --roro-hue: 662; /* 302 + 360: one full turn, so the loop is seamless. */
+  }
+}
+
+@keyframes roro-breathe {
+  0%,
+  100% {
+    --roro-chroma: 0.15;
+  }
+  50% {
+    --roro-chroma: 0.22;
+  }
+}
+
+:root {
+  /* Fast enough to be watched rather than merely felt: a full revolution in
+     24 seconds means the colour is visibly moving while you read a page, and
+     two glances a few seconds apart land on noticeably different hues. The
+     chroma breath runs at roughly a resting breathing rate underneath it. */
+  /* Slower than it was. The hue is consumed by ~97 components, so every frame
+     of this animation repaints most of the page; halving the rate halves that
+     cost, and at this speed the colour is still visibly moving while you read.
+     The chroma breath is the cheaper of the two and keeps its pace. */
+  /* The hue drifts through a full turn, and the chroma breathes underneath it.
+     Restored at the owner's request after being removed — it is the thing that
+     makes the two banner panels shift against each other, and it was missed.
+
+     It is not free: the hue feeds ~97 components, so each frame repaints most
+     of the document, and on a single-vCPU server that also renders every page
+     it is the most expensive thing on screen. 90s rather than the original 48s
+     is the compromise — the colour still visibly travels while you read a page,
+     at roughly half the repaint cost. prefers-reduced-motion still stops it
+     entirely, which is why it can look static on a phone with that setting on. */
+  animation:
+    roro-hue-drift 90s linear infinite,
+    roro-breathe 7s ease-in-out infinite;
+}
+
+/* Motion is motion even when nothing moves. A continuously shifting page is
+   exactly what this setting is asking to be spared, so the palette holds still
+   at its starting colour. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    animation: none;
+  }
+}
+
+
+/* --- The ground -----------------------------------------------------------
+   Black, with the same paper grain the banners are printed on.
+
+   It was a warm sky lifted from an earlier hero render, which no longer has
+   anything to do with the design: the page is red, black and white now, and a
+   peach gradient behind it read as a leftover. Black gives the red panels the
+   most contrast available and lets the card float rather than blend.
+
+   Fixed, so the ground stays still while content scrolls over it — a surface
+   that scrolled with the page would read as wallpaper on a conveyor.
+--------------------------------------------------------------------------- */
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -20;
+  pointer-events: none;
+  background-color: var(--ground-base);
+  background-image:
+    /* A little lift toward the top so the black is not a dead flat field. */
+    radial-gradient(120% 85% at 50% -10%, rgba(255, 255, 255, 0.07), transparent 60%),
+    radial-gradient(90% 70% at 88% 96%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 180px 180px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  /* soft-light puts the grain *in* the surface rather than laying a grey film
+     over it. */
+  background-blend-mode: normal, normal, soft-light;
+}
+
+
+/* --- The logo ---------------------------------------------------------------
+   A slow sway, and nothing else. The header renders the mark at 36px tall, and
+   effects that need room — melting, fire, weather — are illegible at that size:
+   they pile into noise rather than reading as anything. The shine below is what
+   carries it instead, because a highlight works at any scale.
+--------------------------------------------------------------------------- */
+
+@keyframes logo-sway {
+  0%, 100% { transform: rotate(-1.6deg) translateY(0); }
+  50%      { transform: rotate(1.6deg) translateY(-1.5px); }
+}
+
+.logo-idle {
+  animation: logo-sway 9s ease-in-out infinite;
+  transform-origin: 20% 70%;
+}
+
+.logo-idle:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-idle { animation: none; }
+}
+
+
+
+/* --- The wordmark: iced chrome ---------------------------------------------
+   The mark is a CSS mask, so shape comes from the file's alpha and everything
+   else is ours to light. Four stacked masked layers, because the effects have
+   to composite rather than replace one another.
+
+   What makes metal read as metal is not a smooth gradient — it is hard, uneven
+   transitions between light and dark. A smooth ramp reads as plastic. The
+   chrome band below deliberately jumps between near-white and deep shadow at
+   irregular stops, which is how a polished surface behaves as it curves.
+--------------------------------------------------------------------------- */
+
+.wordmark-iced > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* 1. The colour.
+      One hue at a time, taken straight from the living palette, so the whole
+      mark is a single colour that drifts slowly rather than a spectrum smeared
+      across the letters. The gradient is not a *change* of colour — every stop
+      is the same hue, mixed lighter or darker. That is what reads as one glossy
+      object catching light, instead of as several colours at once. */
+.wordmark-chrome {
+  background-image: linear-gradient(
+    172deg,
+    color-mix(in oklab, white 62%, var(--accent)) 0%,
+    color-mix(in oklab, white 30%, var(--accent)) 14%,
+    var(--accent) 30%,
+    color-mix(in oklab, black 30%, var(--accent)) 46%,
+    var(--accent) 58%,
+    color-mix(in oklab, white 45%, var(--accent)) 70%,
+    var(--accent) 82%,
+    color-mix(in oklab, black 22%, var(--accent)) 100%
+  );
+}
+
+/* 2. Gloss.
+      A bright band across the upper third — the wet-looking sheen on enamel or
+      candy paint. Kept as white-with-alpha rather than a second hue, because a
+      second hue would break the one-colour rule the moment it showed. */
+.wordmark-iris {
+  background-image: linear-gradient(
+    172deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.18) 22%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 68%,
+    rgba(255, 255, 255, 0.22) 78%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0.9;
+}
+
+/* 3. The travelling highlight. Narrow, and off-canvas for most of its cycle —
+      a gleam that swept continuously would read as a barber's pole rather than
+      as light crossing a surface. */
+.wordmark-gleam {
+  background-image: linear-gradient(
+    104deg,
+    transparent 44%,
+    rgba(255, 255, 255, 0.35) 48%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.35) 52%,
+    transparent 56%
+  );
+  background-size: 55% 100%;
+  background-repeat: no-repeat;
+  /* screen in dark mode, overlay in light: a screen highlight over dark metal
+     on a white page adds nothing the eye can see. */
+  mix-blend-mode: var(--gleam-blend);
+  opacity: var(--gleam-strength);
+  animation: wordmark-gleam-sweep 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes wordmark-gleam-sweep {
+  0%, 58%  { background-position-x: -70%; }
+  100%     { background-position-x: 280%; }
+}
+
+/* 4. The stones. */
+.wordmark-stones {
+  pointer-events: none;
+}
+
+/* A four-point star, not a dot. The long thin cross is the shape a real
+   brilliant throws when it catches a light source, and it is what makes the
+   eye read "stone" instead of "white pixel". */
+.wordmark-stone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 62%),
+    conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(255, 255, 255, 0.9) 3deg,
+      transparent 6deg,
+      transparent 84deg,
+      rgba(255, 255, 255, 0.9) 90deg,
+      transparent 96deg,
+      transparent 174deg,
+      rgba(255, 255, 255, 0.9) 180deg,
+      transparent 186deg,
+      transparent 264deg,
+      rgba(255, 255, 255, 0.9) 270deg,
+      transparent 276deg
+    );
+  opacity: 0;
+  /* Short flash, long dark: a stone catches the light for an instant as the
+     angle passes, then goes quiet. Twinkling constantly reads as tinsel. */
+  animation: wordmark-stone-flash 4.2s ease-in-out infinite;
+}
+
+@keyframes wordmark-stone-flash {
+  0%, 72%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+  78%           { opacity: 1; transform: translate(-50%, -50%) scale(1.35) rotate(22deg); }
+  84%           { opacity: 0.55; transform: translate(-50%, -50%) scale(0.9) rotate(38deg); }
+  90%           { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(50deg); }
+}
+
+.wordmark-iced:hover > span {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-iris,
+  .wordmark-gleam,
+  .wordmark-stone {
+    animation: none;
+  }
+  /* Held mid-sweep so the mark still reads as polished rather than flat. */
+  .wordmark-gleam { background-position-x: 40%; }
+}
+
+
+/* --- Header, coloured ------------------------------------------------------
+   The bar itself carries a wash of the live palette, and the controls inside it
+   pick the accent up rather than sitting in neutral grey. Everything here is
+   driven by --accent / --secondary, so it drifts with the rest of the site.
+--------------------------------------------------------------------------- */
+
+/* Search. The field tints toward the accent, and focus is a ring in the live
+   colour rather than the browser default. */
+.nav-search-field {
+  background-color: color-mix(in oklab, var(--accent) 7%, var(--surface-inset));
+  border-color: color-mix(in oklab, var(--accent) 24%, var(--border-subtle));
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.nav-search-field::placeholder {
+  color: color-mix(in oklab, var(--accent) 42%, var(--text-muted));
+}
+
+.nav-search-field:focus {
+  border-color: var(--accent);
+  background-color: color-mix(in oklab, var(--accent) 11%, var(--surface-inset));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+/* Icon buttons: accent-tinted at rest, fully accent on hover, with a soft
+   wash behind them so they read as a set. */
+.nav-icon {
+  color: color-mix(in oklab, var(--accent) 55%, var(--text-secondary));
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.nav-icon:hover,
+.nav-icon:focus-visible {
+  color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+/* The bar. A wash rather than a fill: strong enough to tie the header to the
+   palette, weak enough that the content below it still owns the page. */
+.nav-bar {
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--accent) 9%, transparent),
+    color-mix(in oklab, var(--secondary) 7%, transparent) 55%,
+    color-mix(in oklab, var(--accent) 9%, transparent)
+  );
+  background-size: 220% 100%;
+  animation: nav-link-drift 14s ease-in-out infinite;
+  border-bottom-color: color-mix(in oklab, var(--accent) 22%, var(--border-subtle));
+}
+
+/* The hairline under the bar, in full colour. */
+.nav-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent) 22%,
+    var(--secondary) 50%,
+    var(--accent) 78%,
+    transparent
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link,
+  .nav-bar {
+    animation: none;
+  }
+}
+
+/* Footer links, matching the header's treatment: painted with the live palette
+   and clipped to the glyphs. `color` stays declared so a browser without
+   background-clip support falls back to readable text rather than nothing.
+   No drift animation here — a footer full of independently shifting links
+   competes with the content above it for attention it should not be taking. */
+.footer-link {
+  background-image: linear-gradient(96deg, var(--accent), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--text-secondary);
+  -webkit-text-fill-color: transparent;
+  opacity: 0.72;
+  transition:
+    opacity 180ms ease,
+    filter 180ms ease;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible {
+  opacity: 1;
+  filter: saturate(1.35) brightness(1.12);
+}
+
+/* --- Album marquee ---------------------------------------------------------
+   Home rows are capped at eight tracks, which cannot fill a full-bleed grid on
+   a wide screen — the last row ends halfway and reads as missing content. The
+   marquee has no last row: the list renders twice and translates exactly -50%,
+   so it loops back into itself with no visible seam.
+
+   Slower than the text ticker. Album art carries more to look at, and the
+   ticker's pace on 224px cards is unreadable.
+--------------------------------------------------------------------------- */
+
+/* Its own keyframes rather than the shared ticker's: that one translates -50%
+   for a two-copy track, and this one carries three copies, so it must move by
+   exactly one third to land the seam correctly. */
+@keyframes beat-marquee-run {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-33.3333%, 0, 0); }
+}
+
+.beat-marquee-track {
+  animation: beat-marquee-run 64s linear infinite;
+  will-change: transform;
+}
+
+/* Break out to the card's padding edge and no further. The row used a fixed
+   -1.5rem, which is less than the card's padding at some widths and more at
+   others — so the cards either stopped short of the edge or spilled past it,
+   and either way the card stopped reading as a single surface. */
+.beat-marquee {
+  margin-inline: calc(var(--card-pad, 1.5rem) * -1);
+  padding-inline: var(--card-pad, 1.5rem);
+}
+
+/* Pause on hover and on keyboard focus.
+   A row that keeps sliding while someone is reaching for a play button is
+   actively hostile — the target moves out from under the cursor. Focus counts
+   too: a card is as reachable by tab as by pointer, and a row that scrolled
+   away from the focused card would make keyboard use impossible. */
+.beat-marquee:hover .beat-marquee-track,
+.beat-marquee:focus-within .beat-marquee-track,
+.beat-marquee-track:hover {
+  /* !important, and the track's own :hover as well as the wrapper's.
+     `.marquee-track` sets `animation` as a shorthand, which resets
+     animation-play-state to running every time it applies; relying on
+     specificity alone to beat that has already failed once here. This is a
+     case where the blunt instrument is the correct one — the alternative is a
+     row that slides out from under the cursor as someone reaches for play. */
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat-marquee-track {
+    animation: none;
+  }
+  /* With the animation gone the row cannot move itself, so it becomes a normal
+     horizontal scroller rather than a frozen strip whose end is unreachable. */
+  .beat-marquee {
+    overflow-x: auto;
+  }
+}
+
+/* --- Hero card -------------------------------------------------------------
+   The content sits on a raised card floating on the sky, and the figure breaks
+   out past its top and left edges.
+
+   The card must NOT clip its overflow. Clipping is exactly what would stop him
+   breaking out, and breaking out is the whole effect — a figure fully contained
+   by the panel reads as a picture printed on it.
+--------------------------------------------------------------------------- */
+
+.hero-shell {
+  /* Room above for the part of him that escapes the card. Without this the
+     figure would be clipped by the page's own top edge instead. */
+  padding-top: clamp(3rem, 9vw, 7rem);
+}
+
+.page-card {
+  position: relative;
+  /* Published so children can break out to exactly this edge instead of
+     guessing at it — see .beat-marquee below. */
+  --card-pad: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: clamp(1rem, 2vw, 1.75rem);
+  padding: var(--card-pad);
+  border: 1px solid color-mix(in oklab, var(--border-strong) 45%, transparent);
+}
+
+.page-card {
+  /* Neutral, not the old #191320. That was a purple-tinted panel, which read
+     fine over a purple drifting backdrop and reads as a colour cast now that
+     the ground is true black. Kept a few points off black rather than black
+     itself so the card still has a visible edge — a card you cannot see the
+     end of is not a card. */
+  background: #101013;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 24px 60px -20px rgba(0, 0, 0, 0.6),
+    0 60px 120px -40px rgba(0, 0, 0, 0.5);
+}
+
+/* The hero is a section inside that card now, not a card of its own — so it
+   keeps the two-column grid and loses the panel chrome. */
+.hero-inner {
+  position: relative;
+  /* Side by side from lg up: the copy in the first track, the figure in the
+     second. He is no longer layered behind the words — overlapping made both
+     harder to read, and neither was better for it. */
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+  /* No panel chrome. The page has exactly one card — the hero is a section
+     inside it, and giving it its own border, background and shadow made the
+     page read as a box inside a box. */
+  padding-block: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* The tilted slab behind the copy. Rotated a couple of degrees so the
+   composition has an axis other than the grid's — the reference's blue panel
+   does the same job, and it is what stops a card of straight horizontals
+   reading as a form. */
+.hero-slab {
+  position: absolute;
+  inset: 12% 6% 14% 3%;
+  border-radius: clamp(0.75rem, 1.5vw, 1.25rem);
+  background: linear-gradient(
+    118deg,
+    color-mix(in oklab, var(--accent) 88%, transparent),
+    color-mix(in oklab, var(--secondary) 72%, transparent)
+  );
+  transform: rotate(-1.8deg);
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-copy {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (width >= 64rem) {
+  .hero-inner {
+    /* The copy gets the larger share: a headline needs line length, a figure
+       only needs to be legible. */
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+}
+
+/* --- Dimensional headline --------------------------------------------------
+   An eight-step hard extrude in the accent was tried first and read as cheap —
+   comic-book cover lettering, which is a real style but not a premium one. The
+   giveaway is that a hard extrude states the depth outright; expensive
+   typography implies it.
+
+   So this is lit rather than extruded. A single hairline highlight along the
+   top edge and one soft shadow beneath give the glyph a bevel barely a pixel
+   deep, and a wide low-opacity shadow separates it from the card. The type
+   itself carries a vertical gradient — lighter at the top where light would
+   fall, settling into the text colour below — which is what does most of the
+   work: the eye reads a shaded surface as dimensional long before it notices an
+   edge.
+--------------------------------------------------------------------------- */
+
+@utility display-3d {
+  /* Gradient fill clipped to the glyphs. -webkit-text-fill-color reveals it;
+     `color` stays declared so a browser without background-clip support falls
+     back to readable text rather than to nothing. */
+  background-image: linear-gradient(
+    178deg,
+    color-mix(in oklab, var(--text-primary) 62%, white) 0%,
+    var(--text-primary) 42%,
+    color-mix(in oklab, var(--text-primary) 88%, black) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--text-primary);
+  -webkit-text-fill-color: transparent;
+  /* Bevel, then separation. Sub-pixel offsets on purpose — anything larger
+     starts to look like the extrude this replaced. */
+  filter:
+    drop-shadow(0 1px 0 color-mix(in oklab, white 55%, transparent))
+    drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.22))
+    drop-shadow(0 10px 24px rgba(40, 22, 60, 0.24));
+}
+
+/* On a dark card the white bevel is the only thing keeping the top edge alive,
+   and the neutral separation shadow disappears, so both are re-weighted rather
+   than reused. */
+.display-3d {
+  background-image: linear-gradient(
+    178deg,
+    #ffffff 0%,
+    color-mix(in oklab, var(--text-primary) 88%, white) 38%,
+    color-mix(in oklab, var(--text-primary) 74%, var(--accent)) 100%
+  );
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28))
+    drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.6))
+    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.55));
+}
+
+
+/* --- Lyric typer ----------------------------------------------------------- */
+
+.lyric-typer {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in oklab, var(--accent) 26%, var(--border-subtle));
+  background: color-mix(in oklab, var(--accent) 6%, var(--surface-inset));
+  /* Reserved height. Without it the card resizes as the reading appears and
+     disappears, and everything below it jumps twice per cycle. */
+  min-height: 6.5rem;
+}
+
+.lyric-typer-line {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  /* Two lines' worth held open, so a long sample wrapping does not resize the
+     box either. */
+  min-height: 2.6em;
+}
+
+.lyric-typer-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: lyric-caret-blink 1.05s steps(1, end) infinite;
+}
+
+/* steps(), not an ease: a caret blinks on and off, it does not fade. */
+@keyframes lyric-caret-blink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.lyric-typer-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 260ms ease,
+    transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.lyric-typer-result[data-shown='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.lyric-typer-chip {
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--border-subtle));
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.lyric-typer-chip--match {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyric-typer-caret {
+    animation: none;
+  }
+}
+
+
+/* --- Poster banner ---------------------------------------------------------
+   A red panel at the top of the page card: heavy condensed type on the left,
+   the plate on the right.
+
+   The panel bleeds to the card's padding edge rather than sitting inside it —
+   a poster with a margin around it is a picture of a poster.
+--------------------------------------------------------------------------- */
+
+.banner {
+  position: relative;
+  /* The panel's own colour, so children tint from the panel rather than from
+     the global accent — that is what lets the second banner differ.
+     Built straight from the palette's driving hue with plain oklch(), NOT from
+     relative colour syntax. `oklch(from …)` is new enough that a browser
+     without it drops the whole declaration, and a dropped `color` on the white
+     pill meant the label inherited white — white text on a white button. The
+     hue variable is already there; using it needs no new syntax. */
+  /* Every var() carries its own fallback. --roro-hue and --roro-chroma are
+     registered with @property, and a browser without @property support leaves
+     them undefined — which would make the oklch() invalid and take the whole
+     declaration down with it. */
+  --banner-hue: var(--roro-hue, 302);
+  --banner-ink: oklch(0.42 var(--roro-chroma, 0.19) var(--banner-hue));
+  --banner-scrim: oklch(0.36 var(--roro-chroma, 0.19) var(--banner-hue));
+  /* Dark enough to read on the white pill at every point of the drift, and
+     still in the panel's colour family. */
+  --banner-ink-deep: oklch(0.34 var(--roro-chroma, 0.19) var(--banner-hue));
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  margin-inline: calc(var(--card-pad, 1.5rem) * -1);
+  margin-block-start: calc(var(--card-pad, 1.5rem) * -1);
+  margin-block-end: clamp(2.5rem, 5vw, 4rem);
+  /* Matches the card's own corner so the two agree at the top; square at the
+     bottom, where the page continues underneath. */
+  border-radius: clamp(1rem, 2vw, 1.75rem) clamp(1rem, 2vw, 1.75rem) 0 0;
+  overflow: hidden;
+  /* The live accent, over the paper grain — not a fixed red.
+     The reference is red, but the rest of the site drifts continuously through
+     the palette, and a hardcoded panel was the only thing on the page holding
+     still. The plates are keyed to transparency and the grain is neutral, so
+     whatever colour lands here is what the banner becomes. Darkened a little
+     from the raw accent: poster ink is deeper than a UI accent, and white type
+     needs the extra room. */
+  background-color: var(--banner-ink);
+  background-image: url('/brand/hero-banner-texture.webp');
+  background-size: 420px 420px;
+  background-blend-mode: multiply;
+  min-height: clamp(24rem, 42vw, 34rem);
+}
+
+@media (width >= 60rem) {
+  .banner {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+}
+
+.banner-copy {
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
+  padding: clamp(2rem, 4.5vw, 4rem);
+  /* On narrow screens the copy sits over the plate, so it gets a scrim rather
+     than fighting the silhouette for contrast. */
+  background: linear-gradient(100deg, var(--banner-scrim, transparent) 55%, transparent);
+}
+
+@media (width >= 60rem) {
+  .banner-copy {
+    background: none;
+  }
+}
+
+.banner-title {
+  font-family: var(--font-banner);
+  /* Scales off the column, not the viewport: at 7vw this wrapped every line and
+     ran into the plate. */
+  font-size: clamp(2.6rem, 11cqw, 6.2rem);
+  line-height: 0.88;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-wrap: balance;
+  /* Just enough to keep the white off the red without reading as a shadow —
+     pure white on saturated red vibrates at this size otherwise. */
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.35);
+}
+
+.banner-title-em {
+  /* The second line carries the turn, so it gets the ink. Near-black rather
+     than pure, so it sits on the panel instead of punching a hole in it. */
+  color: #100d12;
+  text-shadow: none;
+}
+
+.banner-sub {
+  margin-top: clamp(1rem, 2vw, 1.6rem);
+  max-width: 34ch;
+  font-size: clamp(0.95rem, 1.4cqw + 0.55rem, 1.15rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  margin-top: clamp(1.4rem, 3vw, 2.2rem);
+}
+
+.banner-cta {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.85rem 2rem;
+  background: #ffffff;
+  /* Plain, always-valid colour. NOT followed by an oklch() override in the same
+     rule: when a var() fails at computed-value time the declaration does not
+     fall back to the previous one — it becomes `unset`, and `color` is an
+     inherited property, so it would inherit the panel's white. The hex was
+     doing nothing, and the label was white on a white pill on exactly the
+     browsers that needed the fallback.
+     The tinted version is applied below, guarded by @supports. */
+  color: #2a1024;
+  font-family: var(--font-nav);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 180ms ease;
+}
+
+.banner-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.banner-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-nav);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.banner-link span {
+  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.banner-link:hover span {
+  transform: translateX(5px);
+}
+
+.banner-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(1.6rem, 3.5vw, 2.5rem);
+  color: #ffffff;
+}
+
+/* Stat renders its own label/value colours from tokens, which are tuned for the
+   page surface and disappear on red. */
+.banner-stats * {
+  color: inherit !important;
+}
+
+.banner-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(62%, 46rem);
+  z-index: 1;
+  background-image: url('/brand/hero-banner-art.webp');
+  background-size: cover;
+  /* Anchored right so the subject stays in frame as the panel narrows —
+     centring cropped her out of it at tablet widths. */
+  background-position: right center;
+  background-repeat: no-repeat;
+  /* Feathers into the flat ink on the left so the plate has no visible seam. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%);
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}
+
+/* Fills the plate exactly, and is framed by the same rules as the poster behind
+   it — object-position here must track background-position above, or the still
+   and the loop sit on different crops and the handover jumps. */
+.banner-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+@media (width < 60rem) {
+  .banner-art {
+    width: 100%;
+    opacity: 0.55;
+  }
+}
+
+
+/* --- Full-bleed video hero -------------------------------------------------
+   The still plate above is a keyed cut-out that occupies the right-hand column
+   and feathers away before it reaches the copy. The hero loop is the opposite
+   arrangement: the footage is the whole panel and the words sit on top of it.
+
+   That is why this is a modifier rather than a retune of `.banner-art`. The
+   lyric panel below still uses the original plate and still needs the column,
+   the mask and the right anchor exactly as they were — one set of rules doing
+   both jobs is how the two drift apart later.
+--------------------------------------------------------------------------- */
+
+.banner-art--video {
+  /* Fills the panel instead of taking a column off the right of it. */
+  inset: 0;
+  width: 100%;
+  /* Below the scrim and the copy rather than beside them. */
+  z-index: 0;
+  /* The poster frame of the loop, so the still that paints first is the frame
+     playback starts on and the handover is invisible. It is also the whole
+     panel whenever the video is deliberately absent — reduced motion, or an
+     autoplay policy that refused. See banner-video.tsx. */
+  background-image: url('/brand/hero-banner-poster.webp');
+  /* Centred, not right-anchored: at full bleed the panel is wider than 16:9,
+     so cover crops top and bottom and keeps the entire width of the frame. The
+     footage already puts its subject right of centre against an empty dark
+     left, which is the half the headline lands on — the composition does the
+     work that the right anchor used to do. */
+  background-position: center;
+  /* Nothing to feather into. The mask exists to hide the seam where a plate
+     meets flat ink, and at full bleed there is no seam. */
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.banner-art--video .banner-video {
+  object-position: center;
+}
+
+/* Reduced motion removes the loop entirely and leaves the poster, which is the
+   frame the loop starts on — so the panel is identical, just still. Done in CSS
+   rather than by not rendering the element, so it holds without JavaScript and
+   cannot be broken by a hydration fault. */
+@media (prefers-reduced-motion: reduce) {
+  .banner-video {
+    display: none;
+  }
+}
+
+/* The scrim. Carried by the plate's own ::after so it is guaranteed to sit
+   between the footage and the copy without depending on the two z-indexes
+   staying one apart.
+
+   Type over moving footage is the whole risk here: a frame that is dark where
+   a word sits is legible, and two seconds later the spotlight sweeps through
+   the same spot and it is not. The scrim is what makes legibility a property
+   of the layout rather than of whichever frame happens to be showing. */
+.banner-art--video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    var(--banner-ink) 0%,
+    color-mix(in oklab, var(--banner-ink) 86%, transparent) 34%,
+    color-mix(in oklab, var(--banner-ink) 34%, transparent) 62%,
+    transparent 86%
+  );
+}
+
+@media (width < 60rem) {
+  .banner-art--video {
+    /* Full strength. The 0.55 wash above was tuned for a bright keyed
+       silhouette; this is low-light concert footage, and at 0.55 over the ink
+       it vanished entirely — the panel read as plain purple with a smudge in
+       one corner. The scrim below is what protects the copy instead. */
+    opacity: 1;
+  }
+
+  /* The panel is nearly square on a phone rather than wide, so cover crops
+     about a third of the frame's width. Anchored centre that splits the
+     difference and leaves the subject half out of shot; 72% keeps her in the
+     lower right while the headline still lands on the dark left. */
+  .banner-art--video,
+  .banner-art--video .banner-video {
+    background-position: 72% center;
+    object-position: 72% center;
+  }
+
+  /* Vertical rather than diagonal, because the mobile panel stacks: headline,
+     body and the three promises all run the full width, so a gradient that
+     clears the right-hand side would take the end of every line with it. */
+  .banner-art--video::after {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--banner-ink) 62%, transparent) 0%,
+      color-mix(in oklab, var(--banner-ink) 46%, transparent) 45%,
+      color-mix(in oklab, var(--banner-ink) 28%, transparent) 100%
+    );
+  }
+
+  /* The headline is the one thing that stops being legible as the scrim thins,
+     because its second line is near-black ink on what is now moving footage
+     rather than a flat panel. It gets its own shadow instead of the whole
+     panel getting darker for its sake — which is what pushed the loop back out
+     of sight on the first attempt. */
+  .banner--video .banner-title {
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  .banner--video .banner-title-em {
+    text-shadow: 0 1px 14px rgba(255, 255, 255, 0.35);
+  }
+}
+
+
+/* --- Lyric banner ---------------------------------------------------------- */
+
+/* The second banner takes its own hue, offset a fixed 72 degrees from the
+   accent.
+   The offset is what matters, not the colour: because it is fixed, the two
+   panels hold the same relationship at every point of the palette's drift and
+   can never land on a clash. 72 is chosen deliberately between two failures —
+   under about 40 the two read as the same colour printed twice, and at 180 they
+   are direct complements, which at this size and saturation vibrate against
+   each other rather than sitting together. A third of the wheel apart is far
+   enough to be plainly a different colour and near enough to still be family.
+
+   Both are also taken down toward black by the same amount, so neither
+   outshouts the other — a lighter panel would win the page regardless of hue. */
+.banner--lyric {
+  /* One variable changes, and everything inside follows: ink, scrim, the CTA
+     label, the hover shadow. */
+  --banner-hue: calc(var(--roro-hue, 302) + 72);
+}
+
+.banner--lyric {
+  /* Inside the card, not bled to its edge: the hero owns the top of the page,
+     and a second full-bleed panel further down would compete with it rather
+     than sit under it. */
+  margin-inline: 0;
+  margin-block: 0;
+  border-radius: clamp(0.875rem, 1.6vw, 1.5rem);
+  min-height: clamp(22rem, 34vw, 30rem);
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 260ms ease;
+}
+
+.banner--lyric:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 22px 50px -18px color-mix(in oklab, var(--banner-ink) 65%, transparent);
+}
+
+/* Smaller than the hero's: this is a section heading, not the page's headline,
+   and matching the hero would make the two fight. */
+.banner-title--sm {
+  font-size: clamp(2.1rem, 8.2cqw, 4.2rem);
+}
+
+.banner-art--lyric {
+  background-image: url('/brand/lyric-banner-art.webp');
+}
+
+/* The typer sits on red here, so its own surface tokens — tuned for the page
+   card — would disappear into it. */
+.banner--lyric .lyric-typer {
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(255, 255, 255, 0.22);
+  max-width: 32rem;
+}
+
+.banner--lyric .lyric-typer-line {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.banner--lyric .lyric-typer-caret {
+  background: #ffffff;
+}
+
+.banner--lyric .lyric-typer-chip {
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.banner--lyric .lyric-typer-chip--match {
+  background: #ffffff;
+  color: #2a1024;
+  border-color: transparent;
+}
+
+
+
+/* --- Bento decoration ------------------------------------------------------
+   The section was six equal boxes of grey text with nowhere for the eye to
+   start. The first tile spans 2x2 and had the most air in it, so it becomes the
+   feature: filled in the live accent and set in the banner face, which ties it
+   to the two poster panels above.
+--------------------------------------------------------------------------- */
+
+.bento-tile {
+  /* Ordinary tiles keep the surface but gain a hairline of accent along the
+     top, so the grid reads as a set rather than as scattered cards. */
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--accent) 22%, transparent),
+    transparent 3px
+  );
+}
+
+.bento-tile--feature {
+  background-color: color-mix(in oklab, var(--accent) 92%, black);
+  background-image: url('/brand/hero-banner-texture.webp');
+  background-size: 420px 420px;
+  background-blend-mode: multiply;
+  border-color: transparent;
+}
+
+.bento-feature-title {
+  font-family: var(--font-banner);
+  font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.bento-feature-body {
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 42ch;
+}
+
+.bento-tile--feature .bento-icon {
+  color: #ffffff;
+}
+
+/* The index sits in the corner, large and very faint — a page number, not a
+   label. Absolute so it never takes part in the tile's flex layout. */
+.bento-index {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.9rem;
+  font-family: var(--font-banner);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: color-mix(in oklab, var(--accent) 30%, transparent);
+  pointer-events: none;
+}
+
+.bento-tile--feature .bento-index {
+  font-size: 3rem;
+  top: 0.6rem;
+  right: 1.1rem;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.bento-takeaway {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+  font-family: var(--font-nav);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.bento-tile--feature .bento-takeaway {
+  border-top-color: rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.85rem;
+}
+
+/* --- One section at a time -------------------------------------------------
+   Scrolling settles on a section boundary, so the page presents one part at a
+   time instead of leaving two half-visible.
+
+   Deliberately snapping ONLY. The first attempt also forced every section to
+   `min-height: 100vh`, which is the obvious way to do this and was wrong: most
+   sections hold far less than a screenful, so it padded each one with a
+   viewport of empty space and took the page from 4,400px to 7,640px of mostly
+   nothing. Alignment is a consequence of content, not of forcing boxes to a
+   height.
+
+   `proximity`, not `mandatory`. Mandatory fights the reader on any section
+   taller than the viewport — it drags them back to the top of something they
+   were reading the bottom of, and on a laptop that is most sections. Proximity
+   settles when you stop near a boundary and otherwise stays out of the way.
+--------------------------------------------------------------------------- */
+
+@media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  .page-card > section {
+    scroll-snap-align: start;
+    /* Clears the sticky header, so a snapped section starts below it rather
+       than underneath it. */
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* The hero is already at the top of the page and bled to the card's edge;
+     snapping it would only fight the initial scroll position. */
+  .page-card > section:first-child {
+    scroll-snap-align: none;
+  }
+}
+
+
+/* The tint, applied only where oklch() is known to parse. Guarding with
+   @supports rather than declaration order is the difference between a fallback
+   that works and one that silently inherits white — see .banner-cta above.
+   The var() still carries its own fallback, for the case where oklch() is
+   supported but the registered properties behind it are not. */
+@supports (color: oklch(0.34 0.19 302)) {
+  .banner-cta,
+  .banner--lyric .lyric-typer-chip--match {
+    color: var(--banner-ink-deep, #2a1024);
+  }
+}
+
+/* --- Banner promises -------------------------------------------------------
+   Replaces the three stat counters. A count only persuades once it is large,
+   and a small one invites the reader to compare it with a catalogue of a
+   hundred thousand and conclude the place is empty. These are true on day one
+   and still true later.
+--------------------------------------------------------------------------- */
+
+.banner-promises {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: clamp(1.6rem, 3.5vw, 2.4rem);
+  max-width: 34rem;
+}
+
+.banner-promises li {
+  display: block;
+  padding-left: 0.9rem;
+  border-left: 2px solid rgba(255, 255, 255, 0.35);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.banner-promise-lead {
+  display: block;
+  font-family: var(--font-nav);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  color: #ffffff;
+}
+
+/* Actions on your own profile.
+   
+   One control, one size. The earlier version had two button sizes sitting in
+   adjacent rows, which is what made the block look misaligned — the spacing
+   values were fine, the heights were not. A fixed min-height rather than
+   padding alone keeps a two-word label and a one-word label on the same line. */
+.profile-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: transparent;
+}
+.profile-action:hover {
+  border-color: var(--border-strong);
+}
+.profile-action--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.profile-action--primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* The avatar inside the account-menu trigger.
+   
+   This class was referenced by the header but never defined. It went unnoticed
+   for as long as the menu showed initials, because text sizes itself. The
+   moment a real image was passed, the `size-full` on that img resolved against
+   a parent with no dimensions and the file rendered at its intrinsic 512px —
+   a circular portrait hanging off the top-right of every page, dragging the
+   header row to 520px tall.
+   
+   Fixed dimensions, not min/max: this is a chrome element whose size must not
+   depend on what was uploaded. */
+.account-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+/* Both fixed controls remain reachable on phones; reserve their combined space. */
+.global-audio-player { bottom: 0; }
+@media (width < 48rem) {
+  :root { --spacing-player: calc(7rem + var(--spacing-mobile-nav)); }
+  .global-audio-player { bottom: calc(var(--spacing-mobile-nav) + 1px); }
+}
+

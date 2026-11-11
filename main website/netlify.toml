@@ -1,0 +1,47 @@
+# Netlify deployment for RORO music.
+#
+# Netlify runs Next.js on serverless functions via @netlify/plugin-nextjs. That
+# is fine for everything the site renders and for most of its API, but it is not
+# a full Node host, and two limits matter here:
+#
+#   1. NO FFMPEG. The audio pipeline shells out to ffmpeg and ffprobe for
+#      preview generation, waveform extraction and animated cover processing
+#      (src/lib/audio/ffmpeg.ts, src/lib/motion.ts). There is no ffmpeg binary
+#      in the function runtime, so track upload will fail at the processing
+#      step. Everything already in the database plays fine; new uploads do not.
+#      Fixing that properly means moving media processing to a worker with a
+#      real container behind it.
+#
+#   2. NO LOCAL FILESYSTEM. STORAGE_DRIVER must be s3 — the local driver writes
+#      to disk, and a function's disk is ephemeral and per-invocation.
+#
+# Everything else — browsing, auth, cart, checkout, licences, messaging,
+# projects, admin — runs unchanged.
+
+[build]
+  command = "npx prisma generate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Tells the env validator this is a build, not a running server, so the
+  # production-only payment and email policy checks do not block compilation.
+  NEXT_PHASE = "phase-production-build"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Prisma needs a resolvable URL to generate against. It never connects here —
+  # `generate` only reads the schema — and the real value comes from the site's
+  # environment at runtime.
+  DATABASE_URL = "postgresql://build:build@localhost:5432/build?schema=public"
+  # Required at build because Next constructs the validated env while collecting
+  # page data. Build and runtime environments are separate, so this value is
+  # never used to sign anything; a missing real secret still fails the boot.
+  AUTH_SECRET = "build-stage-placeholder-not-used-at-runtime-0000"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The webhook must reach the function directly and must never be cached: its
+# signature is its authentication, and a cached response would break redelivery.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

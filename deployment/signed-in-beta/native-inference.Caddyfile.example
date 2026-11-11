@@ -1,0 +1,23 @@
+# INACTIVE gateway on a compatible Apple Silicon inference host.
+# Native Python serving remains loopback-only. Reuse verified existing TLS.
+{
+    admin off
+    auto_https off
+}
+https://{$RORO_INFERENCE_TLS_NAME}:443 {
+    bind {$RORO_INFERENCE_PRIVATE_IP}
+    tls /operator/existing-tls/cert.pem /operator/existing-tls/key.pem
+    @api remote_ip {$RORO_API_PRIVATE_CIDR}
+    handle @api {
+        reverse_proxy 127.0.0.1:8080 {
+            flush_interval -1
+            transport http {
+                dial_timeout 5s
+                response_header_timeout 125s
+                read_timeout 150s
+                write_timeout 30s
+            }
+        }
+    }
+    respond 403
+}

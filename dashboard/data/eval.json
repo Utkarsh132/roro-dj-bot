@@ -1,0 +1,8 @@
+{
+  "runs": {
+    "v1": {"base_loss": null, "adapter_loss": 0.8223, "test_rows": 62, "final_val_loss": null, "data": "v1 data, old 62-row hard test"},
+    "v2": {"base_loss": 5.2679, "adapter_loss": 0.7997, "test_rows": 74, "final_val_loss": null, "data": "larger data, old scale spelling"},
+    "v3": {"base_loss": 5.2480, "adapter_loss": 0.7763, "test_rows": 74, "final_val_loss": 0.156, "data": "v2 data, corrected scale spelling"}
+  },
+  "notes": "Hard-test loss is measured on held-out theory-heavy rows. Test sets differ in size and spelling between v1 and v2/v3, so compare v2 and v3 directly and treat v1 as indicative. Lower loss does not guarantee better chat answers (see the scorecard)."
+}

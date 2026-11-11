@@ -1,0 +1,80 @@
+{
+  "license": "CC-BY-SA-4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "Wiktionary contributors; English pronunciation sections linked per entry",
+  "scope": "Received Pronunciation; bounded five-word reference, not all Southern British speakers",
+  "entries": {
+    "glass": {
+      "ipa": "ɡlɑːs",
+      "phonemes": [
+        "ɡ",
+        "l",
+        "ɑː",
+        "s"
+      ],
+      "stress_index": 2,
+      "url": "https://en.wiktionary.org/w/index.php?title=glass&oldid=92926741",
+      "revision": 92926741,
+      "source_scope": "Received Pronunciation",
+      "checked_at": "2026-10-08",
+      "derivation": "Selected phonemic IPA; segmented into phonemes. RP-labelled allophone supports the phonemic row for pass, bath and path. No audio or other-language text copied."
+    },
+    "pass": {
+      "ipa": "pɑːs",
+      "phonemes": [
+        "p",
+        "ɑː",
+        "s"
+      ],
+      "stress_index": 1,
+      "url": "https://en.wiktionary.org/w/index.php?title=pass&oldid=93419548",
+      "revision": 93419548,
+      "source_scope": "Received Pronunciation",
+      "checked_at": "2026-10-08",
+      "derivation": "Selected phonemic IPA; segmented into phonemes. RP-labelled allophone supports the phonemic row for pass, bath and path. No audio or other-language text copied."
+    },
+    "class": {
+      "ipa": "klɑːs",
+      "phonemes": [
+        "k",
+        "l",
+        "ɑː",
+        "s"
+      ],
+      "stress_index": 2,
+      "url": "https://en.wiktionary.org/w/index.php?title=class&oldid=93143190",
+      "revision": 93143190,
+      "source_scope": "Received Pronunciation",
+      "checked_at": "2026-10-08",
+      "derivation": "Selected phonemic IPA; segmented into phonemes. RP-labelled allophone supports the phonemic row for pass, bath and path. No audio or other-language text copied."
+    },
+    "bath": {
+      "ipa": "bɑːθ",
+      "phonemes": [
+        "b",
+        "ɑː",
+        "θ"
+      ],
+      "stress_index": 1,
+      "url": "https://en.wiktionary.org/w/index.php?title=bath&oldid=93122705",
+      "revision": 93122705,
+      "source_scope": "Received Pronunciation",
+      "checked_at": "2026-10-08",
+      "derivation": "Selected phonemic IPA; segmented into phonemes. RP-labelled allophone supports the phonemic row for pass, bath and path. No audio or other-language text copied."
+    },
+    "path": {
+      "ipa": "pɑːθ",
+      "phonemes": [
+        "p",
+        "ɑː",
+        "θ"
+      ],
+      "stress_index": 1,
+      "url": "https://en.wiktionary.org/w/index.php?title=path&oldid=92749606",
+      "revision": 92749606,
+      "source_scope": "Received Pronunciation",
+      "checked_at": "2026-10-08",
+      "derivation": "Selected phonemic IPA; segmented into phonemes. RP-labelled allophone supports the phonemic row for pass, bath and path. No audio or other-language text copied."
+    }
+  }
+}

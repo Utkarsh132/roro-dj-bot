@@ -1,0 +1,85 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/integrations/dj-bot/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files. Every real one stays out of the repository; the *.example
+# templates are the documented contract and must be committed, or a fresh
+# clone on a server has nothing to copy and no list of what to fill in.
+.env*
+!.env.example
+!.env.production.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Roro
+.env
+.env.local
+.storage/
+.mail/
+/public/demo-media/
+test-results/
+playwright-report/
+src/generated/
+
+# Playwright
+/e2e-results/
+
+# Local dev server log — an artifact, not source.
+dev.log
+
+# Database dumps from scripts/ops/backup-db.sh. These contain every user's
+# email address, password hash and private messages — never commit one.
+#
+# Scoped to the backups directory on purpose. A bare `*.sql` also matches
+# prisma/migrations/*/migration.sql, which silently stopped three migrations
+# from ever being committed: the images built locally still contained them, so
+# production stayed correct until the build moved to the server, which then
+# pulled a repo with no migrations and served ColumnNotFound on every page that
+# touched a new column.
+backups/
+backups/**
+*.sql.gz
+*.dump
+
+# Original brand renders. The processed outputs in public/brand are what ship;
+# these are kept out of the image so a multi-megabyte source is not deployed.
+assets/source/
+
+# Local download verification and process files
+.local/
+.local-website.log
+.local-worker.log

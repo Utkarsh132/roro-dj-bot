@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "checked": "2026-10-08",
+  "reference": "frontend/src/styles.css (final cascade), frontend/src/App.tsx",
+  "web_reference_sha256": "8da05d473151f1541bcb8787a770f22c641c068615b20ebcadf5c82de026cabe",
+  "colors": {
+    "accent": "#14b8d4",
+    "accent_bright": "#78e4f5",
+    "danger": "#d9465f",
+    "light": {
+      "background": "#f5f5fb",
+      "surface": "#ffffff",
+      "soft": "#f0f0fa",
+      "text": "#1b1b2c",
+      "muted": "#73748a",
+      "line": "#e2e2ef",
+      "accent_soft": "#dffbff"
+    },
+    "dark": {
+      "background": "#06090c",
+      "surface": "#14181c",
+      "soft": "#25253a",
+      "text": "#f7f7fc",
+      "muted": "#a8a8bd",
+      "line": "#35354a",
+      "accent_soft": "#163844"
+    },
+    "ink_on_accent": "#061318"
+  },
+  "spacing": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    24
+  ],
+  "radii": {
+    "panel": 20,
+    "message": 15,
+    "message_tail": 4,
+    "source": 12,
+    "navigation": 12,
+    "icon": 11,
+    "send": "circle"
+  },
+  "typography": {
+    "body": "Inter, system fallback",
+    "heading": "Unbounded, system fallback",
+    "body_web_px": 14,
+    "body_native_pt": 16,
+    "native_scaling": "Font.custom(relativeTo:) Dynamic Type; no fixed text heights"
+  },
+  "assets": [
+    {
+      "web": "frontend/public/logo.png",
+      "native": "ios/LyricLab/Assets.xcassets/Logo.imageset/logo.png",
+      "sha256": "38d0e108ceb617fe559ca266ff4ba9075e3904650dfc293f0ba1e7785bcf3e33"
+    },
+    {
+      "web": "frontend/public/logo-hero.png",
+      "native": "ios/LyricLab/Assets.xcassets/LogoHero.imageset/logo-hero.png",
+      "sha256": "3af9ed9a7a18d2bba86619d828e426c53f10d8e5f90e02d70057eb01dc15bc1a"
+    }
+  ],
+  "states": {
+    "user": "cyan background, near-black ink, trailing",
+    "assistant": "soft background, leading, selectable text",
+    "waiting": "stage text and accessible progress; Stop stays enabled",
+    "stop": "danger red button; cancelled provisional user/assistant removed",
+    "error": "danger tint with labelled dismiss",
+    "role": "five shared roles, italic label and chevron, selection disabled during generation",
+    "sources": "expandable, verified dates separate, HTTPS source links",
+    "evidence": "expandable backend-owned facts/assumptions/scope",
+    "send": "cyan background, near-black icon; Stop red with white icon"
+  },
+  "native_adaptations": {
+    "minimum_ios": "17.0",
+    "touch_target_pt": 44,
+    "safe_area": "bottom safeAreaInset and system keyboard handling",
+    "theme": "retains native dark default; local light/dark selection stored in existing or isolated preview suite",
+    "navigation": "same labels and symbols, compact two-row layout; Studio/Upload show honest capability availability",
+    "motion": "static glows/logo; no continuous native motion",
+    "credentials": "no provider credentials in clients"
+  },
+  "reference_hashes": {
+    "frontend/src/styles.css": "8da05d473151f1541bcb8787a770f22c641c068615b20ebcadf5c82de026cabe",
+    "frontend/src/App.tsx": "483a23f80b21a74b1c0fd173b2c47dd556a2436f45d5acb1b5c999b34044fa66",
+    "ios/LyricLab/Design.swift": "d58c07d27bc2e7d1ca35bf5f841e9ae0dd9af0ee2426ad4ab975de57624c58b8"
+  }
+}

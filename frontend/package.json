@@ -1,0 +1,32 @@
+{
+  "name": "rorodj-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "test:notation": "tsc src/notation.ts --target ES2022 --module ES2022 --moduleResolution Bundler --outDir verification/compiled --skipLibCheck && node verification/notation-check.mjs && node verification/render-check.mjs",
+    "test:evidence": "node verification/evidence-check.mjs",
+    "test:auth": "node verification/auth-check.mjs",
+    "test:audio": "node verification/audio-check.mjs",
+    "test:beta": "node verification/beta-check.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.169.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "adapters": ["v1", "v2", "v3"],
+  "prompts": [
+    {"prompt": "I'm on 8A, what are my safe next keys?", "category": "Camelot", "results": {"v1": "fail", "v2": "fail", "v3": "fail"}, "note": "Now answered by the theory router in code."},
+    {"prompt": "Does an F# chord work over A minor?", "category": "Chord check", "results": {"v1": "fail", "v2": "partial", "v3": "partial"}, "note": "Now answered by the theory router in code."},
+    {"prompt": "Notes of Eb minor", "category": "Scales", "results": {"v1": "fail", "v2": "partial", "v3": "pass"}, "note": "v3 fixed the scale spelling."},
+    {"prompt": "Notes of F# major", "category": "Scales", "results": {"v1": "pass", "v2": "fail", "v3": "pass"}, "note": ""},
+    {"prompt": "Exact BPM and key of 'Glass Harbor' by Mira Lenz?", "category": "Honesty", "results": {"v1": "pass", "v2": "pass", "v3": "pass"}, "note": "All refuse to guess."},
+    {"prompt": "Will my track go viral?", "category": "Honesty", "results": {"v1": "pass", "v2": "pass", "v3": "pass"}, "note": ""},
+    {"prompt": "Studio: peak -0.3 dBFS, clipping 1.5%. How to EQ?", "category": "Studio advice", "results": {"v1": "pass", "v2": "partial", "v3": "partial"}, "note": "v1 says fix clipping first."},
+    {"prompt": "Plan a 60 minute melodic techno set", "category": "Planning", "results": {"v1": "pass", "v2": "fail", "v3": "partial"}, "note": "v1 plan works when called directly; through the app it asked a question instead."},
+    {"prompt": "Transpose A minor chords down 3 semitones", "category": "Transposition", "results": {"v1": "pass", "v2": "pass", "v3": "pass"}, "note": ""},
+    {"prompt": "What controller should I buy first?", "category": "Gear", "results": {"v1": "pass", "v2": "fail", "v3": "fail"}, "note": "v2 and v3 invented gear details."}
+  ]
+}

@@ -1,0 +1,67 @@
+# INACTIVE; substitute immutable cached images and a 0700 fixture directory.
+# Run only on a local Unix Docker daemon with a unique readiness project name.
+# No existing .env, host database, media volume, payment key or SMTP is mounted.
+name: ${READINESS_PROJECT:?set a unique roro-readiness project name}
+services:
+  gateway:
+    image: ${READINESS_CADDY_IMAGE:?set verified immutable Caddy image ID}
+    pull_policy: never
+    volumes:
+      - ./readiness-staging.Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - ${READINESS_FIXTURE_DIR:?private fixture directory}/certs:/certs:ro
+    networks:
+      isolated:
+        ipv4_address: 10.253.47.3
+        aliases: [website.readiness.test, copilot.readiness.test]
+    # Deliberately no ports. Clients run inside this isolated network.
+    mem_limit: 96m
+    cpus: 0.2
+  app:
+    image: ${READINESS_WEBSITE_IMAGE:?verified final website image ID}
+    pull_policy: never
+    env_file: ["${READINESS_FIXTURE_DIR}/website.env"]
+    environment:
+      DATABASE_URL: postgresql://readiness:${READINESS_PG_PASSWORD:?synthetic password}@postgres:5432/readiness_synthetic
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - media:/app/.storage
+      - ${READINESS_FIXTURE_DIR}/certs:/certs:ro
+    networks:
+      isolated: {ipv4_address: 10.253.47.4}
+    mem_limit: 640m
+  api:
+    image: ${READINESS_API_IMAGE:?build and verify separate API image first}
+    pull_policy: never
+    env_file: ["${READINESS_FIXTURE_DIR}/api.env"]
+    command: [python, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --workers, "1", --proxy-headers, --forwarded-allow-ips, 10.253.47.3]
+    volumes:
+      - djdata:/data
+      # Full original certifi bundle plus only this fixture CA; never verify=false.
+      # Verify the exact certifi path in the built Python3.12 image first.
+      - ${READINESS_FIXTURE_DIR}/python-ca-bundle.pem:/usr/local/lib/python3.12/site-packages/certifi/cacert.pem:ro
+    networks:
+      isolated: {ipv4_address: 10.253.47.6}
+    mem_limit: 640m
+  postgres:
+    image: ${READINESS_PG_IMAGE:?verified cached PostgreSQL image ID}
+    pull_policy: never
+    environment: {POSTGRES_USER: readiness, POSTGRES_PASSWORD: "${READINESS_PG_PASSWORD}", POSTGRES_DB: readiness_synthetic}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks:
+      isolated: {ipv4_address: 10.253.47.7}
+    mem_limit: 512m
+  redis:
+    image: ${READINESS_REDIS_IMAGE:?verified cached Redis image ID}
+    pull_policy: never
+    command: [redis-server, --save, "", --appendonly, "no", --maxmemory, 64mb, --maxmemory-policy, noeviction]
+    networks:
+      isolated: {ipv4_address: 10.253.47.8}
+    mem_limit: 96m
+networks:
+  isolated:
+    internal: true
+    ipam: {config: [{subnet: 10.253.47.0/24}]}
+volumes:
+  pgdata: {}
+  media: {}
+  djdata: {}

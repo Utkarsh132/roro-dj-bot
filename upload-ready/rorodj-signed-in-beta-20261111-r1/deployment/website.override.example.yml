@@ -1,0 +1,25 @@
+# INACTIVE merge template, not a fresh website/DB install. Future operator must
+# inspect the merged Compose config and exact existing volumes/networks first.
+# Image builds happen off-server. No database/Redis/proxy service is replaced.
+services:
+  app:
+    image: ${RORO_VERIFIED_RELEASE_IMAGE:?exact reviewed application image digest}
+    pull_policy: never
+    env_file: ["${RORO_EXISTING_WEBSITE_ENV_FILE:?existing protected website environment}"]
+    environment: &copilot-policy
+      RORO_DJ_COPILOT_ENABLED: ${RORO_ENABLE_SIGNED_IN_BETA:-false}
+      RORO_DJ_BETA_MODE: 'false'
+    # Preserve the existing media mapping from the inventoried base Compose.
+    stop_grace_period: 150s
+    logging: &bounded
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+  worker:
+    image: ${RORO_VERIFIED_RELEASE_IMAGE:?exact same image as application}
+    pull_policy: never
+    env_file: ["${RORO_EXISTING_WEBSITE_ENV_FILE:?existing protected website environment}"]
+    environment: *copilot-policy
+    # One media job at a time on the one-core baseline. No claim of capacity.
+    command: [node, --import, tsx, --conditions=react-server, src/lib/queue/worker.ts, --strict, --concurrency=1]
+    stop_grace_period: 150s
+    logging: *bounded

@@ -1,0 +1,56 @@
+# INACTIVE optional service on an independently sized API host.
+# Do not add this workload to the 1-vCPU/2-GB website host without measurement.
+# Private routing, names, image digests, certificates and external data volume
+# must be inventoried by a future authorized operator. No service pulls/builds.
+name: ${RORO_EXISTING_COPILOT_PROJECT:?verify existing API project identity}
+services:
+  copilot-api:
+    image: ${RORO_VERIFIED_API_IMAGE:?exact reviewed API image digest}
+    pull_policy: never
+    restart: unless-stopped
+    env_file: ["${RORO_EXISTING_API_ENV_FILE:?protected API environment}"]
+    command: [python, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, '8000', --workers, '1', --no-proxy-headers]
+    expose: ['8000']
+    volumes: [existing-copilot-data:/var/lib/rorodj]
+    networks: [private-api]
+    stop_grace_period: 150s
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging: &bounded
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
+  inference-forward:
+    image: caddy:2.10-alpine
+    pull_policy: never
+    restart: unless-stopped
+    network_mode: service:copilot-api
+    depends_on: [copilot-api]
+    env_file: ["${RORO_INFERENCE_FORWARD_ENV_FILE:?private inference forwarding configuration}"]
+    volumes: ["./inference-forward.Caddyfile:/etc/caddy/Caddyfile:ro"]
+    logging: *bounded
+  api-ingress:
+    image: caddy:2.10-alpine
+    pull_policy: never
+    restart: unless-stopped
+    # Publish only on the actual private interface, never 0.0.0.0.
+    ports: ["${RORO_COPILOT_PRIVATE_IP:?verified private bind}:8443:8443"]
+    environment:
+      RORO_COPILOT_TLS_NAME: ${RORO_COPILOT_TLS_NAME:?existing private certificate hostname}
+      RORO_COPILOT_PRIVATE_IP: 0.0.0.0
+      RORO_WEBSITE_PRIVATE_CIDR: ${RORO_WEBSITE_PRIVATE_CIDR:?verified website service peer}
+    volumes:
+      - ./copilot-api.Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - ${RORO_EXISTING_API_TLS_DIR:?existing read-only certificate directory}:/run/rorodj-tls:ro
+    networks: [private-api]
+    logging: *bounded
+networks:
+  private-api:
+    internal: false
+volumes:
+  existing-copilot-data:
+    external: true
+    name: ${RORO_EXISTING_COPILOT_DATA_VOLUME:?exact existing API database volume}

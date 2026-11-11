@@ -1,0 +1,39 @@
+# PREPARATION ONLY; never activated by this task.
+# Use a reviewed staging domain/certificate and exact website-service peers.
+# CDN must bypass all authenticated HTML/API/private media; never cache cookies.
+website.staging.example.invalid {
+    # Introspection needs HMAC at the website AND an ingress peer allowlist.
+    @introspection path /api/internal/dj/session
+    handle @introspection {
+        @service remote_ip 10.42.0.8/32
+        handle @service {
+            reverse_proxy 127.0.0.1:3000 {
+                header_up X-Roro-Client-IP {remote_host}
+            }
+        }
+        respond 403
+    }
+    handle /api/events* {
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+            flush_interval -1
+        }
+    }
+    handle /api/dj-bot/* {
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+            flush_interval -1
+        }
+    }
+    handle {
+        encode zstd gzip
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+        }
+    }
+}
+# Copilot API's TLS endpoint lives on a separate PRIVATE service listener.
+# Permit only the website-service IP at firewall/ingress, bind Uvicorn privately
+# and trust forwarded scheme only from that TLS ingress. Validate both directions
+# with trusted certificates. Never proxy or publish the model port8080.
+# Review actual private-IP pairs; these two example peers are not deployed.

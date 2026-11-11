@@ -1,0 +1,507 @@
+{
+  "schema_version": 1,
+  "inventory_date": "2026-10-10",
+  "purpose": "Read-only administrative capability inventory; not an ensemble or arbitrary model loader",
+  "training_decision": "No training in this phase; deterministic/measurement/context gaps addressed first; no new permitted real recordings or independent expert review fabricated",
+  "components": [
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "Local preview serving approved by existing operator scope only; no public release/music expert approval",
+      "license_provenance": "Pinned cached model card declares Apache-2.0; config/card hashes inspected 2026-10-10. Historical provenance refers to official Google license; distribution compliance review pending.",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Apple Silicon/Metal; inspected Apple M4 16 GiB host; one resident serving model",
+      "resource_limits": "temperature 0.3; max output 500 tokens; thinking disabled; prefill512; prompt/decode concurrency1; cache4/512MiB",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "text.gemma.base",
+      "display_name": "Pinned Gemma base text provider",
+      "purpose": "One text model for conversation, creative drafts and explanations",
+      "version": "549bd405037d98ba91de026f851569932fd73d3b",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": "549bd405037d98ba91de026f851569932fd73d3b",
+      "adapter": null,
+      "artifact_inventory": {
+        "installed_when_inspected": true,
+        "inspected_on": "2026-10-10",
+        "config_sha256": "014c9d24f1f9ea8441ad9d5ce4e44c69251ac295d1672306fe47e13dd49bb707",
+        "model_card_sha256": "4fdd5efa676aa9b1b7e91d2bb4698bdd937b6c01809eb97c44a3857cd33fd956",
+        "index_sha256": "f7acbb97b7a45e97a176f543a34313c6c8aa44c14f361f067114dd09544dc3b4",
+        "weight_verification": "Pinned snapshot inventory; full weights attested separately by runtime evaluation manifest"
+      }
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": false,
+      "evaluation_status": "Integration tests; current weights/model residency not attested",
+      "license_provenance": "Depends on administrator-selected model; no model license assumption",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "ollama",
+      "category": "language_model",
+      "id": "text.ollama",
+      "display_name": "Configured Ollama text provider",
+      "purpose": "Existing optional text-provider integration",
+      "version": "api-chat-v1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "Application tests; not a production language-model substitute",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "fallback",
+      "category": "language_model",
+      "id": "text.fallback",
+      "display_name": "Local template fallback",
+      "purpose": "Existing prototype fallback; no model inference",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "Deterministic policy/target tests; fresh model usefulness requires dated semantic review",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "orchestration",
+      "id": "workflow.lyrics",
+      "display_name": "Focused lyric workflow",
+      "purpose": "Scoped critique, revision, drafts and craft guidance under shared response constraints",
+      "version": "2"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "orchestration",
+      "id": "orchestration.acceptance",
+      "display_name": "Shared response acceptance",
+      "purpose": "Provider completion, bounded correction, constraints and atomic owned persistence",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "orchestration",
+      "id": "workflow.guided",
+      "display_name": "Durable guided questions",
+      "purpose": "One-question coaching slots, known facts and direct-task precedence",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Honest unsupported/clarification result; base explanation may use supported facts",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "Six results; explicit supported musical/numeric input bounds",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "TheoryResult[]",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "theory.calculator",
+      "display_name": "Supported theory evidence",
+      "purpose": "Chord/scale spellings, membership and rational duration calculations",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "CMUdict BSD-2-Clause, app/pronunciation_data/CMUDICT-LICENSE; bounded Wiktionary RP adaptation CC-BY-SA4.0 with permanent-revision attribution in rp_reference.json",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "Two operands; eight variants/operand; twelve distinct suggestions maximum; local lookup only",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "pronunciation evidence dictionary",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "pronunciation.reference",
+      "display_name": "Bounded pronunciation evidence",
+      "purpose": "Dictionary variants and stressed-tail comparison for rhyme",
+      "version": "cmudict1.1.3-rp5-20261008",
+      "dependency": [
+        "cmudict"
+      ],
+      "supported_scope": "North American CMU reference under explicit General American working assumption; five attributed RP words; uncovered accents/words return unknown"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project DSP policy with NumPy/librosa/SoundFile dependency licenses; private inputs never automatic training",
+      "fallback": "Supported finite measurements plus explicit unavailable coverage; unsupported decode returns safe error",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "10MiB,60s,96kHz,2channels; isolated process45s deadline; conservative admission1/queue0",
+      "input_type": [
+        "owned short audio"
+      ],
+      "output_schema": "AudioAnalysisResponse + owned AudioEvidence",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "audio.dsp",
+      "display_name": "Bounded audio measurements",
+      "purpose": "Short-clip signal measurements and labelled tempo/pitch-class estimates",
+      "version": "dsp-bands-v1",
+      "dependency": [
+        "numpy",
+        "soundfile",
+        "librosa"
+      ],
+      "supported_scope": "Waveform/spectral/channel evidence; no transcription, instruments/stems, calibrated loudness or performance judgment"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Per-card app/knowledge_base/source_registry.json; project advice and external factual source rights differ",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "Three local chunks; lexical retrieval default; bounded shared cache excludes user materials",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "WebSource[] (kind=kb)",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "retrieval.knowledge",
+      "display_name": "Local source-card retrieval",
+      "purpose": "Bounded topic-specific authored craft/source evidence",
+      "version": "source-cards-v1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Provider-specific agreement and page rights; Brave requires administrator rights confirmation",
+      "fallback": "Retain independent supported facts and disclose missing verified web evidence",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "Existing bounded discovery/page verification; external public query only",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "WebSource[] + RetrievalMetadata",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "retrieval.web",
+      "display_name": "Configured web retrieval",
+      "purpose": "Discovery and publisher-page verification for fresh facts",
+      "version": "verified-web-v1",
+      "dependency": [
+        "ddgs",
+        "httpx"
+      ]
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "plan.set",
+      "display_name": "Deterministic set planner",
+      "purpose": "Existing requested full-set structure with preserved bounds",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "studio.state",
+      "display_name": "Reported Studio state",
+      "purpose": "Describe supplied browser playback/EQ state; state is not authoritative audio measurement",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": true,
+      "experimental": false,
+      "approved_for_serving": true,
+      "evaluation_status": "application-tests; semantic/music-expert approval not implied",
+      "license_provenance": "Project-authored implementation; third-party dependency/source rights remain separate",
+      "fallback": "Base conversation remains available; capability limits must be stated",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "application",
+      "category": "deterministic_tool",
+      "id": "boundary.supported",
+      "display_name": "Capability/evidence boundaries",
+      "purpose": "Honest unsupported listening/publication and tool-boundary replies",
+      "version": "1"
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no current serving/promotion approval",
+      "license_provenance": "Base cached model-card terms; project-authored training examples; earlier-run dataset/revision provenance gaps remain",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.smoke",
+      "display_name": "Historical smoke text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "e532090340bcb8e61dcd075f371bd5167650af4ca32c83c1bc591731ffd2ccd1",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": null,
+      "adapter": {
+        "path": "training/adapters/smoke/adapters.safetensors",
+        "sha256": "e532090340bcb8e61dcd075f371bd5167650af4ca32c83c1bc591731ffd2ccd1",
+        "size_bytes": 13907420,
+        "config_sha256": "a6b75c5ea68b36b01b1e54f7358fef5bd7f9f958ea3e824d9acd7dc972a53a0f",
+        "provenance": null
+      }
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no current serving/promotion approval",
+      "license_provenance": "Base cached model-card terms; project-authored training examples; earlier-run dataset/revision provenance gaps remain",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.v1",
+      "display_name": "Historical v1 text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "d0f12678daf3f6453c1cdc72f5bb2f34fece811219d28c2234f19b83f95b0852",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": null,
+      "adapter": {
+        "path": "training/adapters/v1/adapters.safetensors",
+        "sha256": "d0f12678daf3f6453c1cdc72f5bb2f34fece811219d28c2234f19b83f95b0852",
+        "size_bytes": 13907420,
+        "config_sha256": "0bda31f500e6dbd857b4fca8e50bd904e631e0993bf0f342cfc1eecb26c57c04",
+        "provenance": null
+      }
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no current serving/promotion approval",
+      "license_provenance": "Base cached model-card terms; project-authored training examples; earlier-run dataset/revision provenance gaps remain",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.v2",
+      "display_name": "Historical v2 text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "fc7c114898c637ebb2e134f207415271bba82ca015297365db5ef47adf036a09",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": null,
+      "adapter": {
+        "path": "training/adapters/v2/adapters.safetensors",
+        "sha256": "fc7c114898c637ebb2e134f207415271bba82ca015297365db5ef47adf036a09",
+        "size_bytes": 13907420,
+        "config_sha256": "a7dd0757250ff9c0a6c91553f4ef5b1a4f41dcf24d4aebddb4b9e9729005e3f8",
+        "provenance": null
+      }
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no independent expert/release approval; v3/v4 final artifact hashes coincide",
+      "license_provenance": "Base cached model-card terms; project-authored training examples; earlier-run dataset/revision provenance gaps remain",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.v3",
+      "display_name": "Historical v3 text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "1d3d0bcb06a1a08265a909c266afdd6596228b96cf6898af0c7340d7e8902f66",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": null,
+      "adapter": {
+        "path": "training/adapters/v3/adapters.safetensors",
+        "sha256": "1d3d0bcb06a1a08265a909c266afdd6596228b96cf6898af0c7340d7e8902f66",
+        "size_bytes": 13907420,
+        "config_sha256": "f258f5dbec6c5c4f1144169abb8ece4fc5251e1568053fd8b5611303e6b7bdd4",
+        "provenance": null
+      }
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no independent expert/release approval; v3/v4 final artifact hashes coincide",
+      "license_provenance": "Base cached model-card terms; project-authored training examples; earlier-run dataset/revision provenance gaps remain",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.v4",
+      "display_name": "Historical v4 text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "1d3d0bcb06a1a08265a909c266afdd6596228b96cf6898af0c7340d7e8902f66",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": null,
+      "adapter": {
+        "path": "training/adapters/v4/adapters.safetensors",
+        "sha256": "1d3d0bcb06a1a08265a909c266afdd6596228b96cf6898af0c7340d7e8902f66",
+        "size_bytes": 13907420,
+        "config_sha256": "854d6fed212d9afd550a6110c3ffcc70fdf94af8c020cc341bca08b3deb706d1",
+        "provenance": null
+      }
+    },
+    {
+      "registered": true,
+      "enabled": false,
+      "experimental": true,
+      "approved_for_serving": false,
+      "evaluation_status": "Historical experimental evidence; no current serving/promotion approval",
+      "license_provenance": "Recorded project-authored factual/example dataset; inherited family overlap and license review pending",
+      "fallback": "Pinned base model remains the live fallback; adapter loading/promotion unavailable from this registry",
+      "hardware": "Current local single-worker serving envelope",
+      "resource_limits": "20 private requests/user/min; one expensive request globally/user; no queue; 120s request deadline",
+      "input_type": [
+        "text"
+      ],
+      "output_schema": "ChatResponse",
+      "provider": "mlx",
+      "category": "language_model",
+      "id": "adapter.v5-history",
+      "display_name": "Historical v5-history text LoRA",
+      "purpose": "Preserved historical experimental text adapter; inventory only",
+      "version": "3ae34ca1852b5b0d660a267ac5d7e6981304d885b0cebc6c9dbe749bbddb0f26",
+      "base_model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+      "pinned_revision": "549bd405037d98ba91de026f851569932fd73d3b",
+      "adapter": {
+        "path": "training/adapters/v5-history/adapters.safetensors",
+        "sha256": "3ae34ca1852b5b0d660a267ac5d7e6981304d885b0cebc6c9dbe749bbddb0f26",
+        "size_bytes": 13907420,
+        "config_sha256": "2ac6cd46cfce5d8a1bb69d4069d9c35b68c9da91288f26380dadd2317a55ea5b",
+        "provenance": "training/run_provenance/v5-history.json"
+      }
+    }
+  ]
+}

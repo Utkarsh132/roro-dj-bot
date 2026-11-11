@@ -1,0 +1,27 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      RORODJ_MODEL_PROVIDER: ${RORODJ_MODEL_PROVIDER:-fallback}
+      RORODJ_MODEL_NAME: ${RORODJ_MODEL_NAME:-qwen3:8b}
+      RORODJ_OLLAMA_URL: ${RORODJ_OLLAMA_URL:-http://host.docker.internal:11434}
+      RORODJ_MLX_URL: ${RORODJ_MLX_URL:-http://host.docker.internal:8080}
+      RORODJ_DATABASE_URL: sqlite:////app/data/rorodj.db
+      RORODJ_AUTO_MIGRATE: "true"
+      RORODJ_CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - rorodj_data:/app/data
+
+  web:
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  rorodj_data:

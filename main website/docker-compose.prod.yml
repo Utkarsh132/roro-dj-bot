@@ -1,0 +1,189 @@
+# Roro production stack — single-host Docker Compose.
+#
+# Target: one DigitalOcean droplet, 1 vCPU / 2 GB. Everything the public can
+# reach arrives through Caddy on 80/443; nothing else publishes a port to the
+# host, so Postgres and Redis are reachable only on the internal compose
+# network even if the host firewall were misconfigured.
+#
+#   internet → caddy :80/:443 → app :3000 ─┬→ postgres :5432   (private)
+#                                          └→ redis    :6379   (private)
+#                              worker ─────┘
+#
+# This file is deliberately separate from docker-compose.yml, which stays the
+# local development stack (Postgres + Redis + MinIO with published ports and
+# well-known dev passwords). Running the two side by side is safe: different
+# project name, no container_name collisions, separate volumes.
+#
+# Usage lives in DEPLOYMENT.md, section C. Short version:
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Memory budget, because 2 GB is the real constraint here:
+#   postgres 384M · redis 96M · caddy 64M · app 640M · worker 320M ≈ 1.5 GB,
+#   leaving headroom for the host. `next build` alone peaks near 1.8 GB, which
+#   is why DEPLOYMENT.md builds the image off-server rather than on the droplet.
+
+name: roro-prod
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      # HTTP/3. Harmless if the firewall drops it; Caddy falls back to TCP.
+      - "443:443/udp"
+    environment:
+      # Consumed by the Caddyfile. Before DNS exists, RORO_CADDYFILE points at
+      # Caddyfile.ip, which ignores both of these and serves plain HTTP on the
+      # droplet's IP — no certificate is requested, because Let's Encrypt
+      # cannot validate a domain that does not resolve here yet.
+      RORO_DOMAIN: ${RORO_DOMAIN:-}
+      RORO_TLS_EMAIL: ${RORO_TLS_EMAIL:-}
+    volumes:
+      - ${RORO_CADDYFILE:-./deploy/Caddyfile.ip}:/etc/caddy/Caddyfile:ro
+      # Certificates and OCSP staples. Losing this volume means re-issuing
+      # certificates on every restart, which hits Let's Encrypt rate limits.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    mem_limit: 64m
+    logging: &default-logging
+      driver: json-file
+      options:
+        # Without a cap, container logs grow until they fill the 70 GB disk.
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    # `image` and `build` together: a registry image is used when RORO_IMAGE is
+    # set (the recommended path — build on a machine with more than 2 GB), and
+    # `docker compose build` still works on the droplet as a fallback.
+    image: ${RORO_IMAGE:-roro-app:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Assembled here so the password exists in exactly one place, .env, and
+      # cannot drift between POSTGRES_PASSWORD and a hand-written DATABASE_URL.
+      DATABASE_URL: postgresql://roro:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/roro?schema=public
+      REDIS_URL: redis://redis:6379
+    # `expose`, never `ports`: reachable from Caddy on the compose network,
+    # never from the internet. Publishing 3000 would bypass TLS entirely.
+    expose:
+      - "3000"
+    volumes:
+      # Only meaningful when STORAGE_DRIVER=local. Without it, uploaded audio
+      # and images are written to the container's writable layer and are
+      # destroyed by the next `docker compose up` — silent loss of exactly the
+      # files this platform exists to hold. See DEPLOYMENT.md on moving to
+      # object storage, which is where this should end up.
+      - media:/app/.storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # /api/health does a real SELECT 1, so this fails when the database is
+      # unreachable rather than merely when the process has died. No curl in
+      # the slim image; node 24 has global fetch.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      # Generous: a cold Next.js start on 1 vCPU is not fast, and a start_period
+      # that is too short puts the container in a restart loop it never escapes.
+      start_period: 90s
+      retries: 3
+    mem_limit: 640m
+    logging: *default-logging
+
+  worker:
+    # Same image as the app, so both run exactly the version that was built and
+    # tested together. Only the command differs.
+    image: ${RORO_IMAGE:-roro-app:local}
+    restart: unless-stopped
+    # Not optional. email.deliver and notification.fanout are handled here and
+    # nowhere else — without this service, account-verification and
+    # password-reset mail is written to the queue and never sent.
+    #
+    # Concurrency 2, not the default 4: uploads shell out to ffmpeg and this
+    # host has a single core. Four concurrent transcodes make the web app
+    # unresponsive rather than making anything finish sooner.
+    # --conditions=react-server is required, not decorative. The worker reaches
+    # server modules that begin with `import 'server-only'`, and that package is
+    # published to throw on import unless it is resolved through the
+    # react-server export condition. Without the flag the process exits
+    # immediately with "This module cannot be imported from a Client Component"
+    # and restart-loops. `npm run db:seed` passes the same flag for the same
+    # reason.
+    command: ["npx", "tsx", "--conditions=react-server", "src/lib/queue/worker.ts", "--concurrency=2"]
+    volumes:
+      # Same media volume as the app: a job that processes an upload has to see
+      # the file the web request wrote.
+      - media:/app/.storage
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://roro:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/roro?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 320m
+    logging: *default-logging
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: roro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: roro
+    # No `ports`. The database is reachable only on the compose network; the
+    # dev stack publishes 55432 for a GUI client, production must not.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roro -d roro"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 384m
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # New jobs are always durable PostgreSQL JobRecord rows. This Redis holds
+    # rate/cache/realtime state and may still contain legacy BullMQ work that
+    # requires explicit inventory/drain. No availability-based queue switch
+    # remains. Redis limit failures protect operations with unavailable replies.
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "noeviction", "--save", ""]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 96m
+    logging: *default-logging
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy-data:
+  caddy-config:
+  media:

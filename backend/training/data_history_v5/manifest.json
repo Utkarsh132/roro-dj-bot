@@ -1,0 +1,76 @@
+{
+  "dataset_version": "history-v5-pilot-1",
+  "seed": 17,
+  "counts": {
+    "train": 342,
+    "valid": 133,
+    "test": 132
+  },
+  "inherited_candidate_counts": {
+    "train": 282,
+    "valid": 125,
+    "test": 124
+  },
+  "source_sha256": "ca8bacb695b7152612d1fa722f57655e9733669dedfaeb4434fd9193dfacd77a",
+  "source_file": "training/sources/music_history_2026-10-04.json",
+  "content_origin": "Original factual summaries and authored exercises; no copied articles, lyrics or recordings. Source pages retain their own rights. Not a blanket license to reuse source media.",
+  "review_status": "agent_checked_against_primary_sources; independent_music_expert_review_pending",
+  "exact_prompt_overlap_counts": {
+    "train_valid": 0,
+    "train_test": 0,
+    "valid_test": 0
+  },
+  "concept_overlap_counts": {
+    "train_valid": 0,
+    "train_test": 0,
+    "valid_test": 0
+  },
+  "historical_split_policy": "Entire source-card topics held out; historical prompt families differ across splits.",
+  "inherited_limitation": "Candidate theory/behavior template families still overlap. No claim of a fully independent industry evaluation.",
+  "category_counts": {
+    "train": {
+      "camelot": 35,
+      "transpose": 35,
+      "tempo": 35,
+      "chord_check": 35,
+      "music_history": 40,
+      "set_plan": 35,
+      "scale": 35,
+      "studio_context": 35,
+      "unknown_track": 32,
+      "studio_grounding": 20,
+      "role_honesty": 5
+    },
+    "valid": {
+      "unknown_track": 4,
+      "tempo": 17,
+      "transpose": 9,
+      "studio_context": 5,
+      "chord_check": 57,
+      "scale": 4,
+      "camelot": 16,
+      "music_history": 4,
+      "set_plan": 12,
+      "role_honesty": 1,
+      "studio_grounding": 4
+    },
+    "test": {
+      "chord_check": 57,
+      "tempo": 17,
+      "music_history": 4,
+      "scale": 4,
+      "camelot": 16,
+      "studio_grounding": 4,
+      "transpose": 9,
+      "set_plan": 12,
+      "unknown_track": 4,
+      "studio_context": 4,
+      "role_honesty": 1
+    }
+  },
+  "file_sha256": {
+    "train": "07f8a5866fe32c7ca2e5962a748a1ff6ffefd7b8f79fede4edfdf2c1b77a17ed",
+    "valid": "0eac9bc8fc48f0cf5b303e139f3dcdbf16375da4a690c8b6e85e51f41dac1258",
+    "test": "1d7fefc4ff8cc959f89afb96d6f78c81a30f3436468f171ac61fc4a3bd652404"
+  }
+}

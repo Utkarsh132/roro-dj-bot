@@ -1,0 +1,67 @@
+# Roro production reverse proxy — domain + automatic HTTPS.
+#
+# Switch to this file only once the domain actually resolves to this droplet.
+# Caddy requests a Let's Encrypt certificate on first start, and that request
+# fails (and counts against a rate limit) if DNS has not propagated yet.
+#
+#   RORO_CADDYFILE=./deploy/Caddyfile
+#   RORO_DOMAIN=example.com
+#   RORO_TLS_EMAIL=you@example.com
+#
+# RORO_DOMAIN is the bare apex, no scheme and no www — "roro-musik.de", not
+# "https://www.roro-musik.de".
+
+{
+	# Where Let's Encrypt sends expiry warnings if renewal ever stops working.
+	# Worth setting: the first notice of a broken renewal is otherwise a browser
+	# security warning on the live site.
+	email {$RORO_TLS_EMAIL}
+}
+
+# www redirects to the apex. One canonical hostname, chosen here as the apex,
+# so sessions and CSRF cookies are never split across two origins and search
+# engines see one URL per page. Caddy still obtains a certificate for www —
+# the redirect has to be served over HTTPS to be reachable at all.
+www.{$RORO_DOMAIN} {
+	redir https://{$RORO_DOMAIN}{uri} permanent
+}
+
+{$RORO_DOMAIN} {
+	log {
+		output stdout
+		format console
+	}
+
+	header {
+		# Remove the header that advertises the proxy and its version.
+		-Server
+
+		# HSTS is deliberately commented out until HTTPS has been stable for a
+		# few days. It is a promise a browser caches and will not let you take
+		# back early: ship it while a certificate problem is still possible and
+		# visitors get an error page they cannot click through. Enable the
+		# one-year header first; add `preload` only if you also intend to submit
+		# the domain to the preload list, which is effectively irreversible.
+		#
+		# Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	# SSE before anything else, for the reason spelled out in Caddyfile.ip:
+	# compressing or buffering an event stream stalls realtime delivery.
+	handle /api/events* {
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+		}
+	}
+}
+
+# Everything on :80 is redirected to HTTPS automatically by Caddy. No explicit
+# block is needed, and adding one usually breaks the ACME HTTP-01 challenge.

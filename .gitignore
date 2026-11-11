@@ -1,0 +1,107 @@
+# Python
+backend/.venv/
+backend/.venv-train/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/*.egg-info/
+backend/.kb_cache/
+backend/training/adapters/
+dashboard/.venv/
+
+# Runtime data and local settings
+backend/.env
+backend/data/*.db
+backend/data/*.db-*
+
+# Node / Vite
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# macOS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Local backups
+backend/.refactor-backups/
+*.bak
+*.bak[0-9]
+*.bak.*
+
+/frontend/verification/compiled/
+
+# Full-source repository: private/generated material stays local.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!.env.production.example
+!**/.env.example
+!**/.env.production.example
+node_modules/
+.next/
+.build/
+.verification/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.dump
+*.pgdump
+*.key
+*.pem
+*.p12
+*.pfx
+*.safetensors
+*.gguf
+*.ckpt
+*.log
+*.tar.gz
+.storage/
+.mail/
+backups/
+*-private.json
+*-private.jsonl
+/dissertation-preparation/
+/.live-download/
+/data/
+/main website/COPY-PROVENANCE.json
+/main website/SPICE*.pdf
+/main website/peek*.mjs
+/main website/s.mjs
+/main website/public/lyric-dj/
+/backend/training/data/
+/backend/training/data_v*_backup/
+/backend/training/data_v3_oldspelling_backup/
+/backend/evaluation/*
+!/backend/evaluation/README.md
+!/backend/evaluation/craft-heldout-2026-10-08.json
+!/backend/evaluation/industry_challenge.json
+!/backend/evaluation/live-quality-heldout-2026-10-08.json
+!/backend/evaluation/music_workflow_challenge_v2.json
+!/backend/evaluation/quality-v1-2026-10-22/cases.json
+!/backend/evaluation/quality-v1-2026-10-22/rubric.md
+!/backend/evaluation/quality-v1-2026-10-22/
+/backend/evaluation/quality-v1-2026-10-22/*
+!/backend/evaluation/quality-v1-2026-10-22/cases.json
+!/backend/evaluation/quality-v1-2026-10-22/rubric.md
+!/backend/evaluation/signed-in-beta-2026-11-11/
+/backend/evaluation/signed-in-beta-2026-11-11/*
+!/backend/evaluation/signed-in-beta-2026-11-11/checks.json
+!/backend/evaluation/signed-in-beta-2026-11-11/completion.json
+!/backend/evaluation/signed-in-beta-2026-11-11/exported-linux.json
+!/backend/evaluation/signed-in-beta-2026-11-11/exported-worker.json
+!/backend/evaluation/signed-in-beta-2026-11-11/http-access.json
+!/backend/evaluation/signed-in-beta-2026-11-11/http-harness-cleanup.json
+!/backend/evaluation/signed-in-beta-2026-11-11/local-acceptance.json
+!/backend/evaluation/signed-in-beta-2026-11-11/preservation.json
+/upload-ready/*
+!/upload-ready/verification/
+!/upload-ready/rorodj-signed-in-beta-20261111-r1/

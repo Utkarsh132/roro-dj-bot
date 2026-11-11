@@ -1,0 +1,61 @@
+# PRIVATE ISOLATED STAGING ONLY. No ACME, public port, DNS or trust-store change.
+# The runner issues a disposable CA/certificate with exact test-domain SANs.
+{
+    auto_https disable_redirects
+    servers {
+        strict_sni_host on
+    }
+}
+
+https://website.readiness.test:18443 {
+    tls /certs/service.pem /certs/service.key
+    @introspection path /api/internal/dj/session
+    handle @introspection {
+        @api remote_ip 10.253.47.6/32
+        handle @api {
+            reverse_proxy app:3000 {
+                header_up X-Roro-Client-IP {remote_host}
+                header_up X-Forwarded-For {remote_host}
+                header_up X-Forwarded-Proto https
+            }
+        }
+        respond 403
+    }
+    handle /api/events* {
+        reverse_proxy app:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+            flush_interval -1
+        }
+    }
+    handle /api/dj-bot/* {
+        reverse_proxy app:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+            flush_interval -1
+        }
+    }
+    handle {
+        reverse_proxy app:3000 {
+            header_up X-Roro-Client-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+        }
+    }
+}
+
+# This listener is internal-only; even the website TLS port is not published.
+https://copilot.readiness.test:18444 {
+    tls /certs/service.pem /certs/service.key
+    @website remote_ip 10.253.47.4/32
+    handle @website {
+        reverse_proxy api:8000 {
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+            flush_interval -1
+        }
+    }
+    respond 403
+}

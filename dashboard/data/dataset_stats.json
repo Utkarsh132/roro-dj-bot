@@ -1,0 +1,56 @@
+{
+  "splits": {
+    "test": 124,
+    "test_hard": 94,
+    "train": 1034,
+    "valid": 125
+  },
+  "categories": {
+    "test": {
+      "role_honesty": 1,
+      "tempo": 17,
+      "camelot": 16,
+      "chord_check": 57,
+      "scale": 4,
+      "set_plan": 12,
+      "transpose": 9,
+      "studio_context": 4,
+      "unknown_track": 4
+    },
+    "test_hard": {
+      "chord_check": 29,
+      "tempo": 19,
+      "camelot": 24,
+      "set_plan": 20,
+      "unknown_track": 2
+    },
+    "train": {
+      "tempo": 143,
+      "camelot": 160,
+      "role_honesty": 5,
+      "chord_check": 462,
+      "unknown_track": 32,
+      "scale": 40,
+      "set_plan": 96,
+      "transpose": 60,
+      "studio_context": 36
+    },
+    "valid": {
+      "tempo": 17,
+      "camelot": 16,
+      "chord_check": 57,
+      "unknown_track": 4,
+      "scale": 4,
+      "set_plan": 12,
+      "transpose": 9,
+      "studio_context": 5,
+      "role_honesty": 1
+    }
+  },
+  "avg_chars": {
+    "test": 156,
+    "test_hard": 152,
+    "train": 154,
+    "valid": 154
+  }
+}

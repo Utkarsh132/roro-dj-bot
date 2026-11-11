@@ -1,0 +1,2905 @@
+// ---------------------------------------------------------------------------
+// Roro — data model
+//
+// Conventions used throughout:
+//   * Money is stored as integer minor units (cents) plus an ISO-4217 code.
+//     Never floats; never a bare number without its currency.
+//   * Percentages and rates are basis points (10000 = 100%) so splits stay exact
+//     in integer arithmetic.
+//   * Anything user-uploaded is an Asset. Models reference assets by id rather
+//     than storing URLs, which keeps storage backends swappable.
+//   * Every user-owned row carries the owning user id so authorization can be
+//     enforced with a single indexed predicate.
+//   * Rows that must survive for audit or contractual reasons are soft-deleted
+//     (`deletedAt`); everything else cascades.
+//
+// SINGLE-WRITER RULE: this file and prisma/migrations are owned by the lead
+// agent only. Subagents must never modify them.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7 moves the connection URL out of the schema: it lives in
+// prisma.config.ts for the CLI, and the runtime client is constructed with an
+// explicit pg driver adapter (see src/lib/db.ts).
+datasource db {
+  provider = "postgresql"
+}
+
+// ===========================================================================
+// Identity & access
+// ===========================================================================
+
+enum UserRole {
+  ARTIST
+  PRODUCER
+  BOTH
+}
+
+/// Staff capability is deliberately a separate field from `role`, so a
+/// marketplace account can never gain moderation powers by changing its role.
+enum StaffRole {
+  MODERATOR
+  SUPPORT
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  DEACTIVATED
+}
+
+/// Answers to the role-specific enrolment questions.
+///
+/// A narrow key/value table rather than a dozen nullable columns on Profile:
+/// the question set is expected to change as the product learns what is worth
+/// asking, and a join table absorbs that without a migration each time. The
+/// composite unique key means re-answering updates rather than accumulating.
+model EnrolmentAnswer {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Stable identifier for the question, e.g. "producer.daw".
+  key   String
+  value String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, key])
+  @@index([userId])
+}
+
+/// Membership of GEMA, Germany's collecting society.
+///
+/// This is not a vanity field. GEMA administers performing and mechanical
+/// rights for its members, and a member cannot licence those rights away
+/// privately — so whether a creator is a member changes what a buyer is
+/// actually able to do with a track, and what either side must report. A
+/// platform based in Berlin that stayed silent on it would be quietly selling
+/// licences nobody can rely on.
+enum GemaStatus {
+  /// Not a member. The creator can licence directly.
+  NONE
+  /// A member. Performing and mechanical rights are administered by GEMA and
+  /// are not the creator's to sign away here.
+  MEMBER
+  /// Membership applied for but not yet confirmed.
+  PENDING
+  /// Deliberately not answered. Distinct from NONE: "no" is a statement, and a
+  /// blank is not, and a buyer deserves to know which they are looking at.
+  UNDISCLOSED
+}
+
+enum ProviderType {
+  NONE
+  PRIVATE
+  PROFESSIONAL
+}
+
+model User {
+  id               String        @id @default(cuid())
+  email            String        @unique
+  emailNormalized  String        @unique
+  emailVerifiedAt  DateTime?
+  passwordHash     String
+  /// Normalised, lowercase, unique. Public handle: @novasound -> /u/novasound
+  handle           String        @unique
+  /// Exactly as the user typed it, for display.
+  handleDisplay    String
+  /// Confusable-folded handle, indexed so impersonation attempts (n0vas0und
+  /// against novasound) can be detected at signup and on handle change.
+  handleConfusable String
+  displayName      String
+  role             UserRole      @default(ARTIST)
+  staffRole        StaffRole?
+  status           AccountStatus @default(PENDING_VERIFICATION)
+  statusReason     String?
+
+  // Denormalised counters, maintained inside the same transaction as the event
+  // that changes them so they never drift from the source rows.
+  followerCount  Int @default(0)
+  followingCount Int @default(0)
+  trackCount     Int @default(0)
+
+  suspendedAt DateTime?
+  lastLoginAt DateTime?
+  lastSeenAt  DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  profile                 Profile?
+  enrolmentAnswers        EnrolmentAnswer[]
+  sessions                Session[]
+  handleHistory           HandleHistory[]
+  emailTokens             EmailToken[]
+  legalConsents           LegalConsent[]
+  badges                  UserBadge[]
+  assets                  Asset[]
+  uploadReservations      UploadReservation[]
+  tracks                  Track[]
+  services                Service[]
+  posts                   Post[]
+  comments                Comment[]
+  reactions               Reaction[]
+  postSaves               PostSave[]
+  following               Follow[]                 @relation("follower")
+  followers               Follow[]                 @relation("following")
+  connectionsSent         Connection[]             @relation("connectionRequester")
+  connectionsReceived     Connection[]             @relation("connectionAddressee")
+  blocksMade              Block[]                  @relation("blocker")
+  blocksReceived          Block[]                  @relation("blocked")
+  conversationMemberships ConversationMember[]
+  messages                Message[]
+  offersSent              CustomOffer[]            @relation("offerSender")
+  offersReceived          CustomOffer[]            @relation("offerRecipient")
+  cart                    Cart?
+  orders                  Order[]                  @relation("orderBuyer")
+  salesOrderItems         OrderItem[]              @relation("orderItemSeller")
+  licences                Licence[]                @relation("licenceHolder")
+  licencesIssued          Licence[]                @relation("licenceIssuer")
+  savedTracks             SavedTrack[]
+  savedProducers          SavedProducer[]          @relation("savedProducerSaver")
+  savedByOthers           SavedProducer[]          @relation("savedProducerTarget")
+  collections             Collection[]
+  plays                   Play[]
+  projectsAsClient        Project[]                @relation("projectClient")
+  projectsAsProvider      Project[]                @relation("projectProvider")
+  projectMemberships      ProjectMember[]
+  deliverables            Deliverable[]
+  reviewsWritten          Review[]                 @relation("reviewAuthor")
+  reviewsReceived         Review[]                 @relation("reviewSubject")
+  disputesRaised          Dispute[]                @relation("disputeRaisedBy")
+  disputeMessages         DisputeMessage[]
+  copyrightReports        CopyrightReport[]        @relation("copyrightReporter")
+  moderationReports       ModerationReport[]       @relation("moderationReporter")
+  moderationActions       ModerationAction[]       @relation("moderationActor")
+  moderationTargets       ModerationAction[]       @relation("moderationTargetUser")
+  notifications           Notification[]
+  notificationPrefs       NotificationPreference[]
+  auditEvents             AuditLog[]               @relation("auditActor")
+  payouts                 Payout[]
+  credits                 Credit[]                 @relation("creditUser")
+  rightsHolderEntries     RightsHolder[]
+  royaltyAllocations      RoyaltyAllocation[]
+  profileViewsReceived    ProfileView[]            @relation("profileViewSubject")
+  profileViewsMade        ProfileView[]            @relation("profileViewViewer")
+  analyticsEvents         AnalyticsEvent[]
+  pageViews               PageView[]
+  assetAccessLogs         AssetAccessLog[]
+  downloadGrants          DownloadGrant[]
+  dailyStats              DailyStat[]
+  searchDocument          SearchDocument?
+  stories                 Story[]                  @relation("storyAuthor")
+  storyViews              StoryView[]              @relation("storyViewer")
+  storyReactions          StoryReaction[]          @relation("storyReactor")
+  mentions                PostMention[]            @relation("mentionedUser")
+  eventsHosted            Event[]                  @relation("eventHost")
+  eventInterests          EventInterest[]
+  eventLineupSlots        EventLineup[]            @relation("eventLineupArtist")
+
+  @@index([status])
+  @@index([role])
+  @@index([handleConfusable])
+  @@index([createdAt])
+}
+
+/// Sessions are server-side. The cookie carries only an opaque token; the
+/// database stores its SHA-256, so a dump cannot be replayed as live logins.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  csrfSecret String
+  userAgent  String?
+  ipHash     String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Handle change history — supports anti-impersonation checks and prevents
+/// silently reusing a handle that recently belonged to someone else.
+model HandleHistory {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oldHandle  String
+  newHandle  String
+  releasedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([oldHandle])
+}
+
+model ReservedHandle {
+  handle String @id
+  reason String
+}
+
+enum EmailTokenPurpose {
+  VERIFY_EMAIL
+  PASSWORD_RESET
+  EMAIL_CHANGE
+}
+
+model EmailToken {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    EmailTokenPurpose
+  tokenHash  String            @unique
+  /// SHA-256 of the six-digit code sent alongside the link, so a database dump
+  /// cannot be read for live codes any more than it can for live links.
+  /// Null on rows issued before codes existed.
+  codeHash   String?
+  /// Failed code attempts against this token. A six-digit code is only a
+  /// million possibilities, which is nothing to a script — the code is
+  /// therefore burned after a handful of wrong guesses, and guessing costs an
+  /// attacker a fresh token they cannot obtain without the mailbox.
+  attempts   Int               @default(0)
+  newEmail   String?
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime          @default(now())
+
+  @@index([userId, purpose])
+}
+
+/// Which legal document a consent refers to.
+///
+/// WITHDRAWAL_WAIVER is not a document acceptance like the others: it records
+/// one buyer expressly agreeing, for one order, that delivery of digital
+/// content begins immediately and acknowledging that this ends the 14-day
+/// right of withdrawal (§ 356 Abs. 5 BGB). Without that record the withdrawal
+/// right survives delivery, and a buyer can take the files and still cancel.
+enum LegalDocumentKind {
+  TERMS
+  PRIVACY
+  WITHDRAWAL_WAIVER
+}
+
+/// Proof that a specific person accepted a specific version of a document at a
+/// specific moment.
+///
+/// The version string is the point of the model. "The user ticked a box" is not
+/// defensible when the wording has since changed — what has to be provable is
+/// *which text* they agreed to, so consent is stored per document version and a
+/// new version requires a new consent rather than silently inheriting the old
+/// one. Rows are never updated, only inserted: an audit trail that can be
+/// rewritten is not an audit trail.
+///
+/// `ipHash` is pseudonymised via the same helper used for sessions, never a raw
+/// address — enough to corroborate a disputed acceptance, not a log of where
+/// people live.
+model LegalConsent {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   LegalDocumentKind
+  version    String
+  /// Set only for WITHDRAWAL_WAIVER, tying the waiver to the order it covers.
+  orderId    String?
+  order      Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  acceptedAt DateTime          @default(now())
+  ipHash     String?
+  userAgent  String?
+
+  @@index([userId, document])
+  @@index([orderId])
+}
+
+/// Badges are granted only by centrally-defined criteria (src/lib/badges.ts).
+/// The kind is an enum rather than free text, so the platform cannot ship a
+/// deceptive label, and `evidence` records why the badge was awarded.
+enum BadgeKind {
+  VERIFIED
+  PROFESSIONAL_PROVIDER
+  PRIVATE_PROVIDER
+  TOP_PRODUCER
+  NEW_PRODUCER
+  AVAILABLE_NOW
+}
+
+model UserBadge {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      BadgeKind
+  /// Snapshot of the criteria that were met at grant time.
+  evidence  Json?
+  grantedAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@unique([userId, kind])
+  @@index([kind])
+}
+
+// ===========================================================================
+// Profiles
+// ===========================================================================
+
+enum Availability {
+  AVAILABLE
+  LIMITED
+  UNAVAILABLE
+  VACATION
+  CUSTOM
+}
+
+model Profile {
+  /// Instagram-style private account.
+  ///
+  /// Gates the *social* surface only: posts, stories and the follower-facing
+  /// side of the profile. Beats and services stay visible to everyone either
+  /// way — this is a marketplace before it is a social network, and hiding a
+  /// seller's catalogue from buyers would defeat the point of listing it.
+  isPrivate Boolean @default(false)
+
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tagline     String?
+  bio         String?
+  city        String?
+  country     String? // ISO-3166 alpha-2
+  timezone    String?
+  languages   String[] @default([])
+  genres      String[] @default([])
+  instruments String[] @default([])
+  skills      String[] @default([])
+
+  avatarAssetId String? @unique
+  avatarAsset   Asset?  @relation("profileAvatar", fields: [avatarAssetId], references: [id], onDelete: SetNull)
+  bannerAssetId String? @unique
+  bannerAsset   Asset?  @relation("profileBanner", fields: [bannerAssetId], references: [id], onDelete: SetNull)
+
+  featuredTrackId   String?
+  featuredServiceId String?
+
+  /// Layout is constrained to a known set of template keys — never free-form
+  /// HTML, so a storefront cannot inject markup or script.
+  storefrontTemplate String @default("classic")
+  accentColor        String @default("violet")
+
+  availability      Availability @default(AVAILABLE)
+  availabilityNote  String?
+  availableFrom     DateTime?
+  availableUntil    DateTime?
+  responseTimeHours Int?
+
+  providerType ProviderType @default(NONE)
+
+  /// Collecting-society membership. Defaults to UNDISCLOSED rather than NONE:
+  /// an account that has never been asked has not answered "no".
+  /// What this person actually does — keys from lib/music-roles.
+  ///
+  /// Separate from `skills`, which is free text. These are a closed set, so
+  /// "mixing engineer" means the same thing on every profile and can be
+  /// searched and matched. A platform where everyone is filed under "producer"
+  /// cannot answer "who can master this".
+  musicRoles String[] @default([])
+
+  gemaStatus      GemaStatus @default(UNDISCLOSED)
+  /// IPI/CAE name number — the 11-digit identifier GEMA and its sister
+  /// societies use for a writer. Stored as given; never used as a credential.
+  gemaIpiNumber   String?
+  /// When the member last confirmed the above was still true.
+  gemaConfirmedAt DateTime?
+
+  profileViewCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  socialLinks SocialLink[]
+
+  @@index([city])
+  @@index([country])
+  @@index([availability])
+}
+
+model SocialLink {
+  id        String  @id @default(cuid())
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  platform  String
+  url       String
+  position  Int     @default(0)
+
+  @@index([profileId])
+}
+
+model ProfileView {
+  id         String   @id @default(cuid())
+  subjectId  String
+  subject    User     @relation("profileViewSubject", fields: [subjectId], references: [id], onDelete: Cascade)
+  viewerId   String?
+  viewer     User?    @relation("profileViewViewer", fields: [viewerId], references: [id], onDelete: SetNull)
+  /// Coarse, salted visitor identifier. Never a raw IP address.
+  visitorKey String
+  source     String?
+  createdAt  DateTime @default(now())
+
+  @@unique([subjectId, visitorKey, source])
+  @@index([subjectId, createdAt])
+}
+
+// ===========================================================================
+// Assets & storage
+// ===========================================================================
+
+enum AssetPurpose {
+  AVATAR
+  COVER_IMAGE
+  PORTFOLIO_ARTWORK
+  POST_IMAGE
+  TRACK_ARTWORK
+  /// Animated cover art: an animated WebP or a short, silent video loop.
+  TRACK_MOTION
+  SERVICE_IMAGE
+  AUDIO_MASTER
+  AUDIO_PREVIEW
+  AUDIO_STEM
+  PROJECT_FILE
+  DELIVERABLE
+  DISPUTE_EVIDENCE
+  RIGHTS_DOCUMENT
+  LICENCE_PDF
+  MESSAGE_ATTACHMENT
+  OTHER
+}
+
+enum AssetVisibility {
+  /// Served publicly (avatars, artwork, previews).
+  PUBLIC
+  /// Any signed-in user.
+  AUTHENTICATED
+  /// Owner only.
+  PRIVATE
+  /// Owner plus authorised participants, or holders of an entitlement.
+  RESTRICTED
+}
+
+enum AssetStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+  QUARANTINED
+}
+
+model Asset {
+  id         String          @id @default(cuid())
+  ownerId    String
+  owner      User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  purpose    AssetPurpose
+  visibility AssetVisibility @default(PRIVATE)
+  status     AssetStatus     @default(UPLOADING)
+
+  storageKey    String  @unique
+  storageBucket String
+  mimeType      String
+  byteSize      Int
+  /// SHA-256 of the stored bytes. Used for dedupe and integrity checks.
+  sha256        String
+  originalName  String?
+
+  width           Int?
+  height          Int?
+  durationSeconds Float?
+
+  /// Provenance for demo and stock media, so attribution lives in the database
+  /// rather than only in a side-car JSON file.
+  sourceType   String?
+  sourceUrl    String?
+  sourceAuthor String?
+  licenceNote  String?
+
+  processingError String?
+  metadata        Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profileAvatar Profile? @relation("profileAvatar")
+  profileBanner Profile? @relation("profileBanner")
+
+  trackArtwork Track[] @relation("trackArtwork")
+  trackMotion  Track[] @relation("trackMotion")
+  trackMaster  Track[] @relation("trackMaster")
+  trackPreview Track[] @relation("trackPreview")
+
+  trackStems         TrackStem[]
+  serviceImages      ServiceImage[]
+  postMedia          PostMedia[]
+  messageAttachments MessageAttachment[]
+  deliverableFiles   DeliverableFile[]
+  projectFiles       ProjectFile[]
+  disputeEvidence    DisputeEvidence[]
+  licenceFiles       Licence[]           @relation("licenceDocument")
+  rightsRecordDocs   RightsRecord[]      @relation("rightsRecordDocument")
+  accessLogs         AssetAccessLog[]
+  downloadGrants     DownloadGrant[]
+  stories            Story[]             @relation("storyAsset")
+  events             Event[]
+  resumableUpload    UploadReservation?
+
+  @@index([ownerId, purpose])
+  @@index([sha256])
+  @@index([status])
+}
+
+/// Owner-bound resumable uploads. Random attempt keys remain attributable even
+/// when a storage/database acknowledgement is lost; age alone is not authority.
+model UploadReservation {
+  id              String          @id @default(cuid())
+  ownerId         String
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  purpose         AssetPurpose
+  visibility      AssetVisibility
+  originalName    String
+  byteSize        Int
+  sha256          String
+  chunkSize       Int             @default(4194304)
+  state           String          @default("OPEN")
+  storageBucket   String
+  ownedKeys       String[]        @default([])
+  settledKeys     String[]        @default([])
+  finalStorageKey String?
+  assetId         String?         @unique
+  asset           Asset?          @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  expiresAt       DateTime
+  leaseToken      String?
+  leaseExpiresAt  DateTime?
+  cleanedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  parts           UploadPart[]
+
+  @@index([ownerId, state, expiresAt])
+  @@index([state, expiresAt, leaseExpiresAt])
+}
+
+model UploadPart {
+  id             String            @id @default(cuid())
+  uploadId       String
+  upload         UploadReservation @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+  number         Int
+  offset         Int
+  byteSize       Int
+  sha256         String
+  storageKey     String            @unique
+  state          String            @default("WRITING")
+  leaseToken     String?
+  leaseExpiresAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@unique([uploadId, number])
+  @@index([uploadId, state])
+}
+
+model AssetAccessLog {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([assetId, createdAt])
+}
+
+/// A time-boxed, single-purpose authorization to download a private asset.
+/// The signed URL is never the sole authority — this row is checked too, so a
+/// leaked URL can be revoked immediately.
+model DownloadGrant {
+  id        String    @id @default(cuid())
+  assetId   String
+  asset     Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String
+  licenceId String?
+  projectId String?
+  tokenHash String    @unique
+  maxUses   Int       @default(5)
+  useCount  Int       @default(0)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, assetId])
+  @@index([expiresAt])
+}
+
+// ===========================================================================
+// Social graph
+// ===========================================================================
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followingId, createdAt])
+}
+
+enum ConnectionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+model Connection {
+  id          String           @id @default(cuid())
+  requesterId String
+  requester   User             @relation("connectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addresseeId String
+  addressee   User             @relation("connectionAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  status      ConnectionStatus @default(PENDING)
+  message     String?
+  respondedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+// ===========================================================================
+// Tracks / beats
+// ===========================================================================
+
+enum TrackStatus {
+  DRAFT
+  PROCESSING
+  PUBLISHED
+  UNLISTED
+  ARCHIVED
+  TAKEN_DOWN
+}
+
+enum SampleDeclaration {
+  NO_SAMPLES
+  ROYALTY_FREE_SAMPLES
+  CLEARED_SAMPLES
+  UNCLEARED_SAMPLES
+  NOT_DECLARED
+}
+
+model Track {
+  id           String      @id @default(cuid())
+  producerId   String
+  producer     User        @relation(fields: [producerId], references: [id], onDelete: Cascade)
+  slug         String      @unique
+  title        String
+  description  String?
+  status       TrackStatus @default(DRAFT)
+  audioVersion Int         @default(0)
+
+  bpm            Int?
+  musicalKey     String?
+  genre          String?
+  subgenre       String?
+  mood           String?
+  tags           String[] @default([])
+  instruments    String[] @default([])
+  isInstrumental Boolean  @default(true)
+  hasVocals      Boolean  @default(false)
+  isExplicit     Boolean  @default(false)
+
+  sampleDeclaration SampleDeclaration @default(NOT_DECLARED)
+  sampleNotes       String?
+
+  durationSeconds Float?
+  /// Downsampled peak array produced once by the audio pipeline and reused for
+  /// every render. Never recomputed at playback time.
+  waveformPeaks   Json?
+  waveformVersion Int    @default(1)
+
+  artworkAssetId String?
+  artworkAsset   Asset?  @relation("trackArtwork", fields: [artworkAssetId], references: [id], onDelete: SetNull)
+  /// Optional animated cover, shown only while a visitor hovers or focuses the
+  /// card. Separate from artworkAsset rather than replacing it: the still is
+  /// what loads, what prints, and what anyone who has asked for reduced motion
+  /// sees, so a track without motion loses nothing.
+  motionAssetId  String?
+  motionAsset    Asset?  @relation("trackMotion", fields: [motionAssetId], references: [id], onDelete: SetNull)
+  masterAssetId  String?
+  masterAsset    Asset?  @relation("trackMaster", fields: [masterAssetId], references: [id], onDelete: SetNull)
+  previewAssetId String?
+  previewAsset   Asset?  @relation("trackPreview", fields: [previewAssetId], references: [id], onDelete: SetNull)
+
+  /// Whether this specific work is registered with GEMA.
+  ///
+  /// Separate from the producer's own membership on purpose: a member may hold
+  /// unregistered works, and a non-member's track is never registered. The
+  /// buyer's obligations follow the *work*, so the work is what is recorded.
+  gemaRegistered Boolean @default(false)
+  /// GEMA work number, when the producer has one.
+  gemaWorkNumber String?
+
+  allowComments Boolean @default(true)
+  allowOffers   Boolean @default(true)
+
+  playCount   Int @default(0)
+  uniquePlays Int @default(0)
+  saveCount   Int @default(0)
+  likeCount   Int @default(0)
+  shareCount  Int @default(0)
+  salesCount  Int @default(0)
+
+  /// Recomputed by a scheduled job from recent, deduplicated activity — never
+  /// a monotonically incrementing view counter.
+  trendingScore   Float     @default(0)
+  trendingScoreAt DateTime?
+
+  exclusiveSoldAt DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  licenceOptions TrackLicenceOption[]
+  stems          TrackStem[]
+  plays          Play[]
+  savedBy        SavedTrack[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  licences       Licence[]
+  comments       Comment[]
+  reactions      Reaction[]
+  collections    CollectionItem[]
+  credits        Credit[]
+  rightsHolders  RightsHolder[]
+  posts          Post[]
+  copyrightCases CopyrightReport[]
+  stories        Story[]              @relation("storyTrack")
+  publishingWork PublishingWork?
+
+  @@index([producerId, status])
+  @@index([status, publishedAt])
+  @@index([genre, status])
+  @@index([bpm])
+  @@index([trendingScore])
+}
+
+model TrackStem {
+  id        String   @id @default(cuid())
+  trackId   String
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([trackId])
+}
+
+// ===========================================================================
+// Licensing
+// ===========================================================================
+
+/// The contractual text a licence is generated from. Producers pick a template
+/// and set commercial terms; the wording itself is never assembled ad hoc, and
+/// tier names are labels rather than legal conclusions.
+model LicenceTemplate {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  name         String
+  version      Int      @default(1)
+  summary      String
+  bodyMarkdown String
+  isSystem     Boolean  @default(true)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  licenceOptions TrackLicenceOption[]
+  licences       Licence[]
+}
+
+/// A purchasable licence tier on one track.
+model TrackLicenceOption {
+  id      String @id @default(cuid())
+  trackId String
+  track   Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  templateId String
+  template   LicenceTemplate @relation(fields: [templateId], references: [id])
+
+  name        String
+  description String?
+  position    Int     @default(0)
+
+  priceMinor Int
+  currency   String @default("EUR")
+
+  fileFormats   String[] @default([])
+  includesStems Boolean  @default(false)
+
+  isExclusive Boolean @default(false)
+
+  /// Null means "not limited" — deliberately distinct from zero.
+  distributionLimit Int?
+  streamLimit       Int?
+  videoLimit        Int?
+  radioStationLimit Int?
+
+  allowsCommercialUse   Boolean @default(false)
+  allowsMonetizedVideo  Boolean @default(false)
+  allowsLivePerformance Boolean @default(false)
+  allowsMusicVideo      Boolean @default(false)
+  allowsRadio           Boolean @default(false)
+  allowsContentId       Boolean @default(false)
+
+  termMonths Int?
+  territory  String @default("WORLDWIDE")
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  licences   Licence[]
+
+  @@unique([trackId, name])
+  @@index([trackId, isActive])
+}
+
+enum LicenceStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+  SUPERSEDED
+}
+
+/// An issued licence. Terms are snapshotted at issue time so later edits to the
+/// track's options can never alter an executed agreement.
+model Licence {
+  id     String @id @default(cuid())
+  number String @unique
+
+  trackId  String
+  track    Track               @relation(fields: [trackId], references: [id])
+  optionId String?
+  option   TrackLicenceOption? @relation(fields: [optionId], references: [id], onDelete: SetNull)
+
+  templateId String
+  template   LicenceTemplate @relation(fields: [templateId], references: [id])
+
+  holderId String
+  holder   User   @relation("licenceHolder", fields: [holderId], references: [id])
+  issuerId String
+  issuer   User   @relation("licenceIssuer", fields: [issuerId], references: [id])
+
+  orderItemId String?    @unique
+  orderItem   OrderItem? @relation(fields: [orderItemId], references: [id])
+
+  status LicenceStatus @default(ACTIVE)
+
+  /// Immutable snapshot of every term at the moment of issue.
+  termsSnapshot Json
+  bodyMarkdown  String
+
+  priceMinor Int
+  currency   String
+
+  documentAssetId String?
+  documentAsset   Asset?  @relation("licenceDocument", fields: [documentAssetId], references: [id], onDelete: SetNull)
+
+  issuedAt     DateTime  @default(now())
+  expiresAt    DateTime?
+  revokedAt    DateTime?
+  revokeReason String?
+
+  rightsRecord         RightsRecord?
+  publishingRecordings PublishingRecording[]
+
+  @@index([holderId, status])
+  @@index([trackId])
+}
+
+// ===========================================================================
+// Cart, orders, payments
+// ===========================================================================
+
+model Cart {
+  id         String   @id @default(cuid())
+  userId     String?  @unique
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Set for guest carts; merged into the user cart on login.
+  guestToken String?  @unique
+  currency   String   @default("EUR")
+  promoCode  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  items CartItem[]
+}
+
+enum CartItemKind {
+  TRACK_LICENCE
+  SERVICE_PACKAGE
+}
+
+model CartItem {
+  id     String       @id @default(cuid())
+  cartId String
+  cart   Cart         @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  kind   CartItemKind
+
+  trackId  String?
+  track    Track?              @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  optionId String?
+  option   TrackLicenceOption? @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  servicePackageId String?
+  servicePackage   ServicePackage? @relation(fields: [servicePackageId], references: [id], onDelete: Cascade)
+
+  quantity   Int    @default(1)
+  /// Price captured when added, re-validated against the live option at
+  /// checkout so a stale cart can never lock in an outdated price.
+  priceMinor Int
+  currency   String
+
+  createdAt DateTime @default(now())
+
+  @@unique([cartId, trackId, optionId])
+  @@index([cartId])
+}
+
+enum OrderStatus {
+  NEW
+  AWAITING_PAYMENT
+  PAID
+  PROCESSING
+  DELIVERED
+  COMPLETED
+  DISPUTED
+  REFUNDED
+  CANCELLED
+  FAILED
+}
+
+model Order {
+  id      String      @id @default(cuid())
+  number  String      @unique
+  buyerId String
+  buyer   User        @relation("orderBuyer", fields: [buyerId], references: [id])
+  status  OrderStatus @default(NEW)
+
+  currency         String @default("EUR")
+  subtotalMinor    Int    @default(0)
+  discountMinor    Int    @default(0)
+  taxMinor         Int    @default(0)
+  totalMinor       Int    @default(0)
+  platformFeeMinor Int    @default(0)
+
+  promoCode  String?
+  taxRateBps Int     @default(0)
+  taxNote    String?
+
+  billingName    String?
+  billingCountry String?
+  vatId          String?
+
+  placedAt    DateTime?
+  paidAt      DateTime?
+  completedAt DateTime?
+  refundedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items    OrderItem[]
+  payments Payment[]
+  disputes Dispute[]
+  consents LegalConsent[]
+
+  @@index([buyerId, status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id      String       @id @default(cuid())
+  orderId String
+  order   Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind    CartItemKind
+
+  sellerId String
+  seller   User   @relation("orderItemSeller", fields: [sellerId], references: [id])
+
+  trackId  String?
+  track    Track?              @relation(fields: [trackId], references: [id])
+  optionId String?
+  option   TrackLicenceOption? @relation(fields: [optionId], references: [id])
+
+  servicePackageId String?
+  servicePackage   ServicePackage? @relation(fields: [servicePackageId], references: [id])
+
+  titleSnapshot  String
+  quantity       Int    @default(1)
+  unitPriceMinor Int
+  totalMinor     Int
+  currency       String
+
+  platformFeeMinor Int @default(0)
+  sellerNetMinor   Int @default(0)
+
+  licence Licence?
+  project Project?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([sellerId])
+}
+
+enum PaymentStatus {
+  REQUIRES_PAYMENT
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentPurpose {
+  ORDER
+  MILESTONE_FUNDING
+}
+
+model Payment {
+  id       String         @id @default(cuid())
+  purpose  PaymentPurpose
+  status   PaymentStatus  @default(REQUIRES_PAYMENT)
+  provider String
+
+  orderId     String?
+  order       Order?     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  milestoneId String?
+  milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  amountMinor   Int
+  currency      String
+  refundedMinor Int    @default(0)
+
+  providerRef    String? @unique
+  /// Guards against the same logical charge being created twice.
+  idempotencyKey String  @unique
+
+  failureReason String?
+  metadata      Json?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  succeededAt DateTime?
+
+  @@index([orderId])
+  @@index([status])
+}
+
+/// Every inbound webhook is persisted before it is acted on, and the provider
+/// event id is unique — so a replayed delivery can never double-process.
+model WebhookEvent {
+  id             String    @id @default(cuid())
+  provider       String
+  eventId        String
+  eventType      String
+  signature      String?
+  /// Exact signed bytes for delayed worker verification. Historical events may
+  /// be null and must not be re-verified from a reserialized JSON payload.
+  rawBody        String?
+  payload        Json
+  status         String    @default("RECEIVED")
+  error          String?
+  receivedAt     DateTime  @default(now())
+  processedAt    DateTime?
+  leaseToken     String?
+  leaseExpiresAt DateTime?
+  attempts       Int       @default(0)
+
+  @@unique([provider, eventId])
+  @@index([status, leaseExpiresAt])
+  @@index([status])
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  ON_HOLD
+}
+
+/// Where the money in a payout came from.
+///
+/// Sales and publishing royalties arrive through completely separate pipelines
+/// — one from orders on the platform, one from a publishing network's quarterly
+/// statement — and they cover the same calendar periods. Without this
+/// discriminator the overlap check in `payout-service` treats a royalty payout
+/// for Q3 as a reason to refuse the *sales* payout for Q3, and a seller
+/// silently stops being paid for their beats.
+enum PayoutKind {
+  SALES
+  ROYALTY
+}
+
+model Payout {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Defaults to SALES so every existing row keeps its meaning.
+  kind        PayoutKind   @default(SALES)
+  status      PayoutStatus @default(PENDING)
+  amountMinor Int
+  currency    String
+  periodStart DateTime
+  periodEnd   DateTime
+  reference   String?
+  createdAt   DateTime     @default(now())
+  paidAt      DateTime?
+
+  royaltyAllocations RoyaltyAllocation[]
+
+  @@index([userId, status])
+  @@index([userId, kind, periodStart])
+}
+
+model PromoCode {
+  code             String    @id
+  description      String?
+  percentOff       Int?
+  amountOffMinor   Int?
+  currency         String    @default("EUR")
+  minSubtotalMinor Int       @default(0)
+  maxRedemptions   Int?
+  redemptionCount  Int       @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+}
+
+model TaxRule {
+  id          String  @id @default(cuid())
+  countryCode String
+  rateBps     Int
+  label       String
+  appliesTo   String  @default("ALL")
+  isActive    Boolean @default(true)
+
+  @@unique([countryCode, appliesTo])
+}
+
+// ===========================================================================
+// Services & projects
+// ===========================================================================
+
+enum ServiceStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+model Service {
+  id          String        @id @default(cuid())
+  providerId  String
+  provider    User          @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  slug        String        @unique
+  title       String
+  category    String
+  description String
+  status      ServiceStatus @default(DRAFT)
+
+  genres         String[] @default([])
+  tags           String[] @default([])
+  deliveryDays   Int      @default(7)
+  fromPriceMinor Int      @default(0)
+  currency       String   @default("EUR")
+
+  viewCount    Int @default(0)
+  enquiryCount Int @default(0)
+  orderCount   Int @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  packages ServicePackage[]
+  images   ServiceImage[]
+  projects Project[]
+  reviews  Review[]
+
+  @@index([providerId, status])
+  @@index([category, status])
+}
+
+model ServiceImage {
+  id        String  @id @default(cuid())
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  position  Int     @default(0)
+
+  @@index([serviceId])
+}
+
+enum PackageTier {
+  BASIC
+  STANDARD
+  PREMIUM
+  SINGLE
+}
+
+model ServicePackage {
+  id          String      @id @default(cuid())
+  serviceId   String
+  service     Service     @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  tier        PackageTier
+  name        String
+  description String
+
+  priceMinor Int
+  currency   String @default("EUR")
+
+  deliveryDays  Int
+  revisions     Int      @default(1)
+  includesStems Boolean  @default(false)
+  deliverables  String[] @default([])
+  extras        Json?
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  projects   Project[]
+
+  @@unique([serviceId, tier])
+}
+
+enum OfferStatus {
+  SENT
+  ACCEPTED
+  DECLINED
+  COUNTERED
+  WITHDRAWN
+  EXPIRED
+}
+
+/// The social → commercial conversion point. Accepting an offer creates a
+/// Project inside a single transaction.
+model CustomOffer {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("offerSender", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId    String
+  recipient      User         @relation("offerRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  serviceId   String?
+  title       String
+  description String
+
+  priceMinor   Int
+  currency     String @default("EUR")
+  deliveryDays Int
+  revisions    Int    @default(1)
+
+  /// [{title, description, amountMinor, dueInDays}]
+  milestonePlan         Json?
+  licensingRequirements String?
+
+  status         OfferStatus @default(SENT)
+  expiresAt      DateTime
+  respondedAt    DateTime?
+  counterOfferId String?     @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project?
+  message Message?
+
+  @@index([recipientId, status])
+  @@index([conversationId])
+}
+
+enum ProjectStatus {
+  REQUESTED
+  ACCEPTED
+  ACTIVE
+  IN_REVIEW
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  DISPUTED
+}
+
+model Project {
+  id     String        @id @default(cuid())
+  number String        @unique
+  title  String
+  brief  String
+  status ProjectStatus @default(REQUESTED)
+
+  clientId   String
+  client     User   @relation("projectClient", fields: [clientId], references: [id])
+  providerId String
+  provider   User   @relation("projectProvider", fields: [providerId], references: [id])
+
+  serviceId   String?
+  service     Service?        @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  packageId   String?
+  package     ServicePackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  offerId     String?         @unique
+  offer       CustomOffer?    @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  orderItemId String?         @unique
+  orderItem   OrderItem?      @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  conversationId String?       @unique
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  budgetMinor      Int
+  currency         String @default("EUR")
+  deliveryDays     Int
+  revisionsAllowed Int    @default(1)
+  revisionsUsed    Int    @default(0)
+
+  genres String[]  @default([])
+  dueAt  DateTime?
+
+  acceptedAt  DateTime?
+  startedAt   DateTime?
+  deliveredAt DateTime?
+  completedAt DateTime?
+  cancelledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members       ProjectMember[]
+  milestones    Milestone[]
+  deliverables  Deliverable[]
+  files         ProjectFile[]
+  reviews       Review[]
+  disputes      Dispute[]
+  rightsRecord  RightsRecord?
+  rightsHolders RightsHolder[]
+  credits       Credit[]
+
+  @@index([clientId, status])
+  @@index([providerId, status])
+}
+
+enum CollaboratorRole {
+  ARTIST
+  PRODUCER
+  CO_PRODUCER
+  SONGWRITER
+  ENGINEER
+  MIX_ENGINEER
+  MASTERING_ENGINEER
+  VOCALIST
+  SESSION_MUSICIAN
+  CONTRIBUTOR
+  CLIENT
+}
+
+model ProjectMember {
+  id        String           @id @default(cuid())
+  projectId String
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      CollaboratorRole
+  canUpload Boolean          @default(true)
+  addedAt   DateTime         @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+enum MilestoneStatus {
+  PLANNED
+  FUNDED
+  IN_PROGRESS
+  SUBMITTED
+  APPROVED
+  REJECTED
+  RELEASED
+  CANCELLED
+}
+
+model Milestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  position    Int
+  title       String
+  description String?
+  status      MilestoneStatus @default(PLANNED)
+
+  amountMinor Int
+  currency    String @default("EUR")
+
+  dueAt       DateTime?
+  fundedAt    DateTime?
+  submittedAt DateTime?
+  approvedAt  DateTime?
+  releasedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments     Payment[]
+  deliverables Deliverable[]
+
+  @@unique([projectId, position])
+  @@index([projectId, status])
+}
+
+enum DeliverableStatus {
+  SUBMITTED
+  ACCEPTED
+  REVISION_REQUESTED
+  REJECTED
+}
+
+model Deliverable {
+  id            String            @id @default(cuid())
+  projectId     String
+  project       Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId   String?
+  milestone     Milestone?        @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  submittedById String
+  submittedBy   User              @relation(fields: [submittedById], references: [id])
+  title         String
+  notes         String?
+  status        DeliverableStatus @default(SUBMITTED)
+  reviewNote    String?
+  version       Int               @default(1)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  files DeliverableFile[]
+
+  @@index([projectId])
+}
+
+model DeliverableFile {
+  id            String      @id @default(cuid())
+  deliverableId String
+  deliverable   Deliverable @relation(fields: [deliverableId], references: [id], onDelete: Cascade)
+  assetId       String
+  asset         Asset       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  label         String?
+
+  @@index([deliverableId])
+}
+
+model ProjectFile {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assetId      String
+  asset        Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  uploadedById String
+  label        String?
+  createdAt    DateTime @default(now())
+
+  @@index([projectId])
+}
+
+// ===========================================================================
+// Credits, rights & rights records
+// ===========================================================================
+
+/// Credits are self-declared by default. `CONFIRMED_BY_CREDITED_USER` requires
+/// the credited account to agree; `VERIFIED` may only be set by a platform
+/// verification workflow, never by the submitting user.
+enum CreditVerification {
+  SELF_REPORTED
+  CONFIRMED_BY_CREDITED_USER
+  VERIFIED
+  DISPUTED
+}
+
+model Credit {
+  id           String             @id @default(cuid())
+  trackId      String?
+  track        Track?             @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  projectId    String?
+  project      Project?           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?              @relation("creditUser", fields: [userId], references: [id], onDelete: SetNull)
+  /// Used when the credited person has no Roro account.
+  externalName String?
+  role         CollaboratorRole
+  verification CreditVerification @default(SELF_REPORTED)
+  confirmedAt  DateTime?
+  createdAt    DateTime           @default(now())
+
+  @@index([trackId])
+  @@index([userId])
+}
+
+/// A collecting society / performance rights organisation.
+///
+/// Stored per rights holder rather than per user: a writer's affiliation is a
+/// property of how *this* share is administered, and a person can hold works
+/// written before they joined a society.
+enum Pro {
+  GEMA
+  ASCAP
+  BMI
+  PRS
+  SACEM
+  SUISA
+  STIM
+  BUMA
+  SIAE
+  OTHER
+  /// Explicitly unaffiliated — distinct from "not told us yet", which is null.
+  NONE
+}
+
+/// A declared rights/ownership split. Shares are basis points so they sum
+/// exactly to 10000 with no floating-point drift.
+model RightsHolder {
+  id                 String           @id @default(cuid())
+  trackId            String?
+  track              Track?           @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  projectId          String?
+  project            Project?         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId             String?
+  user               User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  externalName       String?
+  role               CollaboratorRole
+  masterShareBps     Int              @default(0)
+  publishingShareBps Int              @default(0)
+  declaredById       String
+  agreedAt           DateTime?
+  createdAt          DateTime         @default(now())
+
+  /// Which society administers this writer's share, when they have told us.
+  ///
+  /// A GEMA member has assigned their exploitation rights to GEMA under the
+  /// Berechtigungsvertrag, so RORO cannot claim their performance share — the
+  /// distribution engine reads this field to decide whether a share is ours to
+  /// route at all.
+  pro           Pro?
+  /// IPI Name Number (CAE/IPI), the identifier societies key writers on.
+  /// Validated and normalised by `lib/gema.ts` before it is stored.
+  ipiNameNumber String?
+
+  royaltyAllocations RoyaltyAllocation[]
+
+  @@index([trackId])
+  @@index([projectId])
+}
+
+enum RightsRecordKind {
+  LICENCE
+  PROJECT_COMPLETION
+  COLLABORATION
+  /// A quarterly publishing royalty distribution: who was paid what, and from
+  /// which statement line, hashed into the same chain as everything else.
+  ROYALTY_DISTRIBUTION
+}
+
+/// Roro's transaction-protection artefact: an immutable, hash-chained record of
+/// what was agreed, by whom, and when.
+model RightsRecord {
+  id     String           @id @default(cuid())
+  number String           @unique
+  kind   RightsRecordKind
+
+  licenceId      String?              @unique
+  licence        Licence?             @relation(fields: [licenceId], references: [id], onDelete: SetNull)
+  projectId      String?              @unique
+  project        Project?             @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  /// Unique, like the other two subjects: it is what makes record generation
+  /// idempotent when a publishing webhook is redelivered.
+  distributionId String?              @unique
+  distribution   RoyaltyDistribution? @relation(fields: [distributionId], references: [id], onDelete: SetNull)
+
+  /// Full snapshot of parties, work, terms and splits at generation time.
+  payload      Json
+  /// SHA-256 over the canonical JSON of `payload`.
+  contentHash  String
+  /// Hash of the previous record, forming a tamper-evident chain.
+  previousHash String?
+  sequence     Int     @unique @default(autoincrement())
+
+  documentAssetId String?
+  documentAsset   Asset?   @relation("rightsRecordDocument", fields: [documentAssetId], references: [id], onDelete: SetNull)
+  generatedAt     DateTime @default(now())
+
+  @@index([contentHash])
+}
+
+// ===========================================================================
+// Publishing administration
+// ===========================================================================
+
+/// The registration state of a composition with the wider publishing system.
+enum PublishingWorkStatus {
+  /// Opted in, splits declared, not yet sent to the publishing network.
+  PENDING
+  /// Delivered to the network / society. An ISWC usually arrives after this.
+  REGISTERED
+  /// Registration refused or withdrawn — a conflicting claim, most often.
+  SUSPENDED
+}
+
+/// A musical work: the composition, as distinct from any recording of it.
+///
+/// This is the distinction the whole module turns on. A beat licensed to fifty
+/// artists is *one* work and fifty recordings, and composition royalties are
+/// paid against the work. Keying royalties off a recording identifier would
+/// therefore break precisely when a producer succeeds, which is the worst time
+/// for it to break.
+///
+/// Splits deliberately do not live here. They live on `RightsHolder`, keyed to
+/// the track, which is the platform's single declaration of who owns what — a
+/// second splits table would be a second answer to the same question, and money
+/// would eventually be paid against the wrong one.
+model PublishingWork {
+  id      String @id @default(cuid())
+  /// The RORO track this composition was written from. One work per track.
+  trackId String @unique
+  track   Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  title String
+  /// ISWC (`T-302.193.854-2`), stored normalised as `T` + 10 digits.
+  /// Null until a society issues one, which can take months after delivery.
+  iswc  String? @unique
+
+  status         PublishingWorkStatus @default(PENDING)
+  /// When the producer signed the administration authority for this work.
+  optedInAt      DateTime             @default(now())
+  registeredAt   DateTime?
+  /// The network's own work id, for reconciling statements we did not initiate.
+  externalWorkId String?              @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  recordings    PublishingRecording[]
+  distributions RoyaltyDistribution[]
+
+  @@index([status])
+}
+
+/// One master recording of a work — one ISRC, one release by one artist.
+model PublishingRecording {
+  id     String         @id @default(cuid())
+  workId String
+  work   PublishingWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  /// ISRC (`DEA872400122`), stored normalised as 12 uppercase alphanumerics.
+  isrc       String  @unique
+  title      String
+  artistName String?
+
+  /// The RORO licence that produced this recording, when it came from a sale
+  /// here. Null for recordings the producer registered from elsewhere.
+  licenceId String?
+  licence   Licence? @relation(fields: [licenceId], references: [id], onDelete: SetNull)
+
+  releasedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([workId])
+}
+
+enum RoyaltyDistributionStatus {
+  /// Ledger written, allocations computed, PSP not yet instructed.
+  RECORDED
+  /// The payout pipeline has been handed the instruction.
+  INSTRUCTED
+  /// Arrived but could not be allocated — no work, or no declared splits.
+  UNMATCHED
+}
+
+/// One royalty statement line from the publishing network, and its split.
+///
+/// Immutable once written. A correction from the network arrives as a new line
+/// with its own `externalId`, never as an edit of this one — the same rule the
+/// rights chain follows, for the same reason.
+model RoyaltyDistribution {
+  id     String          @id @default(cuid())
+  workId String?
+  work   PublishingWork? @relation(fields: [workId], references: [id], onDelete: SetNull)
+
+  /// The network's statement line id. Unique, and the reason a redelivered
+  /// webhook cannot pay the same money twice.
+  externalId String @unique
+  /// Accounting period as the network labels it, e.g. `Q3-2026`.
+  period     String
+
+  /// Every amount is integer minor units. There are no decimals anywhere in
+  /// this table, because a cent that rounds away here is a cent someone is owed.
+  grossMinor       Int
+  platformFeeMinor Int
+  netMinor         Int
+  /// Of `netMinor`, the part belonging to writers with no RORO account. Held in
+  /// escrow rather than distributed — see `RoyaltyAllocationState`.
+  unclaimedMinor   Int    @default(0)
+  currency         String @default("EUR")
+  /// Platform fee actually applied, in bps, snapshotted so a later change to
+  /// the rate cannot silently rewrite history.
+  platformFeeBps   Int
+
+  status          RoyaltyDistributionStatus @default(RECORDED)
+  /// Set when the work could not be matched; the money is held, not dropped.
+  unmatchedReason String?
+
+  receivedAt   DateTime  @default(now())
+  instructedAt DateTime?
+
+  allocations  RoyaltyAllocation[]
+  rightsRecord RightsRecord?
+
+  @@index([workId, period])
+  @@index([status])
+}
+
+enum RoyaltyAllocationState {
+  /// Owed to a RORO account and ready for the payout pipeline.
+  PAYABLE
+  /// Owed to a writer with no RORO account. Held in the unclaimed pool until
+  /// they register and are matched — never absorbed as platform revenue.
+  UNCLAIMED_ESCROW
+  /// Handed to the PSP payout pipeline.
+  INSTRUCTED
+  /// The PSP confirmed settlement.
+  SETTLED
+  /// The share belongs to a society that already collects it (a GEMA member's
+  /// performance share). Recorded so the statement reconciles, not paid by us.
+  SOCIETY_ADMINISTERED
+}
+
+/// One holder's cut of one distribution.
+///
+/// Kept as rows rather than recomputed on demand: the splits on `RightsHolder`
+/// can be re-declared at any time, and a payment made last quarter must not
+/// change because someone edited a percentage this quarter.
+model RoyaltyAllocation {
+  id             String              @id @default(cuid())
+  distributionId String
+  distribution   RoyaltyDistribution @relation(fields: [distributionId], references: [id], onDelete: Cascade)
+
+  /// The declaration this came from. Nulled rather than cascaded if the
+  /// declaration is later replaced — the payment still happened.
+  rightsHolderId String?
+  rightsHolder   RightsHolder? @relation(fields: [rightsHolderId], references: [id], onDelete: SetNull)
+
+  /// Null for a writer with no RORO account; `externalName` identifies them.
+  userId       String?
+  user         User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  externalName String?
+
+  shareBps    Int
+  amountMinor Int
+  currency    String @default("EUR")
+
+  state RoyaltyAllocationState
+
+  /// The payout this was settled through, once the pipeline has run.
+  payoutId String?
+  payout   Payout? @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, state])
+  @@index([distributionId])
+  @@index([state])
+}
+
+// ===========================================================================
+// Messaging
+// ===========================================================================
+
+enum ConversationKind {
+  DIRECT
+  PROJECT
+  SUPPORT
+}
+
+model Conversation {
+  id            String           @id @default(cuid())
+  kind          ConversationKind @default(DIRECT)
+  subject       String?
+  /// Sorted, joined participant ids — enforces one direct thread per pair.
+  dedupeKey     String?          @unique
+  lastMessageAt DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  members  ConversationMember[]
+  messages Message[]
+  offers   CustomOffer[]
+  project  Project?
+}
+
+model ConversationMember {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  unreadCount    Int          @default(0)
+  isArchived     Boolean      @default(false)
+  isMuted        Boolean      @default(false)
+  /// True when this member never accepted the sender: the thread belongs in
+  /// the requests tray rather than the inbox. Set per member, not per
+  /// conversation, because the same thread is an ordinary conversation for
+  /// whoever started it and a request for whoever received it.
+  isRequest      Boolean      @default(false)
+  joinedAt       DateTime     @default(now())
+
+  @@unique([conversationId, userId])
+  @@index([userId, isArchived])
+}
+
+enum MessageKind {
+  TEXT
+  ATTACHMENT
+  OFFER
+  SYSTEM
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  kind           MessageKind  @default(TEXT)
+  body           String?
+  offerId        String?      @unique
+  offer          CustomOffer? @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime     @default(now())
+
+  attachments MessageAttachment[]
+
+  @@index([conversationId, createdAt])
+}
+
+model MessageAttachment {
+  id        String  @id @default(cuid())
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+}
+
+// ===========================================================================
+// Feed & engagement
+// ===========================================================================
+
+enum PostKind {
+  TEXT
+  NEW_TRACK
+  RELEASE
+  COLLAB_REQUEST
+  AVAILABILITY
+  UPDATE
+}
+
+enum PostVisibility {
+  PUBLIC
+  FOLLOWERS
+  CONNECTIONS
+}
+
+model Post {
+  id           String         @id @default(cuid())
+  authorId     String
+  author       User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  kind         PostKind       @default(TEXT)
+  /// For COLLAB_REQUEST: the roles being looked for. For AVAILABILITY: the
+  /// roles being offered. Keys from lib/music-roles, so "I need a mastering
+  /// engineer" and a mastering engineer's profile are the same value and can
+  /// find each other.
+  seekingRoles String[]       @default([])
+  visibility   PostVisibility @default(PUBLIC)
+  body         String?
+  trackId      String?
+  track        Track?         @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  genres       String[]       @default([])
+  tags         String[]       @default([])
+
+  likeCount    Int @default(0)
+  commentCount Int @default(0)
+  saveCount    Int @default(0)
+  shareCount   Int @default(0)
+
+  isHidden  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  media     PostMedia[]
+  comments  Comment[]
+  reactions Reaction[]
+  saves     PostSave[]
+  hashtags  PostHashtag[]
+  mentions  PostMention[]
+
+  @@index([authorId, createdAt])
+  @@index([createdAt])
+}
+
+model PostMedia {
+  id       String @id @default(cuid())
+  postId   String
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  assetId  String
+  asset    Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  position Int    @default(0)
+
+  @@index([postId])
+}
+
+model Comment {
+  id       String    @id @default(cuid())
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postId   String?
+  post     Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  trackId  String?
+  track    Track?    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  parentId String?
+  parent   Comment?  @relation("commentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("commentReplies")
+
+  body       String
+  likeCount  Int       @default(0)
+  replyCount Int       @default(0)
+  isHidden   Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  reactions Reaction[]
+
+  @@index([postId, createdAt])
+  @@index([trackId, createdAt])
+}
+
+enum ReactionTarget {
+  POST
+  COMMENT
+  TRACK
+}
+
+model Reaction {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  target    ReactionTarget
+  postId    String?
+  post      Post?          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment?       @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  trackId   String?
+  track     Track?         @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@unique([userId, trackId])
+}
+
+model PostSave {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+}
+
+// ===========================================================================
+// Library: saves & collections
+// ===========================================================================
+
+model SavedTrack {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackId   String
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, trackId])
+  @@index([userId, createdAt])
+}
+
+model SavedProducer {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation("savedProducerSaver", fields: [userId], references: [id], onDelete: Cascade)
+  producerId String
+  producer   User     @relation("savedProducerTarget", fields: [producerId], references: [id], onDelete: Cascade)
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, producerId])
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug        String
+  name        String
+  description String?
+  isPublic    Boolean  @default(false)
+  shareToken  String?  @unique
+  itemCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items CollectionItem[]
+
+  @@unique([ownerId, slug])
+  @@index([ownerId])
+}
+
+model CollectionItem {
+  id           String     @id @default(cuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  trackId      String
+  track        Track      @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  position     Int        @default(0)
+  note         String?
+  addedAt      DateTime   @default(now())
+
+  @@unique([collectionId, trackId])
+}
+
+// ===========================================================================
+// Plays & analytics
+// ===========================================================================
+
+/// One play attempt. `isEligible` is decided server-side from reported listen
+/// duration plus per-listener deduplication — a page load is not a play.
+model Play {
+  id          String  @id @default(cuid())
+  trackId     String
+  track       Track   @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Salted hash of the session/visitor identity. Not an IP address.
+  listenerKey String
+
+  secondsPlayed Float
+  isEligible    Boolean @default(false)
+  isUnique      Boolean @default(false)
+  rejectReason  String?
+  source        String?
+  countryCode   String?
+
+  createdAt DateTime @default(now())
+
+  @@index([trackId, createdAt])
+  @@index([trackId, listenerKey, createdAt])
+  @@index([userId])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  type        String
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  subjectId   String?
+  subjectType String?
+  /// Privacy-safe, low-cardinality context only.
+  properties  Json?
+  createdAt   DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([subjectId, type])
+}
+
+/// Pre-aggregated daily rollups so dashboards never scan raw event tables.
+/// One page request, recorded server-side.
+///
+/// No cookie, no third party, no device identifier. `visitorKey` is the same
+/// pseudonymised value sessions use — derived from IP and user agent through a
+/// keyed hash — so it can group requests without ever storing who made them.
+/// That is what keeps this inside the "technically necessary" boundary the
+/// privacy policy describes, and why the site still needs no consent banner.
+///
+/// Deliberately its own table rather than rows in AnalyticsEvent: this is the
+/// highest-volume write in the product and the only one that needs indexes on
+/// path and day. Mixing it into a general event log makes both slower.
+model PageView {
+  id           String   @id @default(cuid())
+  /// Pathname only. Never the query string, which is where search terms and
+  /// tokens live.
+  path         String
+  visitorKey   String
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Host of the referrer, not the full URL — enough to see where traffic comes
+  /// from, not enough to reconstruct someone's browsing.
+  referrerHost String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+  @@index([visitorKey, createdAt])
+}
+
+model DailyStat {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day        DateTime @db.Date
+  metric     String
+  value      Int      @default(0)
+  valueMinor Int      @default(0)
+
+  @@unique([userId, day, metric])
+  @@index([userId, metric, day])
+}
+
+/// Unified search index across people, beats and services. Kept in one table so
+/// autocomplete can query every entity type in a single round trip.
+model SearchDocument {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String   @unique
+  ownerId    String?  @unique
+  owner      User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title      String
+  subtitle   String?
+  /// Lowercased, whitespace-joined haystack used for prefix and substring match.
+  keywords   String
+  genres     String[] @default([])
+  moods      String[] @default([])
+  location   String?
+  /// Ranking hint derived from legitimate activity, refreshed by a job.
+  popularity Float    @default(0)
+  isPublic   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  @@index([entityType, isPublic])
+  @@index([popularity])
+}
+
+// ===========================================================================
+// Reviews, disputes, copyright, moderation
+// ===========================================================================
+
+model Review {
+  id        String @id @default(cuid())
+  authorId  String
+  author    User   @relation("reviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   User   @relation("reviewSubject", fields: [subjectId], references: [id], onDelete: Cascade)
+
+  projectId String?  @unique
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  rating        Int
+  communication Int?
+  quality       Int?
+  deadlines     Int?
+  body          String?
+
+  /// True only when derived from a completed paid engagement on Roro.
+  isVerifiedPurchase Boolean   @default(false)
+  response           String?
+  respondedAt        DateTime?
+  isHidden           Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([subjectId, isHidden])
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  AWAITING_RESPONSE
+  RESOLVED_BUYER
+  RESOLVED_SELLER
+  RESOLVED_SPLIT
+  WITHDRAWN
+}
+
+model Dispute {
+  id         String        @id @default(cuid())
+  number     String        @unique
+  status     DisputeStatus @default(OPEN)
+  raisedById String
+  raisedBy   User          @relation("disputeRaisedBy", fields: [raisedById], references: [id])
+  orderId    String?
+  order      Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  projectId  String?
+  project    Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  reason         String
+  description    String
+  desiredOutcome String?
+  resolution     String?
+  refundMinor    Int?
+  currency       String  @default("EUR")
+
+  assignedToId String?
+  openedAt     DateTime  @default(now())
+  resolvedAt   DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  evidence DisputeEvidence[]
+  messages DisputeMessage[]
+
+  @@index([status])
+}
+
+model DisputeEvidence {
+  id            String   @id @default(cuid())
+  disputeId     String
+  dispute       Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  submittedById String
+  assetId       String?
+  asset         Asset?   @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  note          String?
+  createdAt     DateTime @default(now())
+
+  @@index([disputeId])
+}
+
+model DisputeMessage {
+  id          String   @id @default(cuid())
+  disputeId   String
+  dispute     Dispute  @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body        String
+  isStaffOnly Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([disputeId, createdAt])
+}
+
+enum CopyrightStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  AWAITING_COUNTER
+  UPHELD
+  REJECTED
+  WITHDRAWN
+}
+
+model CopyrightReport {
+  id         String          @id @default(cuid())
+  number     String          @unique
+  status     CopyrightStatus @default(SUBMITTED)
+  reporterId String
+  reporter   User            @relation("copyrightReporter", fields: [reporterId], references: [id])
+  trackId    String?
+  track      Track?          @relation(fields: [trackId], references: [id], onDelete: SetNull)
+
+  claimantName       String
+  claimantEmail      String
+  originalWorkRef    String
+  description        String
+  /// Recorded as a declaration by the reporter, not as a platform finding.
+  goodFaithStatement Boolean @default(false)
+  counterNotice      String?
+  resolutionNote     String?
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+
+  @@index([status])
+}
+
+enum ReportSubject {
+  USER
+  TRACK
+  POST
+  COMMENT
+  MESSAGE
+  SERVICE
+}
+
+/// Why something was reported.
+///
+/// Split finer than the obvious categories because the response differs. Sexual
+/// content and sexual harassment are not the same report: one is a rating
+/// question about a post, the other is a person being targeted, and collapsing
+/// them means the second is triaged as though it were the first.
+///
+/// MINOR_SAFETY and NON_CONSENSUAL_IMAGERY exist separately for the same
+/// reason and carry legal obligations that no other category does — they must
+/// never sit in a general queue behind a spam backlog. SELF_HARM is here
+/// because the right response is support and escalation, not deletion, and a
+/// taxonomy with nowhere to put it produces the wrong action.
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  SEXUAL_HARASSMENT
+  HATE_SPEECH
+  SEXUAL_CONTENT
+  NON_CONSENSUAL_IMAGERY
+  MINOR_SAFETY
+  VIOLENT_THREAT
+  SELF_HARM
+  PRIVATE_INFORMATION
+  ILLEGAL_CONTENT
+  IMPERSONATION
+  COPYRIGHT
+  FRAUD
+  OFF_PLATFORM_PAYMENT
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  ACTIONED
+  DISMISSED
+}
+
+model ModerationReport {
+  id         String        @id @default(cuid())
+  reporterId String
+  reporter   User          @relation("moderationReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  subject    ReportSubject
+  subjectId  String
+  reason     ReportReason
+  details    String?
+  status     ReportStatus  @default(OPEN)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  actions ModerationAction[]
+
+  @@index([status, createdAt])
+  @@index([subject, subjectId])
+}
+
+enum ModerationActionType {
+  CONTENT_RESTRICTED
+  CONTENT_RESTORED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_RESTORED
+  ACCOUNT_RESTRICTED
+  TRACK_TAKEN_DOWN
+  TRACK_REINSTATED
+  WARNING_ISSUED
+  NOTE_ADDED
+}
+
+model ModerationAction {
+  id           String               @id @default(cuid())
+  reportId     String?
+  report       ModerationReport?    @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  actorId      String
+  actor        User                 @relation("moderationActor", fields: [actorId], references: [id])
+  action       ModerationActionType
+  subject      ReportSubject
+  subjectId    String
+  targetUserId String?
+  targetUser   User?                @relation("moderationTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+  reason       String
+  expiresAt    DateTime?
+  createdAt    DateTime             @default(now())
+
+  @@index([subject, subjectId])
+}
+
+// ===========================================================================
+// Notifications & email
+// ===========================================================================
+
+enum NotificationGroup {
+  SOCIAL
+  MESSAGES
+  PROJECTS
+  PAYMENTS
+  RIGHTS
+  PLATFORM
+  SUPPORT
+}
+
+model Notification {
+  id        String            @id @default(cuid())
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group     NotificationGroup
+  type      String
+  title     String
+  body      String?
+  linkUrl   String?
+  actorId   String?
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime          @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, group, createdAt])
+}
+
+model NotificationPreference {
+  id     String            @id @default(cuid())
+  userId String
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group  NotificationGroup
+  inApp  Boolean           @default(true)
+  email  Boolean           @default(true)
+
+  @@unique([userId, group])
+}
+
+enum EmailStatus {
+  QUEUED
+  SENT
+  FAILED
+  SUPPRESSED
+}
+
+model EmailMessage {
+  id        String      @id @default(cuid())
+  to        String
+  template  String
+  subject   String
+  status    EmailStatus @default(QUEUED)
+  error     String?
+  createdAt DateTime    @default(now())
+  sentAt    DateTime?
+
+  @@index([to, createdAt])
+}
+
+// ===========================================================================
+// Platform operations
+// ===========================================================================
+
+model FeatureFlag {
+  key            String   @id
+  description    String
+  isEnabled      Boolean  @default(false)
+  /// 0–100. Deterministic per-user bucketing, not random per request.
+  rolloutPercent Int      @default(0)
+  updatedAt      DateTime @updatedAt
+}
+
+enum FeedbackCategory {
+  BUG
+  IDEA
+  NEW_PAGE
+  USABILITY
+  OTHER
+}
+
+enum FeedbackStatus {
+  OPEN
+  IN_REVIEW
+  PLANNED
+  DONE
+  DECLINED
+}
+
+/// Private product feedback. Accounts are optional so a broken sign-in can be reported.
+/// No public list, attachments, payment or external email delivery is implied.
+model Feedback {
+  id              String           @id @default(cuid())
+  submissionKey   String           @unique
+  submissionHash  String
+  submitterUserId String?
+  category        FeedbackCategory
+  status          FeedbackStatus   @default(OPEN)
+  title           String
+  description     String
+  pagePath        String?
+  steps           String?
+  expected        String?
+  device          String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([status, createdAt, id])
+  @@index([category, createdAt, id])
+}
+
+model AuditLog {
+  id          String     @id @default(cuid())
+  actorId     String?
+  actor       User?      @relation("auditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorRole   StaffRole?
+  action      String
+  subjectType String
+  subjectId   String?
+  reason      String?
+  before      Json?
+  after       Json?
+  ipHash      String?
+  userAgent   String?
+  createdAt   DateTime   @default(now())
+
+  @@index([subjectType, subjectId])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD
+}
+
+model JobRecord {
+  id             String    @id @default(cuid())
+  queue          String
+  name           String
+  payload        Json
+  status         JobStatus @default(PENDING)
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(3)
+  lastError      String?
+  runAt          DateTime  @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  leaseToken     String?
+  leaseExpiresAt DateTime?
+  heartbeatAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, runAt])
+  @@index([queue, status])
+  @@index([status, leaseExpiresAt])
+}
+
+// ===========================================================================
+// Stories — short-lived posts
+// ===========================================================================
+
+/// An ephemeral post. Stories expire on a timestamp rather than being deleted
+/// by a job, so a story is never visible past its expiry even if cleanup is
+/// late. A cleanup job reclaims the rows and their assets afterwards.
+model Story {
+  id       String @id @default(cuid())
+  authorId String
+  author   User   @relation("storyAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  caption String?
+  /// Image shown behind the caption. Optional: a story may be a track share.
+  assetId String?
+  asset   Asset?  @relation("storyAsset", fields: [assetId], references: [id], onDelete: SetNull)
+  trackId String?
+  track   Track?  @relation("storyTrack", fields: [trackId], references: [id], onDelete: SetNull)
+
+  /// Background used when there is no image, constrained to a known key set.
+  background String @default("ember")
+
+  viewCount Int @default(0)
+
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  deletedAt DateTime?
+
+  views     StoryView[]
+  reactions StoryReaction[]
+
+  @@index([authorId, expiresAt])
+  @@index([expiresAt])
+}
+
+/// One row per viewer per story. The unique constraint is what makes a view
+/// count mean "people who saw this" rather than "times it was rendered".
+model StoryView {
+  id       String   @id @default(cuid())
+  storyId  String
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewerId String
+  viewer   User     @relation("storyViewer", fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([storyId, viewerId])
+  @@index([viewerId])
+}
+
+/// A quick reaction to a story. One per viewer per story — changing your mind
+/// replaces the emoji rather than adding a second reaction.
+model StoryReaction {
+  id        String   @id @default(cuid())
+  storyId   String
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation("storyReactor", fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now())
+
+  @@unique([storyId, userId])
+  @@index([storyId])
+}
+
+// ===========================================================================
+// Hashtags & mentions
+// ===========================================================================
+
+/// A hashtag, stored once and counted. A dedicated row rather than a string in
+/// an array so trending can be a cheap indexed read instead of a scan over
+/// every post.
+model Hashtag {
+  id    String @id @default(cuid())
+  /// Lowercased, no leading hash. This is the identity.
+  tag   String @unique
+  /// Exactly as first written, for display.
+  label String
+
+  postCount     Int   @default(0)
+  /// Recomputed from recent activity by a job, never incremented forever.
+  trendingScore Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts PostHashtag[]
+
+  @@index([trendingScore])
+  @@index([postCount])
+}
+
+model PostHashtag {
+  id        String  @id @default(cuid())
+  postId    String
+  post      Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtagId String
+  hashtag   Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, hashtagId])
+  @@index([hashtagId])
+}
+
+/// Someone named in a post. Stored rather than re-parsed so a handle change
+/// cannot silently break an existing mention, and so notifying is a join.
+model PostMention {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("mentionedUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Events
+//
+// Gigs, club nights, showcases and label parties — the side of this scene that
+// happens in a room rather than in a DAW. It is a separate model rather than a
+// Service with a date on it because the two are not the same shape: a service
+// is bought, an event is attended, and nothing here goes through cart,
+// checkout, licences or payouts. RORO does not sell tickets. It lists the
+// night and sends you to whoever does, which keeps the platform clear of
+// ticketing law, refunds and chargebacks on a market it has no part in.
+//
+// Two sources fill it: RORO posts its own nights, and anyone with an account
+// can submit theirs. `official` is what separates them, and submissions land
+// as PENDING so the listing cannot be used as an open advertising board.
+// ---------------------------------------------------------------------------
+
+enum EventStatus {
+  /// Being written by its host; visible only to them.
+  DRAFT
+  /// Submitted by a member and waiting on a look from staff.
+  PENDING
+  /// Live on the listing.
+  PUBLISHED
+  /// Taken down by staff or withdrawn by the host.
+  REJECTED
+  /// Called off after being published. Kept, not deleted — people who marked
+  /// themselves interested need to be able to see that it is off.
+  CANCELLED
+}
+
+enum EventKind {
+  CLUB_NIGHT
+  CONCERT
+  FESTIVAL
+  /// Open decks, jams, beat battles — turn up and play.
+  OPEN_DECKS
+  /// Workshops, panels, listening sessions.
+  WORKSHOP
+  LABEL_SHOWCASE
+  LIVESTREAM
+  OTHER
+}
+
+/// A night. Times are stored as absolute instants; the venue's city is stored
+/// beside them because "21:00" means nothing to a reader without a place.
+model Event {
+  id     String @id @default(cuid())
+  slug   String @unique
+  hostId String
+  host   User   @relation("eventHost", fields: [hostId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String
+  kind        EventKind   @default(CLUB_NIGHT)
+  status      EventStatus @default(DRAFT)
+
+  /// Posted by RORO itself rather than submitted by a member. Drives the
+  /// "coming soon by RORO" rail, and is settable only by staff.
+  official Boolean @default(false)
+
+  startsAt DateTime
+  /// Optional: plenty of club nights genuinely do not know when they end.
+  endsAt   DateTime?
+
+  /// Free text rather than a Venue table. A venue model earns its place once
+  /// somewhere is listed twice; until then it is a join that buys nothing and
+  /// a second thing for a submitter to get wrong.
+  venueName      String
+  addressLine    String?
+  city           String
+  /// ISO 3166-1 alpha-2. Germany first, but a Vienna date is not a bug.
+  country        String  @default("DE")
+  /// Where a reader actually buys a ticket. RORO never handles the money.
+  ticketUrl      String?
+  /// Null means the host did not say; zero means it is genuinely free. The
+  /// two are different answers and a reader treats them differently.
+  doorPriceMinor Int?
+  currency       String  @default("EUR")
+
+  /// 18+, 16+, and so on. Free text because the rules differ by Land.
+  ageRestriction String?
+
+  genres String[]      @default([])
+  lineup EventLineup[]
+
+  coverAssetId String?
+  coverAsset   Asset?  @relation(fields: [coverAssetId], references: [id], onDelete: SetNull)
+
+  /// Why staff rejected it, shown back to the host. Never shown publicly.
+  moderationNote String?
+
+  viewCount     Int @default(0)
+  interestCount Int @default(0)
+
+  interests EventInterest[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+  deletedAt   DateTime?
+
+  /// The listing's one hot query: published events, soonest first.
+  @@index([status, startsAt])
+  @@index([hostId, status])
+  @@index([city, startsAt])
+  @@index([official, status, startsAt])
+}
+
+/// Who is playing. `userId` links a RORO member so the slot doubles as a
+/// backlink to their storefront; `billedAs` carries the name for everyone
+/// else, because most line-ups contain people who are not members here.
+model EventLineup {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  userId String?
+  user   User?   @relation("eventLineupArtist", fields: [userId], references: [id], onDelete: SetNull)
+
+  billedAs String
+  /// "Headliner", "Support", "Resident", "B2B" — free text, shown as written.
+  role     String?
+  /// Set time, when the host has published one.
+  startsAt DateTime?
+  position Int       @default(0)
+
+  @@index([eventId, position])
+  @@index([userId])
+}
+
+/// "I'm going." Deliberately not an RSVP and not a ticket — it is a bookmark
+/// that the host can see a count of. Unique per person per event so the count
+/// cannot be inflated by clicking twice.
+model EventInterest {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, userId])
+  @@index([userId, createdAt])
+}
+
+/// Owner-bound resumable uploads. Only checked final bytes become an Asset.

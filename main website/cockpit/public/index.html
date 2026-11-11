@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RORO Cockpit</title>
+<style>
+  :root{
+    color-scheme: light;
+    --plane:#f9f9f7;
+    --surface:#fcfcfb;
+    --ink:#0b0b0b;
+    --ink-2:#52514e;
+    --muted:#898781;
+    --grid:#e1e0d9;
+    --axis:#c3c2b7;
+    --border:rgba(11,11,11,.10);
+    --s1:#2a78d6;   /* categorical slot 1 — blue */
+    --s2:#eb6834;   /* categorical slot 2 — orange */
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+    --success-text:#006300;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --plane:#0d0d0d; --surface:#1a1a19;
+      --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+      --grid:#2c2c2a; --axis:#383835;
+      --border:rgba(255,255,255,.10);
+      --s1:#3987e5; --s2:#d95926;
+      --success-text:#0ca30c;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --plane:#0d0d0d; --surface:#1a1a19;
+    --ink:#ffffff; --ink-2:#c3c2b7; --muted:#898781;
+    --grid:#2c2c2a; --axis:#383835;
+    --border:rgba(255,255,255,.10);
+    --s1:#3987e5; --s2:#d95926;
+    --success-text:#0ca30c;
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--plane);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 20px 64px}
+
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:6px 0 20px}
+  .brand{display:flex;align-items:baseline;gap:11px}
+  .brand h1{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0}
+  .brand .wk{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{font-family:inherit;font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;transition:border-color .15s}
+  button:hover{border-color:var(--axis)}
+  button.primary{background:var(--s1);border-color:var(--s1);color:#fff}
+  button.primary:hover{opacity:.9}
+  button[disabled]{opacity:.5;cursor:default}
+  .synced{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* alerts — icon + label, never colour alone */
+  .alerts{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+  .alert{display:flex;gap:11px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-left-width:3px;border-radius:7px;padding:12px 14px}
+  .alert .ico{flex:none;font-weight:700;font-size:12px;width:16px;text-align:center;line-height:1.35}
+  .alert .lvl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:3px}
+  .alert p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .alert .x{margin-left:auto;flex:none;border:none;background:none;color:var(--muted);font-size:16px;padding:0 4px;line-height:1}
+  .a-critical{border-left-color:var(--critical)} .a-critical .lvl,.a-critical .ico{color:var(--critical)}
+  .a-serious{border-left-color:var(--serious)}   .a-serious .lvl,.a-serious .ico{color:var(--serious)}
+  .a-warning{border-left-color:var(--warning)}   .a-warning .lvl,.a-warning .ico{color:var(--warning)}
+  .a-good{border-left-color:var(--good)}         .a-good .lvl,.a-good .ico{color:var(--good)}
+
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:12px;margin-bottom:22px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:15px 16px}
+  .tile .lab{font-size:11px;color:var(--muted);font-weight:500;display:block;margin-bottom:7px;letter-spacing:.01em}
+  .tile .val{font-size:29px;font-weight:600;letter-spacing:-.025em;line-height:1.05;display:block}
+  .tile .sub{font-size:11.5px;color:var(--muted);margin-top:6px;display:block;font-variant-numeric:tabular-nums}
+  .tile .sub b{color:var(--success-text);font-weight:600}
+  .tile .sub b.dn{color:var(--critical)}
+  .tile.north{border-color:var(--s1);border-width:1px;box-shadow:inset 3px 0 0 var(--s1)}
+
+  /* cards + charts */
+  .grid{display:grid;gap:14px;margin-bottom:14px}
+  @media(min-width:900px){.grid.two{grid-template-columns:1fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:16px 17px 12px}
+  .card h2{font-size:13.5px;font-weight:600;margin:0 0 2px;letter-spacing:-.005em}
+  .card .note{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+  .legend{display:flex;gap:15px;flex-wrap:wrap;margin:0 0 8px}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2)}
+  .legend i{width:9px;height:9px;border-radius:2px;display:block}
+  svg{display:block;width:100%;overflow:visible}
+  .gl{stroke:var(--grid);stroke-width:1}
+  .ax{stroke:var(--axis);stroke-width:1}
+  .tick{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+  .dlab{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  /* table */
+  .tblwrap{overflow-x:auto;margin-top:2px}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:520px}
+  th{text-align:left;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--grid);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+  .c-p1{color:var(--good)} .c-p2{color:var(--warning)} .c-far{color:var(--muted)}
+
+  /* manual entry */
+  .entry{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .entry label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted);font-weight:500}
+  .entry input,.entry select{font-family:inherit;font-size:13px;padding:6px 9px;border-radius:6px;border:1px solid var(--border);background:var(--plane);color:var(--ink)}
+  .ok{font-size:12px;color:var(--success-text);font-weight:600}
+
+  .tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:6px;padding:7px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.13);opacity:0;transition:opacity .1s;z-index:99;font-variant-numeric:tabular-nums}
+  .tip b{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-bottom:3px}
+  .tip .r{display:flex;align-items:center;gap:6px}
+  .tip i{width:8px;height:8px;border-radius:2px;display:block}
+  .demo{background:var(--surface);border:1px solid var(--warning);border-left-width:3px;border-radius:7px;padding:11px 14px;margin-bottom:18px;font-size:12.5px;color:var(--ink-2)}
+  .demo b{color:var(--warning)}
+  footer{margin-top:26px;font-size:11.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  :focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>RORO Cockpit</h1>
+      <span class="wk" id="week">—</span>
+    </div>
+    <div class="hbtns">
+      <span class="synced" id="synced"></span>
+      <button id="theme">Theme</button>
+      <button class="primary" id="sync">Sync now</button>
+    </div>
+  </header>
+
+  <div id="demo" class="demo" hidden>
+    <b>Demo data.</b> These numbers are generated, not real. Run
+    <code>npm run seed -- --clear</code> before entering real figures.
+  </div>
+
+  <div class="alerts" id="alerts"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Search clicks &amp; site sessions</h2>
+      <p class="note">90 days. Both are visits, so they share one axis.</p>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>Search clicks</span>
+        <span><i style="background:var(--s2)"></i>Sessions</span>
+      </div>
+      <div id="c-traffic"></div>
+    </div>
+
+    <div class="card">
+      <h2>Deals per week</h2>
+      <p class="note">Unsubsidised is the number the Week&nbsp;9 kill criterion reads.</p>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>All deals</span>
+        <span><i style="background:var(--s2)"></i>Unsubsidised</span>
+      </div>
+      <div id="c-deals"></div>
+    </div>
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <h2>Sessions by channel</h2>
+      <p class="note">Last 30 days.</p>
+      <div id="c-channels"></div>
+    </div>
+
+    <div class="card">
+      <h2>Log a number</h2>
+      <p class="note">For what no API knows: producers recruited, deals closed, DMs.</p>
+      <form class="entry" id="entry">
+        <label>Date<input type="date" name="date" required></label>
+        <label>Metric
+          <select name="metric">
+            <option value="funnel|producers_recruited">Producer recruited</option>
+            <option value="funnel|deals_total">Deal closed</option>
+            <option value="funnel|deals_unsubsidised">Deal (unsubsidised)</option>
+            <option value="funnel|dm_conversations">DM conversations</option>
+            <option value="funnel|newsletter_signups">Newsletter signups</option>
+            <option value="funnel|producers_verified">Verified producers (total)</option>
+            <option value="funnel|producers_active_30d">Active producers (30d)</option>
+            <option value="funnel|listings_active">Active listings (total)</option>
+            <option value="social|saves_shares">Saves + shares</option>
+          </select>
+        </label>
+        <label>Value<input type="number" name="value" step="any" required style="width:92px"></label>
+        <button class="primary" type="submit">Save</button>
+        <span class="ok" id="entryok"></span>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Search queries</h2>
+    <p class="note">Page&nbsp;2 rows are the cheapest wins you have — one improvement each from page&nbsp;1.</p>
+    <div class="tblwrap"><table id="queries">
+      <thead><tr>
+        <th>Query</th><th class="n">Clicks</th><th class="n">Impressions</th>
+        <th class="n">CTR</th><th class="n">Position</th><th>Status</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+
+  <footer>
+    <span id="sources"></span>
+    <span>Local only · no data leaves this machine</span>
+  </footer>
+</div>
+
+<div class="tip" id="tip"></div>
+<script src="app.js"></script>
+</body>
+</html>

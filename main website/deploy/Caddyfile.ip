@@ -1,0 +1,47 @@
+# Pre-DNS smoke test only. Plain HTTP on the droplet's IP.
+#
+# This exists so the stack can be verified on 64.226.74.113 *before* GoDaddy
+# DNS is changed. Caddy will not request a certificate here: Let's Encrypt
+# validates a domain by resolving it, and the domain does not point at this
+# host yet. Pointing the real Caddyfile at a domain that does not resolve
+# burns Let's Encrypt failure quota for nothing.
+#
+# What this configuration can and cannot prove:
+#
+#   Can:    containers healthy, pages render, static assets serve, database
+#           reachable, migrations applied, no restart loop, /api/health green.
+#   Cannot: anything requiring a login. Session cookies are issued with the
+#           Secure attribute whenever NODE_ENV=production (src/lib/auth.ts),
+#           and browsers discard Secure cookies delivered over plain HTTP. So
+#           signup, login, checkout and messaging are untestable here by
+#           design. They get tested after HTTPS is live, in Checkpoint 5.
+#
+# The fix for that is HTTPS, not weakening the cookie. Switch to
+# deploy/Caddyfile once DNS resolves.
+
+:80 {
+	log {
+		output stdout
+		format console
+	}
+
+	# Server-Sent Events, matched first. Roro's realtime layer is SSE, not
+	# WebSockets (src/lib/realtime.ts): notifications, new messages and project
+	# updates all arrive on /api/events. Compression buffers a response until it
+	# has enough bytes to flush, which for an event stream means the browser
+	# receives nothing for minutes — so this route skips `encode` entirely and
+	# disables proxy buffering.
+	handle /api/events* {
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy app:3000 {
+			header_up X-Roro-Client-IP {remote_host}
+		}
+	}
+}
