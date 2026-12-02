@@ -19,6 +19,12 @@ const routes: [RegExp, string[]][] = [
   [/^api\/v1\/chat(\/stream)?$/, ['POST']],
   [/^api\/v1\/chat\/turns\/[0-9a-fA-F-]{36}\/(instructions|cancel)$/, ['POST']],
   [/^api\/v1\/audio\/analyze$/, ['POST']],
+  [/^api\/v1\/speech\/status$/, ['GET']],
+  [/^api\/v1\/speech\/messages$/, ['GET']],
+  [/^api\/v1\/speech\/jobs$/, ['POST']],
+  [new RegExp(`^api/v1/speech/jobs/${uuid}$`), ['GET', 'DELETE']],
+  [new RegExp(`^api/v1/speech/jobs/${uuid}/chunks/[0-9]{1,5}$`), ['GET']],
+  [new RegExp(`^api/v1/speech/requests/${uuid}$`), ['DELETE']],
   [/^api\/v1\/voice\/status$/, ['GET']],
   [/^api\/v1\/voice\/transcribe$/, ['POST']],
   [new RegExp(`^api/v1/audio/analyses/${uuid}$`), ['GET', 'DELETE']],
@@ -95,6 +101,11 @@ export async function relayDjRequest(request: Request, path: string[], fetcher: 
       const value = incoming.searchParams.get(name)
       if (value !== null && /^\d{1,8}$/.test(value)) target.searchParams.set(name, value)
     }
+  }
+  if (endpoint === 'api/v1/speech/messages') {
+    const value = incoming.searchParams.get('session_id')
+    if (!value || !new RegExp(`^${sessionId}$`).test(value)) return error(422, 'Choose an owned conversation.')
+    target.searchParams.set('session_id', value)
   }
   const voiceUpload = endpoint === 'api/v1/voice/transcribe'
   const audioUpload = endpoint === 'api/v1/audio/analyze'

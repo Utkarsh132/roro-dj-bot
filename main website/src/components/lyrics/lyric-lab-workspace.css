@@ -1,0 +1,92 @@
+.lyric-lab-page {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 2.5rem;
+}
+
+.lyric-lab-heading h1 {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.lyric-lab-heading p {
+  margin-block-start: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.lyric-lab-navigation {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  margin-block: 1rem;
+}
+
+.lyric-lab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.lyric-lab-tabs button {
+  min-height: 44px;
+  padding: 0.5rem clamp(0.625rem, 2vw, 0.875rem);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font: 600 0.875rem var(--font-nav);
+  cursor: pointer;
+}
+
+.lyric-lab-tabs button:hover,
+.lyric-lab-tabs button[aria-selected='true'] {
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.lyric-lab-tabs button[aria-selected='true'] {
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.lyric-lab-help {
+  max-width: min(100%, 34rem);
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.lyric-lab-help summary {
+  width: fit-content;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0.75rem 0.5rem;
+  cursor: pointer;
+}
+
+.lyric-lab-help summary:hover {
+  color: var(--text-primary);
+}
+
+.lyric-lab-help-content {
+  padding: 0.25rem 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.lyric-lab-help-content p + p {
+  margin-block-start: 0.5rem;
+}
+
+.lyric-lab-help-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.lyric-lab-page [role='tabpanel'][hidden] {
+  display: none;
+}

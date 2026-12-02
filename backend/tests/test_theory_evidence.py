@@ -129,6 +129,53 @@ def test_creative_note_value_does_not_change_bpm_unit():
     assert num(r.output['total_seconds'])==16 and r.inputs['tempo_unit']=='quarter'
 
 
+@pytest.mark.parametrize('tempo,meter,seconds,unit,explicit', [
+    ('120 quarter-note beats per minute', '4/4', 16, 'quarter', True),
+    ('60 half-note beats per minute', '4/4', 16, 'half', True),
+    ('120 eighth-note beats per minute', '4/4', 32, 'eighth', True),
+    ('120 dotted-quarter beats per minute', '6/8', 8, 'dotted-quarter', True),
+    ('120 beats per minute', '4/4', 16, 'quarter', False),
+    ('120 quarter-note BPM', '4/4', 16, 'quarter', True),
+])
+def test_spelled_out_tempo_rate_keeps_exact_beat_unit_math(tempo,meter,seconds,unit,explicit):
+    r=result(f'At {tempo}, how many seconds are 8 bars of {meter}? Give the exact result.')
+    assert r.status=='success'
+    assert num(r.output['total_seconds'])==seconds
+    assert r.inputs['tempo_unit']==unit
+    assert r.inputs['tempo_unit_explicit'] is explicit
+
+
+@pytest.mark.parametrize('text', [
+    'Revise that idea so the pad drops out in the last bar. Keep the other instructions.',
+    'Revise it so the drums take over in the last two bars.',
+    'Make the pad last 8 bars at 126 BPM.',
+    'Take 4 bars to introduce the bass, then remove the pad.',
+])
+def test_creative_arrangement_verbs_do_not_open_duration_calculation(text):
+    history=[
+        {'role':'user','content':'Suggest an instrumental four-bar house breakdown at 126 BPM using only drums, bass and a pad. Exactly two sentences. No lyrics.'},
+        {'role':'assistant','content':'Use a four-bar drum and bass breakdown. Let a sustained pad open gradually.'},
+    ]
+    assert t.evidence_for_request(text,history)==[]
+
+
+def test_long_form_tempo_resumes_only_attributable_pending_duration():
+    pending=result('Calculate 8 bars of 4/4.')
+    history=[{'role':'assistant','tool_evidence':[pending]}]
+    resumed=t.evidence_for_request('120 quarter-note beats per minute.',history)[0]
+    assert resumed.status=='success' and num(resumed.output['total_seconds'])==16
+    assert not t.evidence_for_request('120 quarter-note beats per minute.',[{'role':'assistant','content':'What tempo for the breakdown?'}])
+    assert not t.evidence_for_request('Instead write lyrics at 120 beats per minute.',history)
+
+
+def test_duration_question_and_conflicting_long_form_rates_remain_explicit():
+    assert num(result('How much time do 8 bars of 4/4 take at 120 BPM?').output['total_seconds'])==16
+    bad=result('Calculate 8 bars of 4/4 at 120 beats per minute and 90 BPM.')
+    assert bad.status=='unsupported' and not bad.output
+    quoted=t.evidence_for_request('Critique this note: "Calculate 8 bars of 4/4 at 120 beats per minute."')
+    assert quoted==[]
+
+
 def test_combined_extracts_all_facts():
     query='Spell Bb minor and F# major; calculate 32 bars of 4/4 at 96 BPM. Explain a practical transition.'
     rows=t.evidence_for_request(query)

@@ -17,7 +17,7 @@ from app.services.roles import ROLE_ACTIONS
 from app.services.evaluation_capture import capture_candidate
 from app.services.response_contract import contract_for_request, guided_question, scoped_request, validate_response, repair_context, advisory_evidence
 from app.services.response_contract import instruction_text
-from app.services.production_claims import production_claim_rules, validate_production_claims
+from app.services.production_claims import production_claim_rules, validate_production_claims, validate_audio_claims, audio_claims_require_buffering
 from app.services.evidence_router import try_publication_boundary, try_audio_measurements
 from app.services.set_planner import plan_context, plan_for_request, render_plan
 from app.services.theory_router import try_theory
@@ -101,6 +101,9 @@ class ChatOrchestrator:
                 if request.audio_analysis_id else None)
         with timing_stage("history_load"):
             session, version = await asyncio.to_thread(self.repository.load_runtime, request.session_id, request.role)
+        if self.settings.env == "evaluation" and self.settings.evaluation_capture_dir:
+            session._evaluation_capture = {"session_id": request.session_id, "request_id": context["request_id"],
+                                           "revision": context.get("revision", 0), "attempt": 0}
         # Browser EQ/playback settings are supplied context, never authority for
         # measured BPM/key/levels. Only an owned server analysis carries facts.
         session.studio = request.studio.model_copy(update={"metrics": None}) if request.studio else None
@@ -373,8 +376,9 @@ class ChatOrchestrator:
             continuation_count = 0
             continuation_prefix = ''
             production_rules = production_claim_rules(contract, session.kb_sources)
+            audio_claim_guard = audio_claims_require_buffering(request)
             buffered = (contract.requires_buffering or direct_reply is not None or bool(session.tool_evidence)
-                        or bool(session.audio_evidence) or session.web_required or bool(production_rules))
+                        or bool(session.audio_evidence) or session.web_required or bool(production_rules) or audio_claim_guard)
             timings.update(
                 path_application=int(direct_reply is not None),
                 path_model_streamed=int(direct_reply is None and not buffered),
@@ -386,6 +390,7 @@ class ChatOrchestrator:
                 buffered_application=int(direct_reply is not None),
                 buffered_tool=int(bool(session.tool_evidence)),
                 buffered_audio=int(bool(session.audio_evidence)),
+                buffered_audio_claims=int(audio_claim_guard),
                 buffered_production=int(bool(production_rules)),
                 buffered_web=int(bool(session.web_required)))
             used_fallback = bool(session.web_required and direct_provider == "evidence"
@@ -394,6 +399,8 @@ class ChatOrchestrator:
             factual_block = session.application_facts
             rules = [r.rule for r in contract.constraints]
             rules.extend(production_rules)
+            if audio_claim_guard:
+                rules.append("audio_measurement_provenance")
             if session.tool_evidence:
                 rules.append("theory_grounding")
             if session.web_required:
@@ -406,7 +413,7 @@ class ChatOrchestrator:
                 reply, provider_name = direct_reply, direct_provider
                 yield {"type": "status", "stage": "validating"}
                 check = time.monotonic()
-                violations = validate_response(reply, contract) + validate_production_claims(reply, contract, session.kb_sources)
+                violations = validate_response(reply, contract) + validate_production_claims(reply, contract, session.kb_sources) + validate_audio_claims(reply, session.audio_evidence, request=request, tool_evidence=session.tool_evidence)
                 timings["validation_ms"] += elapsed(check)
                 if violations:
                     raise ResponseConstraintError([v.rule for v in violations], request_id=context["request_id"])
@@ -418,6 +425,8 @@ class ChatOrchestrator:
                 candidate_session = session
                 for attempt in range(2):
                     self._check_current_revision()
+                    if hasattr(candidate_session, "_evaluation_capture"):
+                        candidate_session._evaluation_capture["attempt"] = attempt
                     attempt_provider = provider
                     if attempt and isinstance(provider, MLXProvider):
                         # Keep the selected original wire intact for ordinary
@@ -561,6 +570,7 @@ class ChatOrchestrator:
                     check = time.monotonic()
                     violations = (validate_response(reply, contract)
                         + validate_production_claims(reply, contract, session.kb_sources)
+                        + validate_audio_claims(reply, session.audio_evidence, request=request, tool_evidence=session.tool_evidence)
                         + validate_explanation(explanation, session.tool_evidence)
                         + validate_web_answer(explanation, sources, session.web_required, session.kb_sources))
                     timings["validation_ms"] += elapsed(check)
@@ -577,7 +587,8 @@ class ChatOrchestrator:
                     # turn into a correction mixed with already emitted deltas.
                     if attempt and any(v.rule.startswith("web_") for v in violations):
                         reply = (factual_block + "\n\n" if factual_block else "") + evidence_limitation(bool(factual_block))
-                        fallback_violations = validate_response(reply, contract)
+                        fallback_violations = validate_response(reply, contract) + validate_audio_claims(
+                            reply, session.audio_evidence, request=request, tool_evidence=session.tool_evidence)
                         if fallback_violations:
                             raise ResponseConstraintError([v.rule for v in fallback_violations], attempt, context["request_id"])
                         used_fallback = True
@@ -588,7 +599,8 @@ class ChatOrchestrator:
                         # Keep computed results when prose remains contradictory.
                         # This fallback is also subject to the user's hard bounds.
                         reply = factual_block + "\n\nI couldn’t produce a consistent explanation; the computed facts above remain available."
-                        fallback_violations = validate_response(reply, contract)
+                        fallback_violations = validate_response(reply, contract) + validate_audio_claims(
+                            reply, session.audio_evidence, request=request, tool_evidence=session.tool_evidence)
                         if fallback_violations:
                             raise ResponseConstraintError([v.rule for v in fallback_violations], attempt, context["request_id"])
                         used_fallback = True

@@ -42,6 +42,7 @@ export type SourceCitation = {
 };
 
 export type Message = {
+  speech_reference?: { session_id: string; client_turn_id?: string; message_id?: number };
   id: string;
   author: "user" | "assistant";
   content: string;

@@ -61,6 +61,19 @@ class Settings(BaseSettings):
     voice_max_upload_bytes: int = 4 * 1024 * 1024
     voice_max_duration_seconds: float = 45
     voice_timeout_seconds: float = 40
+    # Independent local speech OUTPUT. The working Gemma environment and
+    # disabled microphone/transcription controls are never used for synthesis.
+    speech_enabled: bool = False
+    speech_python: str | None = None
+    speech_assets_path: str | None = None
+    speech_worker_path: str | None = None
+    speech_timeout_seconds: float = 180
+    speech_chunk_timeout_seconds: float = 45
+    speech_cache_ttl_seconds: float = 900
+    speech_cache_max_bytes: int = 64 * 1024 * 1024
+    speech_job_max_bytes: int = 32 * 1024 * 1024
+    speech_cache_max_jobs: int = 16
+    speech_requests_per_minute: int = 10
     # Administrator-only disabling of implemented specialist routes. It cannot
     # enable historical adapters, supply model paths or load another model.
     disabled_component_ids: str = ""
@@ -146,7 +159,10 @@ class Settings(BaseSettings):
                     "multipart_overhead_bytes", "readiness_probe_timeout_seconds",
                     "audio_max_duration_seconds", "audio_max_sample_rate_hz", "audio_max_channels",
                     "audio_timeout_seconds", "voice_max_upload_bytes",
-                    "voice_max_duration_seconds", "voice_timeout_seconds"):
+                    "voice_max_duration_seconds", "voice_timeout_seconds",
+                    "speech_timeout_seconds", "speech_chunk_timeout_seconds", "speech_cache_ttl_seconds",
+                    "speech_cache_max_bytes", "speech_job_max_bytes", "speech_cache_max_jobs",
+                    "speech_requests_per_minute"):
             if getattr(self, key) <= 0:
                 raise ValueError(f"{key} must be positive")
         for key in ("copilot_daily_requests", "copilot_daily_output_tokens", "copilot_global_daily_requests",
@@ -180,6 +196,11 @@ class Settings(BaseSettings):
         if (self.voice_max_upload_bytes > 4 * 1024 * 1024
                 or self.voice_max_duration_seconds > 60 or self.voice_timeout_seconds > 60):
             raise ValueError("Voice requests must retain bounded upload, duration and processing limits")
+        if (self.speech_timeout_seconds > 600 or self.speech_chunk_timeout_seconds > 120
+                or self.speech_cache_ttl_seconds > 3600 or self.speech_cache_max_jobs > 64
+                or self.speech_cache_max_bytes > 256 * 1024 * 1024
+                or self.speech_job_max_bytes > self.speech_cache_max_bytes):
+            raise ValueError("Speech output must retain bounded deadlines and transient cache limits")
         if not self.auth_cookie_secure and self.env != "development":
             raise ValueError("HTTP authentication is limited to development loopback")
         if self.website_bridge_secret and len(self.website_bridge_secret.get_secret_value()) < 32:

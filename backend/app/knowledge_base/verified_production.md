@@ -23,6 +23,13 @@ Project-authored practice advice: For an original loop, sketch a restrained open
 
 Source: [Ableton](https://learningmusic.ableton.com/song-structure/song-structure.html). Review: agent checked 2026-10-05; independent human/music expert pending.
 
+## Perceived musical energy build release fixed BPM tempo groove complexity dynamic range
+Project-authored craft advice, not a measured energy scale or a manufacturer claim: preserve a requested fixed tempo. Shape movement through accent/groove, articulation, register/timbre, tension/release or arrangement contrast. Layering and density are usable options, with tradeoffs: more rhythmic complexity or more layers is not automatically more energetic, and can obscure the groove or reduce contrast. Keep perceived loudness, dynamic range and musical energy distinct. Dynamic range describes the difference between quieter and louder levels; it is not another name for average loudness or turning up playback volume. BPM, complexity and dynamic range alone cannot reliably rank a listener's experience across tracks. Offer reversible options and explain when each could help or weaken the intended motion. Compare the same passage at matched perceived loudness, then check the transition in context. Do not claim to have heard unexamined tracks.
+
+Provenance: RORO project-authored advisory guidance, 2026-11-15. No external publisher attribution or independently verified energy metric; human/music expert review pending.
+
+Technical-definition cross-check, 2026-11-19: [Yamaha, What Is Loudness?, Dynamic Range section](https://hub.yamaha.com/proaudio/recording/what-is-loudness/). This supports the level/dynamic-range distinction, not a universal measure of musical energy or the project's creative suggestions.
+
 ## Subtractive synthesis oscillator filter envelope ADSR sustain release and pluck
 A subtractive sound path uses an oscillator source, filtering and amplitude shaping. Ableton Analog has separate filter and amplitude envelopes. ADSR sustain is a held level; release controls the fade after a note is released. A filter envelope shapes tone, while an amplitude envelope shapes loudness.
 

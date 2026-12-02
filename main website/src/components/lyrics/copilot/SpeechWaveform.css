@@ -1,0 +1,77 @@
+.copilot-native .speech-waveform {
+  width: min(100%, 27rem);
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: clamp(0.25rem, 2vw, 1rem);
+}
+
+.copilot-native .speech-waveform[hidden] {
+  display: none;
+}
+
+.copilot-native .speech-waveform-ribbon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(2px, 0.65vw, 5px);
+  height: clamp(3.4rem, 14vw, 4.75rem);
+}
+
+.copilot-native .speech-waveform-ribbon::before {
+  position: absolute;
+  inset: 5% 2%;
+  z-index: -1;
+  display: block;
+  background: radial-gradient(ellipse, var(--accent-soft), transparent 70%);
+  opacity: 0.22;
+  transition: opacity 160ms ease;
+  content: "";
+}
+
+.copilot-native .speech-waveform-bar {
+  display: block;
+  width: min(100%, 8px);
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.4;
+  transform: scaleY(var(--speech-rest));
+  transition: transform 140ms ease-out, opacity 140ms ease-out;
+}
+
+.copilot-native .speech-waveform[data-waveform-phase="preparing"] .speech-waveform-ribbon::before {
+  opacity: 0.58;
+}
+
+.copilot-native .speech-waveform[data-waveform-phase="preparing"] .speech-waveform-bar {
+  opacity: 0.56;
+}
+
+.copilot-native .speech-waveform[data-waveform-phase="playing"] .speech-waveform-bar {
+  transform: scaleY(var(--speech-height, var(--speech-rest)));
+  transition: opacity 140ms ease-out;
+}
+
+.copilot-native .speech-waveform[data-waveform-phase="playing"] [data-waveform-signal="active"]::before {
+  opacity: 0.94;
+}
+
+.copilot-native .speech-waveform[data-waveform-phase="playing"] [data-waveform-signal="active"] .speech-waveform-bar {
+  background: linear-gradient(180deg, var(--accent-hover, var(--accent)), var(--accent));
+  opacity: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-native .speech-waveform-ribbon::before,
+  .copilot-native .speech-waveform .speech-waveform-bar {
+    transition: none;
+  }
+
+  .copilot-native .speech-waveform[data-waveform-phase="playing"] .speech-waveform-bar {
+    transform: scaleY(var(--speech-rest));
+    opacity: 0.78;
+  }
+}

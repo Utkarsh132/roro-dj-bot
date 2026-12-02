@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable
 
 from app.services.knowledge import GENRE_FACTS
-from app.services.response_contract import instruction_text
+from app.services.response_contract import instruction_text, _NUM, _number
 
 PLAN_INTENT_RE = re.compile(
     r"\b(?:setlist|set\s+list|set\s+(?:arc|plan)|(?:dj\s+)?set|slot)\b|"
@@ -23,6 +23,41 @@ GENRE_ALIASES = {
     "tech house": "minimal / tech house", "minimal": "minimal / tech house",
     "dnb": "drum and bass", "drum & bass": "drum and bass",
 }
+
+
+def _supported_outline(turns: Iterable[str]) -> bool:
+    """Decline constraints that the fixed four-phase renderer cannot express.
+
+    These are already scoped live instructions, newest first. A newer explicit
+    phase count supersedes an older count; other unrepresented requirements
+    remain on the model path, including during short input clarifications.
+    This is a renderer capability check, not a second response contract.
+    """
+    turns = list(turns)
+    for turn in turns:
+        counts = re.findall(rf"\b({_NUM})\s*[- ]\s*(?:phases?|sections?|stages?|parts?)\b", turn, re.I)
+        counts += re.findall(rf"\b(?:phase|section|stage|part)\s+count\s*(?:is|of|:|=)?\s*({_NUM})\b", turn, re.I)
+        if counts:
+            if any(_number(value) != 4 for value in counts):
+                return False
+            break
+    unsupported = (
+        # The renderer has no authored-layout or custom-boundary representation.
+        rf"\b(?:phases?|sections?)\s+(?:named|called|labelled|labeled|titled)\b|"
+        rf"\b(?:intro|outro|opening|closing|verse|chorus)\s*:|"
+        r"\b\d{1,3}:[0-5]\d\s*[-–—]\s*\d{1,3}:[0-5]\d\b|"
+        rf"\b\d{{1,3}}(?::[0-5]\d)?\s*[-–—]\s*\d{{1,3}}(?::[0-5]\d)?\s*(?:minutes?|mins?|min)\b|"
+        rf"\b(?:first|last|next)\s+{_NUM}\s+minutes?\b|"
+        # Its default arc cannot promise a quiet endpoint or instrumental scope.
+        r"\bquiet(?:ly)?\b|\b(?:soft|gentle)\s+(?:opening|start|ending|finish)\b|"
+        r"\binstrumental\b|\bvocal[- ]free\b|"
+        r"\b(?:no|without)\s+(?:vocals?|speaking|narration|talking|mcs?)\b|"
+        # It gives one general transition note, not a transition for each phase.
+        r"\btransitions?\b[^.!?\n]{0,60}\b(?:each|every|per)\s+(?:phase|section)\b|"
+        r"\b(?:each|every|per)\s+(?:phase|section)\b[^.!?\n]{0,60}\btransitions?\b|"
+        rf"\benergy\s+(?:target\s*)?(?:(?:of|at|is)\s*)?{_NUM}\s*(?:/\s*10|out\s+of\s+10)\b"
+    )
+    return not any(re.search(unsupported, turn, re.I) for turn in turns)
 
 
 def _genre_from_request(message: str) -> tuple[str, tuple[int, int]] | None:
@@ -130,6 +165,10 @@ def plan_for_request(message: str, history: Iterable[dict[str, str]] = ()) -> di
     # Prefer this turn's choices; older turns only fill unspecified inputs.
     relevant = prior[plan_index:] if plan_index is not None else []
     turns = [active, *reversed(relevant)] if continuing or PLAN_INTENT_RE.search(active) else [active]
+    if not _supported_outline(turns):
+        # Returning no plan also avoids fixing an incompatible four-phase
+        # outline in model context. The original request/history stay intact.
+        return None
     duration = next((value for turn in turns if (value := _duration(turn)) is not None), None)
     genre_match = next((value for turn in turns if (value := _genre_from_request(turn))), None)
     if duration is None or duration < 4 or not genre_match:

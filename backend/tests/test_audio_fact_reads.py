@@ -180,6 +180,18 @@ def test_absent_authorized_evidence_is_not_replaced_by_a_filename():
     assert try_audio_measurements(PURE, None) is None
 
 
+@pytest.mark.parametrize("question", [
+    "Report duration, sample rate, channel count and per-channel RMS. Do not infer key or loudness.",
+    "Report duration and per-source-channel RMS.",
+    "Report duration and sample peak for both source-channels.",
+])
+def test_supported_multi_field_reads_preserve_hyphenated_channel_scope(question, stereo_evidence):
+    reply = try_audio_measurements(question, stereo_evidence)
+    assert reply is not None
+    assert "Duration:" in reply
+    assert "Source channel 1" in reply and "Source channel 2" in reply
+
+
 @pytest.mark.parametrize("message", [
     "Report the measured duration.",
     "How long is this audio?",

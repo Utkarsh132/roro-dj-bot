@@ -42,71 +42,57 @@
 .copilot-native svg { flex-shrink: 0; }
 .copilot-native .app-shell,
 .copilot-native .copilot-workspace { width: 100%; min-width: 0; }
-.copilot-native .copilot-workspace { padding-top: 1rem; }
 
-/* These controls are part of the page, with no second site header. */
+
+/* Secondary tools and conversation history sit above the conversation. */
 .copilot-native .copilot-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 0.5rem 1rem;
+  width: min(100%, 940px);
+  margin-inline: auto;
 }
-.copilot-native .copilot-tools {
+.copilot-native :is(.workspace-tool-menu, .text-playback-settings) { position: relative; min-width: 0; }
+.copilot-native :is(.workspace-tool-menu, .text-playback-settings) > summary {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.375rem;
-  min-width: 0;
-}
-.copilot-native .copilot-toolbar-account {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  min-width: 0;
-}
-.copilot-native .copilot-tools button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 42px;
-  padding: 0.5rem 0.875rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
+  min-height: 44px;
+  padding: 0.35rem 0.625rem;
   color: var(--text-secondary);
-  font-family: var(--font-nav, var(--font-sans));
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  list-style: none;
 }
-.copilot-native .copilot-tools button:hover {
-  color: var(--text-primary);
-  background: var(--surface-sunken);
+.copilot-native :is(.workspace-tool-menu, .text-playback-settings) > summary::-webkit-details-marker { display: none; }
+.copilot-native .workspace-tool-menu nav {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 35;
+  width: max-content;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.375rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+  background: var(--surface-overlay, var(--surface-raised));
+  box-shadow: var(--shadow-overlay);
 }
-.copilot-native .copilot-tools .nav-active {
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+.copilot-native .workspace-tool-menu nav button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  color: var(--text-secondary);
+  text-align: start;
+}
+.copilot-native .workspace-tool-menu nav button:is(:hover, [aria-pressed='true']) {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--text-primary);
 }
-.copilot-native .connection {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  white-space: nowrap;
-}
-.copilot-native .connection i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-success-500);
-}
-.copilot-native .connection.offline i { background: var(--text-muted); }
+.copilot-native .workspace-tool-menu nav p { padding: 0.5rem; font-size: 0.8125rem; }
 .copilot-native .eyebrow {
   color: var(--accent);
   font-size: 0.6875rem;
@@ -138,7 +124,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.5rem 0.875rem;
   list-style: none;
   border: 1px solid var(--border-subtle);
@@ -154,7 +140,7 @@
 .copilot-native .account-menu-content {
   position: absolute;
   top: calc(100% + 0.5rem);
-  right: 0;
+  left: 0;
   z-index: 30;
   width: min(350px, calc(100vw - 2.5rem));
   max-height: min(480px, 60dvh);
@@ -204,7 +190,6 @@
   padding: 0.75rem 0 1.25rem;
   text-align: center;
 }
-.copilot-native .copilot-welcome > svg { width: 24px; height: 24px; color: var(--accent); }
 .copilot-native .copilot-welcome h2 { font-size: clamp(1.25rem, 2.5vw, 1.75rem); }
 .copilot-native .copilot-welcome p { width: 100%; color: var(--text-secondary); font-size: 0.875rem; }
 .copilot-native .chat-shell {
@@ -231,7 +216,7 @@
   scrollbar-color: var(--border-strong) transparent;
 }
 .copilot-native .landing .messages:empty { display: none; }
-.copilot-native .started { max-width: 1100px; }
+.copilot-native .started { max-width: 940px; }
 .copilot-native .started .messages { max-height: min(560px, 58dvh); padding-bottom: 1.5rem; }
 .copilot-native .message {
   display: flex;
@@ -247,9 +232,8 @@
 .copilot-native .message > svg { margin-top: 0.25rem; color: var(--accent); }
 .copilot-native .message.assistant {
   align-self: flex-start;
-  border: 1px solid var(--border-subtle);
-  border-bottom-left-radius: 0.375rem;
-  background: color-mix(in srgb, var(--surface-raised) 70%, transparent);
+  max-width: min(100%, 74ch);
+  background: transparent;
 }
 .copilot-native .message.user {
   align-self: flex-end;
@@ -294,34 +278,7 @@
   background: var(--surface-raised);
   transition: border-color 200ms ease, box-shadow 200ms ease;
 }
-.copilot-native .composer::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(115deg,
-    color-mix(in srgb, var(--accent) 7%, transparent),
-    color-mix(in srgb, var(--accent) 20%, transparent) 30%,
-    color-mix(in srgb, var(--secondary) 18%, transparent) 55%,
-    color-mix(in srgb, var(--accent) 8%, transparent) 80%);
-  background-size: 240% 240%;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 200ms ease;
-}
-.copilot-native .composer:focus-within {
-  border-color: transparent;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 4%, transparent);
-}
-.copilot-native .composer:focus-within::before {
-  opacity: 1;
-  animation: copilot-border-shimmer 14s ease-in-out infinite;
-}
+.copilot-native .composer:focus-within { border-color: var(--accent); }
 .copilot-native .composer textarea {
   width: 100%;
   min-width: 0;
@@ -347,18 +304,50 @@
 .copilot-native .composer .send-button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   flex-shrink: 0;
   border: 1px solid var(--border-subtle);
   border-radius: 50%;
   background: transparent;
   color: var(--text-secondary);
 }
-.copilot-native .composer .tool-button:hover { color: var(--accent); border-color: var(--accent); }
-.copilot-native .composer .send-button { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
-.copilot-native .composer .send-button:hover { background: var(--accent-hover, var(--accent)); }
-.copilot-native .composer :is(.send-button.is-stop, .tool-button.listening) { background: var(--danger); border-color: var(--danger); color: var(--text-inverse); }
+.copilot-native .composer .stop-placeholder { visibility: hidden; }
+.copilot-native .composer .tool-button:not(.attachment-button):enabled:hover { color: var(--accent); border-color: var(--accent); }
+.copilot-native .composer .tool-button.listening { background: var(--danger); border-color: var(--danger); color: var(--text-inverse); }
+
+/* Mix with a neutral shade so every state follows the wordmark's live hue. */
+.copilot-native .composer :is(.send-button, .attachment-button) {
+  --composer-shade-base: oklch(0.18 0 0);
+  --composer-button-fill: var(--accent);
+  --composer-button-hover: var(--accent-hover);
+  --composer-button-border: var(--composer-button-fill);
+  --composer-button-icon: var(--accent-contrast);
+  background-color: var(--composer-button-fill);
+  border-color: var(--composer-button-border);
+  color: var(--composer-button-icon);
+}
+.copilot-native .composer .attachment-button {
+  --composer-button-fill: color-mix(in oklab, var(--accent) 31%, var(--composer-shade-base));
+  --composer-button-hover: color-mix(in oklab, var(--accent) 36%, var(--composer-shade-base));
+  --composer-button-border: color-mix(in oklab, var(--accent) 86%, var(--composer-shade-base));
+  --composer-button-icon: color-mix(in oklab, var(--accent-hover) 80%, white);
+}
+.copilot-native .composer :is(.send-button, .attachment-button):enabled:hover {
+  background-color: var(--composer-button-hover);
+}
+.copilot-native .composer :is(.send-button, .attachment-button):enabled:active {
+  background-color: color-mix(in oklab, var(--composer-button-fill) 92%, var(--composer-shade-base));
+}
+.copilot-native .composer :is(.send-button, .attachment-button):focus-visible {
+  outline-color: var(--accent);
+}
+.copilot-native .composer :is(.send-button, .attachment-button):disabled {
+  opacity: 1;
+  background-color: color-mix(in oklab, var(--composer-button-fill) 78%, var(--composer-shade-base));
+  border-color: color-mix(in oklab, var(--composer-button-border) 78%, var(--composer-shade-base));
+}
 .copilot-native .attach-chip {
   display: inline-flex;
   align-items: center;
@@ -538,22 +527,13 @@
 @keyframes copilot-spin { to { transform: rotate(360deg); } }
 @keyframes copilot-bounce { to { height: 7px; opacity: 0.3; } }
 @keyframes copilot-blink { to { opacity: 0.25; } }
-@keyframes copilot-border-shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
 @media (max-width: 900px) {
   .copilot-native .upload-layout { grid-template-columns: minmax(0, 1fr); }
   .copilot-native .message { max-width: 94%; }
 }
 @media (max-width: 600px) {
-  .copilot-native .copilot-toolbar { gap: 0.75rem; padding-bottom: 1rem; }
-  .copilot-native .copilot-tools { gap: 0.25rem; width: 100%; }
-  .copilot-native .copilot-tools button { flex: 1; gap: 0.375rem; min-height: 44px; padding: 0.5rem; font-size: 0.75rem; }
-  .copilot-native .copilot-tools button svg { width: 16px; height: 16px; }
-  .copilot-native .connection { font-size: 0.6875rem; }
-  .copilot-native .copilot-workspace { padding-top: 1rem; }
+  
+  
   .copilot-native .conversation-toolbar { justify-content: flex-start; gap: 0.375rem; }
   .copilot-native .conversation-toolbar .ghost-button,
   .copilot-native .conversation-menu summary { min-height: 44px; padding: 0.5rem 0.625rem; font-size: 0.75rem; }
@@ -566,8 +546,6 @@
   .copilot-native .suggestions button { min-height: 40px; padding: 0.5rem 0.625rem; font-size: 0.75rem; }
   .copilot-native .composer { padding: 0.75rem; border-radius: 1rem; }
   .copilot-native .composer textarea { min-height: 72px; font-size: 1rem; }
-  .copilot-native .composer .tool-button,
-  .copilot-native .composer .send-button { width: 44px; height: 44px; }
   .copilot-native .composer-right { gap: 0.25rem; }
   .copilot-native .role-trigger { min-height: 44px; padding: 0.375rem 0.25rem; font-size: 0.75rem; }
   .copilot-native .role-list { right: -45px; }
@@ -608,3 +586,42 @@
 
 /* A quiet beta notice, using the website fonts and surfaces. */
 .copilot-native .copilot-beta-notice{margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:var(--surface-soft);font-size:.8125rem;line-height:1.6}.copilot-native .copilot-beta-notice p{margin:0}.copilot-native .copilot-beta-notice p+p{margin-top:.25rem}.copilot-native .copilot-beta-notice strong{color:var(--text);font-weight:600}.copilot-native .copilot-beta-notice a{display:inline-flex;align-items:center;min-height:44px;margin-right:.5rem;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* Optional speech output follows existing controls, without changing text layout. */
+.copilot-workspace .spoken-answer-settings { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; padding:.7rem 1rem; border-bottom:1px solid var(--border, #333); font:inherit; }
+.copilot-workspace .spoken-answer-settings label { display:inline-flex; align-items:center; gap:.4rem; font-size:.85rem; min-height:44px; }
+.copilot-workspace .spoken-answer-settings input { accent-color:var(--accent, #e7a941); width:1rem; height:1rem; }
+.copilot-workspace .spoken-answer-settings select { background:var(--panel, #171717); color:inherit; border:1px solid var(--border, #444); border-radius:.45rem; padding:.4rem; min-height:44px; font:inherit; }
+.copilot-workspace .spoken-answer-settings button { min-height:44px; }
+.copilot-workspace .spoken-answer-settings small { font-size:.73rem; opacity:.7; }
+.copilot-workspace .spoken-answer-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; flex-basis:100%; padding-top:.65rem; }
+.copilot-workspace .spoken-answer-controls button { border:1px solid var(--border, #444); border-radius:.5rem; padding:.4rem .65rem; min-height:44px; color:inherit; background:transparent; font:inherit; font-size:.8rem; }
+.copilot-workspace .spoken-answer-controls button:hover:not(:disabled) { background:rgba(255,255,255,.06); }
+.copilot-workspace .spoken-answer-controls button:disabled { opacity:.45; cursor:not-allowed; }
+.copilot-workspace .spoken-answer-controls small { opacity:.6; font-size:.7rem; }
+.copilot-workspace .spoken-answer-controls [role=status], .copilot-workspace .spoken-global-error { font-size:.78rem; opacity:.85; flex-basis:100%; }
+@media (max-width: 480px) { .copilot-workspace .spoken-answer-settings { padding:.65rem; gap:.5rem; } .copilot-workspace .spoken-voice { margin-left:auto; } }
+
+.spoken-answer-controls { grid-column: 1 / -1; }
+
+.copilot-native .composer-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.375rem;
+}
+.copilot-native .text-playback-settings[open] { flex-basis: 100%; }
+.copilot-native .text-playback-settings .spoken-answer-settings { margin: 0; padding: 0; border: 0; }
+.copilot-native .composer-bar { flex-wrap: wrap; }
+.copilot-native .composer-right { margin-inline-start: auto; }
+.copilot-native .mode-speech .speech-stage-results {
+  max-height: min(26rem, 42dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.copilot-native .mode-speech .speech-result + .speech-result { margin-top: 0.625rem; }
+.copilot-native .mode-speech .messages { max-height: min(28rem, 42dvh); }
+.copilot-native .copilot-welcome { padding: 1rem 0; }
+.copilot-native :is(.conversation-toolbar .ghost-button, .suggestions button) { min-height: 44px; }
+.copilot-native .speech-result-label { margin: 0 0 0.375rem; font-size: 1rem; }

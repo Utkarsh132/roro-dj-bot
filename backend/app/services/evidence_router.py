@@ -19,10 +19,13 @@ _AUDIO_KEY_BOUNDARY = re.compile(
     r"(?:these|those|the)\s+(?:measured\s+)?(?:measurements|facts)\s+(?:alone\s+)?"
     r"(?:establish|determine|prove|confirm)\s+(?:(?:a|the|its)\s+)?(?:full\s+)?(?:musical\s+)?key\b"
 )
+# Words that indicate a different task (not a plain measurement read).
+# Connectors, qualifiers and ownership words are allowed; task verbs are not.
 _AUDIO_FILLERS = frozenset((
     "is are was were the a an my this that its it of for from in and please me "
     "measured source supplied current attached uploaded synthetic "
-    "audio file recording track sample i have can could you these those measurements levels values only"
+    "audio file recording track sample i have can could you these those measurements levels values only "
+    "do not can could would will should may might infer key loudness owned the attached file"
 ).split())
 
 
@@ -46,7 +49,7 @@ def try_audio_measurements(message: str, evidence: AudioEvidence | None) -> str 
     text = ceiling.sub(" ", text)
     key_boundary = bool(_AUDIO_KEY_BOUNDARY.search(text))
     text = _AUDIO_KEY_BOUNDARY.sub(" ", text)
-    per_channel = re.compile(r"\b(?:for\s+)?(?:each|both|all)(?:\s+source)?\s+channels?\b|\bper(?:\s+source)?\s+channel\b")
+    per_channel = re.compile(r"\b(?:for\s+)?(?:each|both|all)(?:[ -]+source)?[ -]+channels?\b|\bper[ -](?:source[ -])?channels?\b")
     each_channel = bool(per_channel.search(text))
     text = per_channel.sub(" ", text)
     if each_channel and has_ceiling:
@@ -67,8 +70,11 @@ def try_audio_measurements(message: str, evidence: AudioEvidence | None) -> str 
         if re.search(pattern, text):
             requested.append(field)
             text = re.sub(pattern, " ", text)
-    # Punctuation is harmless; every remaining word must be a known connective.
-    # Digits, quoted-material placeholders and unknown tasks intentionally fail.
+    # A supported prohibition is not a disjunctive measurement selection.
+    text = re.sub(r"\bdo\s+not\s+infer\s+(?:musical\s+)?key\s+(?:or|and)\s+loudness\b", " ", text)
+    # Recognize the whole remaining grammar, not a denylist of task verbs.
+    # Unknown scope, disjunction, processing, formatting or extra clauses must
+    # fall through instead of silently returning a subset of the request.
     leftovers = re.findall(r"\w+|[^\w\s.,?!:;/-]", text)
     if not requested or any(word not in _AUDIO_FILLERS for word in leftovers):
         return None

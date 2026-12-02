@@ -250,3 +250,38 @@ describe('website-authenticated local DJ bridge', () => {
     expect(await response.text()).toContain('Start the local DJ bot')
   })
 })
+
+describe('private spoken-answer bridge', () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  it.each([
+    ['api/v1/speech/status', 'GET'], ['api/v1/speech/jobs', 'POST'],
+    [`api/v1/speech/jobs/${id}`, 'GET'], [`api/v1/speech/jobs/${id}`, 'DELETE'],
+    [`api/v1/speech/jobs/${id}/chunks/0`, 'GET'], [`api/v1/speech/requests/${id}`, 'DELETE'],
+  ])('authenticates %s %s and requires CSRF for mutations', async (path, method) => {
+    const auth = access(); const upstream = vi.fn(async () => new Response('synthetic', { headers: { 'content-type': path.includes('chunks') ? 'audio/wav' : 'application/json' } }))
+    const response = await relay(request(path, { method, ...(method === 'GET' ? {} : { headers: { origin: 'http://localhost:3000' }, body: '{}' }) }), path.split('/'), upstream, auth)
+    expect(response.status).toBe(200); expect(auth.authenticate).toHaveBeenCalled(); expect(auth.assertCsrf).toHaveBeenCalledTimes(method === 'GET' ? 0 : 1)
+    expect(response.headers.get('cache-control')).toBe('no-store'); await response.text()
+    const denied = await relay(request(path, { method, ...(method === 'GET' ? {} : { headers: { origin: 'http://localhost:3000' }, body: '{}' }) }), path.split('/'), upstream,
+      access({ authenticate: async () => null }))
+    expect(denied.status).toBe(401)
+  })
+  it('forwards only a validated owned-history reference query', async () => {
+    const path = 'api/v1/speech/messages'; const upstream = vi.fn(async (url: URL | RequestInfo) => {
+      expect(String(url)).toContain('/api/v1/speech/messages?session_id=synthetic-session')
+      expect(String(url)).not.toContain('private_text'); return Response.json({ messages: [] })
+    })
+    const response = await relay(request(path + '?session_id=synthetic-session&private_text=ignored'), path.split('/'), upstream)
+    expect(response.status).toBe(200); await response.text()
+    const bad = await relay(request(path + '?session_id=../foreign'), path.split('/'), upstream)
+    expect(bad.status).toBe(422); expect(upstream).toHaveBeenCalledTimes(1)
+  })
+  it('denies cross-origin mutations, unsupported methods and arbitrary chunk paths', async () => {
+    const upstream = vi.fn(async () => Response.json({}))
+    const path = 'api/v1/speech/jobs'
+    expect((await relay(request(path, { method: 'POST', headers: { origin: 'https://other.example' }, body: '{}' }), path.split('/'), upstream)).status).toBe(403)
+    expect((await relay(request(path), path.split('/'), upstream)).status).toBe(405)
+    expect((await relay(request(`api/v1/speech/jobs/${id}/chunks/private.wav`), ['api','v1','speech','jobs',id,'chunks','private.wav'], upstream)).status).toBe(404)
+    expect(upstream).not.toHaveBeenCalled()
+  })
+})

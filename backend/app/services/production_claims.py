@@ -328,10 +328,135 @@ def _qualified(clause: str, match: re.Match) -> bool:
     return _positive_no_reduction_condition(clause)
 
 
+def audio_claims_require_buffering(request) -> bool:
+    """The same narrow request scope governs validation and pre-display repair.
+
+    Actual source reads and personal audio diagnostics need evidence checks.
+    General explanations, music arithmetic and control suggestions continue to
+    stream normally. This is not a detector for arbitrary factual hallucination.
+    """
+    if request is None:
+        return True
+    if request.audio_analysis_id:
+        return True
+    text = request.effective_message.casefold()
+    return bool(re.search(r"\b(?:audio|file|recording|track|mix|pad|vocal|sample|mono|stereo)\b", text)
+        and re.search(r"\b(?:my|our|this|uploaded|attached|i|weakens|disappears|sounds|measure\w*|analy[sz]\w*|diagnos\w*)\b", text))
+
+
+_AUDIO_NUMBER = r"[-+−]?\d+(?:\.\d+)?(?:e[-+]?\d+)?"
+_AUDIO_VALUE_LINK = (r"(?:\s+(?:level|value|reading|coefficient|loss|relative|of|for|the|your|this|that|my|our|"
+                     r"uploaded|attached|audio|file|recording|track|pad|mix|sample|left|right|"
+                     r"is|was|are|were|measured|measures|at|as|approximately|about|around)|"
+                     r"\s+channel\s+[12]|\s*[:=])*\s*")
+_AUDIO_CLAIM_FIELDS = (
+    ("rms", rf"\b(?:sample\s+)?rms\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*dB(?:FS)?\b"),
+    ("true_peak", rf"\btrue[ -]peak\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*dB(?:TP|FS)?\b"),
+    ("peak", rf"\b(?:sample[ -])?peak\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*dB(?:FS)?\b"),
+    ("correlation", rf"\b(?:stereo\s+)?correlation\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})"),
+    ("mono_sum", rf"\bmono[ -]sum\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*dB\b"),
+    ("mono_energy", rf"\bmono[ -]sum\s+energy\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})"),
+    ("duration", rf"\bduration\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*(?:seconds?|s)\b"),
+    ("rate", rf"\b(?:sample|sampling)[ -]rate\b{_AUDIO_VALUE_LINK}({_AUDIO_NUMBER})\s*(?:k?Hz)\b"),
+    ("channels", rf"\b(?:channel[ -]count|source\s+channels)\b\s*(?:is|are|:|=)?\s*({_AUDIO_NUMBER})"),
+    ("lufs", rf"({_AUDIO_NUMBER})\s*LUFS\b"),
+)
+
+
+def _audio_numbers(text):
+    """Field-specific assertions, not arbitrary decimal numbers."""
+    for field, pattern in _AUDIO_CLAIM_FIELDS:
+        for match in re.finditer(pattern, text, re.I):
+            if field == "peak" and re.search(r"true[ -]$", text[max(0, match.start()-6):match.start()], re.I):
+                continue
+            number = match.group(1).replace("−", "-")
+            value = float(number)
+            if field == "rate" and re.search(r"kHz\b", match.group(), re.I):
+                value *= 1000
+            yield field, value, number, match
+
+
+def validate_audio_claims(reply: str, audio_evidence=None, *, request=None, tool_evidence=()) -> tuple[Violation, ...]:
+    """Check scoped source-measurement assertions against selected provenance.
+
+    Caller authorization/expiry checks remain authoritative. Evidence must match
+    the requested analysis ID; its mere presence grants no numeric exemption.
+    Only the listed source fields are checked; a pass is not general truth or
+    musical-quality verification. Hypotheses and settings are not measurements.
+    """
+    if not audio_claims_require_buffering(request):
+        return ()
+    from app.schemas import AudioEvidence
+    selected = None
+    expected_id = getattr(request, "audio_analysis_id", None)
+    for item in audio_evidence or ():
+        try:
+            evidence = item if isinstance(item, AudioEvidence) else AudioEvidence.model_validate(item)
+        except (ValueError, TypeError):
+            continue
+        if expected_id and evidence.analysis_id == expected_id:
+            selected = evidence
+            break
+    supplied = getattr(request, "effective_message", "")
+    user_values = {}
+    for field, value, _, _ in _audio_numbers(supplied):
+        user_values.setdefault(field, []).append(value)
+    text = unicodedata.normalize("NFKC", reply)
+    for clause in re.split(r"(?<=[.!?;])\s+|\n", text):
+        for field, value, number, match in _audio_numbers(clause):
+            prefix, suffix = clause[:match.start()], clause[match.end():]
+            # Conditional examples and instructions do not assert measured facts.
+            if (re.search(r"\b(?:if|suppose|hypothetical|for example|e\.g\.|try|set|aim|target|consider)\b", prefix, re.I)
+                    or re.match(r"\s*(?:check|measure|test|compare|watch|inspect)\b", prefix, re.I)
+                    or re.match(r"\s*(?:a|an)\b", prefix, re.I)
+                    and not re.search(r"\b(?:your|my|our|this|uploaded|attached)\b", clause, re.I)
+                    and re.match(r"\s*(?:would|could|might|means|corresponds)\b", suffix, re.I)
+                    or re.search(r"\bhypothetical\s+example\b", suffix, re.I)
+                    or re.search(r"\b(?:unsupported|unverified|not measured|cannot verify|not established)\b", suffix, re.I)
+                    or clause.rstrip().endswith("?")):
+                continue
+            candidates = []
+            fake_analysis = bool(re.search(r"\b(?:i|we)\s+(?:have\s+)?(?:measured|analy[sz]ed|detected)\b", clause, re.I))
+            if not fake_analysis:
+                # A value in user material is not a newly measured property of
+                # the selected file. Preserve its reported-data provenance.
+                if re.search(r"\b(?:you\s+(?:reported|supplied|measured|gave|said)|according\s+to\s+you|(?:supplied|reported|stated)\s+(?:rms|sample|peak|correlation|duration|values?))\b", clause, re.I):
+                    candidates.extend(user_values.get(field, ()))
+                if field == "duration" and not re.search(r"\bmeasured\b", clause, re.I):
+                    for tool in tool_evidence:
+                        if tool.operation == "duration" and tool.status == "success":
+                            rational = tool.output.get("total_seconds", {})
+                            if rational.get("denominator"):
+                                candidates.append(rational["numerator"] / rational["denominator"])
+            post = bool(re.search(r"\b(?:after\s+(?:the\s+)?eq|post[ -]eq|processed)\b", clause, re.I)
+                        or re.search(r"\b(?:after\s+eq|post[ -]eq)\b", supplied, re.I)
+                        and not re.search(r"\b(?:original|source|unprocessed|before\s+eq)\b", clause, re.I))
+            if selected is not None and not post:
+                m = selected.measurements
+                if field in {"rms", "peak"}:
+                    channel = re.search(r"\bchannel\s+([12])\b", clause, re.I)
+                    channels = [c for c in m.channels if channel is None or c.channel_index == int(channel[1])-1]
+                    if len(m.channels) == 1 or channel:
+                        candidates.extend(c.rms_dbfs if field == "rms" else c.sample_peak_dbfs for c in channels)
+                else:
+                    actual = {"duration": m.source.duration_seconds, "rate": m.source.sample_rate_hz,
+                              "channels": m.source.channel_count, "correlation": m.stereo.correlation,
+                              "mono_sum": m.stereo.mono_sum_relative_db, "mono_energy": m.stereo.mono_sum_energy}.get(field)
+                    if actual is not None:
+                        candidates.append(actual)
+            decimals = len(number.split(".", 1)[1].split("e", 1)[0]) if "." in number else 0
+            tolerance = .5 * 10 ** -decimals
+            if field in {"correlation", "channels", "rate"} or re.search(r"\bexactly\b", clause, re.I):
+                tolerance = min(tolerance, .005)
+            if not any(abs(value - actual) <= tolerance + 1e-8 for actual in candidates):
+                return (Violation("audio_measurement_invention",
+                    "Source-measurement assertions must agree with supplied values or the selected owned analysis",
+                    "unsupported " + field + " assertion"),)
+    return ()
+
+
 def validate_production_claims(reply: str, contract: ResponseContract, sources) -> tuple[Violation, ...]:
     rules = production_claim_rules(contract, sources)
-    if not rules:
-        return ()
     # Quoted material, code and reference boundaries have the same policy as
     # the response contract. A quoted claim being critiqued is not an assertion.
     text = unicodedata.normalize("NFKC", instruction_text(reply)).casefold().replace("’", "'")

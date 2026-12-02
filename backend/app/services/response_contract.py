@@ -908,10 +908,13 @@ _DIAGNOSTIC_EXAMPLES = {
         "version to match perceived loudness while leaving peak headroom. Equal peaks are not equal loudness."
     ),
     "Mono": (
-        "Compare the same synth loop solo and in the mix, stereo versus mono. If it thins even solo, "
-        "bypass just its widener, or one chorus/delay, and restore it afterwards; recovery suggests "
-        "processing-related cancellation, not proof. If solo survives but disappears in the mix, masking/balance "
-        "is more likely. A uniform drop may be a sum/output-level difference. Match perceived loudness using "
+        "Compare the same loop solo and in the mix, stereo versus mono. Separate cases: "
+        "(1) If it thins even solo, "
+        "bypass just its widener, or one chorus/delay, then restore it; recovery suggests "
+        "processing-related cancellation, not proof. (2) If solo survives but disappears in the mix, masking/balance "
+        "is more likely only in that branch; do not use a solo failure as evidence for masking. "
+        "(3) A uniform drop may be a sum/output-level difference. Mono weakness alone does not establish the cause. "
+        "Match perceived loudness using "
         "post-sum output trim, attenuating the louder state with peak headroom before judging."
     ),
     "Kick/bass": (
@@ -1053,29 +1056,29 @@ def _diagnostic_guidance(contract: ResponseContract, text: str) -> list[str]:
                 "does not identify routing."]
     if _sidechain_filter_task(text):
         guidance = ("Sidechain task: with active compression, detector EQ can change the audible main output "
-                "by changing gain reduction. Explain this causal consequence before the direct-path distinction. "
+                "by changing gain reduction. Explain this audible consequence, not only the absence of direct EQ; say can, not will. "
                 "For Ableton Compressor, detector EQ filters the internal input or selected external key before "
-                "gain is calculated and applied to the main audio. Main-path EQ filters the audio spectrum "
-                "directly; external-key selection chooses the trigger source. Detector filtering alone is not "
-                "multiband. Preserve the supplied operating and monitoring state; answer a definition without "
-                "an unrequested troubleshooting sequence.")
+                "gain is applied. Main-path EQ filters the audio spectrum directly; "
+                "external-key selection chooses the trigger source. Detector filtering alone is not multiband. "
+                "Preserve the supplied operating and monitoring state; compare cases separately, "
+                "without an unrequested troubleshooting sequence.")
         if re.search(r"\b(?:high[ -]?pass|hpf)\b", text):
             guidance += (" A detector high-pass reduces low-frequency triggering without directly EQing the "
                          "main signal.")
         if re.search(r"\bbypass(?:ed|ing)?\b|\bdeactivat\w*\b|\bdevice activator\b", text):
-            guidance += (" Distinguish the compressor's own bypass from another device's bypass. A device "
-                         "deactivated with Live's Device Activator leaves the signal unprocessed; a different "
-                         "device being bypassed is not a no-change condition for an active compressor.")
+            guidance += (" Device-off case: Live's Device Activator off leaves the signal unprocessed. "
+                         "Distinguish the compressor's own bypass from another device's bypass: a different "
+                         "device being bypassed is not a no-change condition for an active compressor. "
+                         "Clarify ambiguous bypass; main Dry/Wet 0% differs from deactivation.")
         if (re.search(r"\b(?:gain reduction|gr)\b", text)
                 and re.search(r"\b(?:zero|no|0(?:\.0+)?)\b", text)):
-            guidance += (" If gain reduction remains zero in both compared detector-EQ states, do not infer "
-                         "a changed compression envelope. Keep that zero-reduction comparison separate from "
-                         "the general active-compression possibility.")
+            guidance += (" Active/normal-monitoring case: If gain reduction remains zero in both compared "
+                         "detector-EQ states, do not infer a changed compression envelope. "
+                         "This is not bypass; keep the device active.")
         if re.search(r"\b(?:audition|listen|headphones?)\b", text):
-            guidance += (" In Ableton Compressor, an enabled "
-                         "headphones/Listen control makes the filtered trigger audible instead of the normal "
-                         "compressor output, even with zero gain reduction. Preserve whether Listen is on or "
-                         "off; do not contradict an enabled audition by saying the user cannot hear its filter.")
+            guidance += (" Active/audition case: Ableton's enabled headphones/Listen makes the filtered trigger "
+                         "audible instead of the normal compressor output, even with zero gain reduction. "
+                         "Preserve Listen on/off; a deactivated device is not auditioning.")
         if re.search(r"\bdry\s*/\s*wet\b", text):
             guidance += (" Ableton has two distinct Dry/Wet controls: sidechain Dry/Wet blends internal and "
                          "external detector inputs (external only at 100%, internal only at 0%, both at an "

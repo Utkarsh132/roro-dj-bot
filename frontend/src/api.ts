@@ -1,3 +1,4 @@
+import { SPEECH_AUTH_RESET_EVENT, type SpeechReference, type SpeechVoice, type SpeechManifest, type SpeechStatus } from "./speechOutput";
 import { ResponseFailure } from "./responseRecovery";
 import { voiceFilename, type VoiceAvailability, type VoiceTranscript } from "./voiceInput";
 import { clearLatencyTraces, type TurnLatencyTrace } from "./latencyTrace";
@@ -34,7 +35,7 @@ export function abortPrivateRequests(): void {
   for (const controller of requests) controller.abort();
   requests.clear();
 }
-export function clearAuthentication(): void { clearLatencyTraces(); abortPrivateRequests(); csrfToken = null; }
+export function clearAuthentication(): void { if (typeof window !== "undefined") window.dispatchEvent(new Event(SPEECH_AUTH_RESET_EVENT)); clearLatencyTraces(); abortPrivateRequests(); csrfToken = null; }
 function authenticationExpired(): never {
   clearAuthentication();
   if (typeof window !== "undefined") window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
@@ -234,4 +235,35 @@ export function transcribeVoice(audio: Blob, signal?: AbortSignal): Promise<Voic
   const body = new FormData();
   body.append("file", audio, voiceFilename(audio));
   return privateRequest("/api/v1/voice/transcribe", { method: "POST", body, signal });
+}
+
+
+// Speech always resolves an owned saved answer server-side; no browser text is sent.
+export async function speechAvailability(signal?: AbortSignal): Promise<SpeechStatus> {
+  return privateRequest("/api/v1/speech/status", { signal, cache: "no-store" });
+}
+export async function speechMessages(sessionId: string, signal?: AbortSignal): Promise<{ messages: { index: number; message_id: number; content_sha256: string }[] }> {
+  return privateRequest(`/api/v1/speech/messages?session_id=${encodeURIComponent(sessionId)}`, { signal, cache: "no-store" });
+}
+export async function createSpeech(reference: SpeechReference, voice: SpeechVoice, signal: AbortSignal, requestId: string): Promise<SpeechManifest> {
+  return privateRequest("/api/v1/speech/jobs", { method: "POST", signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...reference, voice, request_id: requestId }) });
+}
+export async function getSpeechJob(id: string, signal: AbortSignal): Promise<SpeechManifest> {
+  return privateRequest(`/api/v1/speech/jobs/${encodeURIComponent(id)}`, { signal, cache: "no-store" });
+}
+export async function getSpeechAudio(id: string, index: number, signal: AbortSignal): Promise<Blob> {
+  return privateRequest(`/api/v1/speech/jobs/${encodeURIComponent(id)}/chunks/${index}`, { signal, cache: "no-store" }, async (response, checkCurrent) => {
+    if (!response.ok) return parseResponse<Blob>(response, checkCurrent);
+    const length = Number(response.headers.get("content-length"));
+    if (length > 8 * 1024 * 1024) throw new Error("Speech segment exceeded its size limit.");
+    const blob = await response.blob(); checkCurrent();
+    if (!blob.size || blob.size > 8 * 1024 * 1024) throw new Error("Speech segment was empty or too large.");
+    return blob;
+  });
+}
+export async function cancelSpeechJob(id: string): Promise<unknown> {
+  return privateRequest(`/api/v1/speech/jobs/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+export async function cancelSpeechRequest(id: string): Promise<unknown> {
+  return privateRequest(`/api/v1/speech/requests/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

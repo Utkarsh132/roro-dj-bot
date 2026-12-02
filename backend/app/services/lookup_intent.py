@@ -15,6 +15,12 @@ FRESH = re.compile(r"\b(latest|newest|recent\w*|news|today|tonight|current|this 
 EXPLICIT_SEARCH = re.compile(r"\b(search|look up|lookup|google|browse|online|web|internet)\b", re.I)
 _RESUME_LOOKUP = re.compile(r"\b(?:search|look\s+up|lookup|google|browse|use\s+(?:the\s+)?(?:web|internet)|go\s+online)\b", re.I)
 DESTINATIONS = re.compile(r"https?://\S+|\b[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}\b|(?:/Users/|/home/|file://|[A-Z]:\\)\S+")
+_REFERENCE_MODIFIER = r"(?:relevant|supporting|reliable|official|primary|credible|verified|existing|known|already)"
+_REFERENCE_AVAILABILITY = re.compile(
+    r"(?P<prefix>\b(?:cite|use|include|provide|give)\s+(?:(?:me|us)\s+)?"
+    r"(?:(?:an?|the|any|some|one|two|three)\s+)?(?:" + _REFERENCE_MODIFIER + r"\s+){0,3})"
+    r"(?P<availability>available)(?=\s+(?:" + _REFERENCE_MODIFIER + r"\s+){0,3}"
+    r"(?:sources?|references?|citations?|evidence|documentation|manuals?)\b)", re.I)
 _ACTION = (r"(?:(?:(?:web|internet|online)\s+)?(?:search(?:es|ing)?|lookups?|look(?:ing)?\s+up|googl(?:e|ing)|brows(?:e|ing))|"
            r"(?:use|using)\s+(?:the\s+)?(?:web|internet)|(?:go|going)\s+online|(?:web|internet)(?:\s+access)?)")
 _NEGATIVE = re.compile(
@@ -45,6 +51,12 @@ def lookup_clauses(message: str) -> tuple[LookupClause, ...]:
     # Destinations are data too. In particular their dots/paths must not create
     # new clauses or lookup instructions before the existing query sanitizer.
     masked = DESTINATIONS.sub(lambda match: " " * len(match.group()), masked)
+    # Requesting an available reference for an explanation is not a question
+    # about current product availability. Mask only this adjective in an
+    # explicit reference request; independent freshness/search terms survive.
+    # Keep offsets aligned with raw text for scoped public-query extraction.
+    masked = _REFERENCE_AVAILABILITY.sub(
+        lambda match: match.group("prefix") + " " * len(match.group("availability")), masked)
     clauses = []
     start = 0
     for boundary in [*_BOUNDARY.finditer(masked), None]:

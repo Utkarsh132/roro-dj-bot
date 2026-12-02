@@ -24,6 +24,7 @@ from app.services.exceptions import ProviderError, SessionConflictError, Session
 from app.services.logging_config import configure_logging
 from app.auth_routes import router as auth_router, get_current_auth
 from app.voice_routes import router as voice_router
+from app.speech_routes import router as speech_router
 from app.services.admission import AdmissionController, ReadinessProbe, RequestLimitError
 from app.middleware.request_limits import RequestBodyLimitMiddleware
 from app.middleware.private_cache import PrivateCacheMiddleware
@@ -66,6 +67,10 @@ async def lifespan(app):
         finally:
             warmup.cancel()
             await asyncio.gather(warmup, return_exceptions=True)
+            speech = getattr(app.state, "speech", None)
+            if speech is not None:
+                await speech.close()
+                del app.state.speech
             del app.state.service_http
 
 app = FastAPI(title="roroDJ API", version="0.1.0", lifespan=lifespan)
@@ -74,6 +79,7 @@ app.state.readiness = ReadinessProbe(settings)
 app.state.active_turns = ActiveTurnRegistry()
 app.include_router(auth_router)
 app.include_router(voice_router)
+app.include_router(speech_router)
 
 def get_private_repository(auth=Depends(get_current_auth), repository=Depends(get_repository)):
     return repository.scoped(auth)

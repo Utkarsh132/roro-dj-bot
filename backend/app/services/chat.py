@@ -361,6 +361,8 @@ class MLXProvider(ChatProvider):
                 return
             self._submission_started = True
             async with self._client("generation", 180) as client:
+                from app.services.evaluation_capture import capture_provider_prompt
+                capture_provider_prompt(self.settings, session, payload["messages"])
                 mark_timing("entry_to_provider_submit")
                 submission = ({'content': self._bounded_request.body} if self._bounded_request is not None
                               else {'json': payload})

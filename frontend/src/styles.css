@@ -154,3 +154,20 @@ main, .chat-layout, .chat-shell, .composer, .composer textarea { min-width: 0; }
 
 /* Signed-in Copilot beta notice; inherits the existing dark palette. */
 .copilot-beta-notice{margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:var(--surface-soft);font-size:.8125rem;line-height:1.6}.copilot-beta-notice p{margin:0}.copilot-beta-notice p+p{margin-top:.25rem}.copilot-beta-notice strong{color:var(--text);font-weight:600}.copilot-beta-notice a{display:inline-flex;align-items:center;min-height:44px;margin-right:.5rem;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* Optional speech output follows existing controls, without changing text layout. */
+.spoken-answer-settings { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; padding:.7rem 1rem; border-bottom:1px solid var(--border, #333); font:inherit; }
+.spoken-answer-settings label { display:inline-flex; align-items:center; gap:.4rem; font-size:.85rem; min-height:44px; }
+.spoken-answer-settings input { accent-color:var(--accent, #e7a941); width:1rem; height:1rem; }
+.spoken-answer-settings select { background:var(--panel, #171717); color:inherit; border:1px solid var(--border, #444); border-radius:.45rem; padding:.4rem; min-height:44px; font:inherit; }
+.spoken-answer-settings button { min-height:44px; }
+.spoken-answer-settings small { font-size:.73rem; opacity:.7; }
+.spoken-answer-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; flex-basis:100%; padding-top:.65rem; }
+.spoken-answer-controls button { border:1px solid var(--border, #444); border-radius:.5rem; padding:.4rem .65rem; min-height:44px; color:inherit; background:transparent; font:inherit; font-size:.8rem; }
+.spoken-answer-controls button:hover:not(:disabled) { background:rgba(255,255,255,.06); }
+.spoken-answer-controls button:disabled { opacity:.45; cursor:not-allowed; }
+.spoken-answer-controls small { opacity:.6; font-size:.7rem; }
+.spoken-answer-controls [role=status], .spoken-global-error { font-size:.78rem; opacity:.85; flex-basis:100%; }
+@media (max-width: 480px) { .spoken-answer-settings { padding:.65rem; gap:.5rem; } .spoken-voice { margin-left:auto; } }
+
+.spoken-answer-controls { grid-column: 1 / -1; }

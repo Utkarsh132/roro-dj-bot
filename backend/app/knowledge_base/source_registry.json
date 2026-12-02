@@ -329,7 +329,7 @@
     {
       "path": "verified_production.md",
       "retrieved_at": "2026-11-03",
-      "reviewed_at": "2026-11-03",
+      "reviewed_at": "2026-11-15",
       "origin": "Original summary checked against linked primary source; separately project-authored practice advice",
       "license": "Publisher retains rights; no source article, lyrics or media copied",
       "status": "agent_verified_human_domain_review_pending",
@@ -351,7 +351,20 @@
           "retrieved_at": "2026-10-27",
           "evidence_locator": "Detector/amplifier distinction and detector high-pass example; audible signal is not directly filtered"
         }
-      ]
+      ],
+      "state_comparison_recheck": {
+        "date": "2026-11-15",
+        "urls": [
+          "https://www.ableton.com/en/manual/live-audio-effect-reference/#compressor",
+          "https://www.ableton.com/en/manual/working-with-instruments-and-effects/#device-title-bar"
+        ],
+        "scope": "Active normal monitoring, active zero reduction, active detector audition and Device Activator off are separate cases; source facts unchanged; human expert review remains pending."
+      },
+      "quality_cohort_review": {
+        "checked_at": "2026-11-19",
+        "scope": "Existing source facts retained; scoped guidance distinguishes conditional cases instead of merging them. Independent domain review remains pending.",
+        "url": "https://www.ableton.com/en/manual/live-audio-effect-reference/#compressor"
+      }
     },
     {
       "path": "verified_production.md",
@@ -390,7 +403,12 @@
       "evidence_locator": "Utility: Mono and Bass Mono controls",
       "origin": "Original summary checked against linked primary source; separately project-authored practice advice",
       "license": "Publisher retains rights; no source article, lyrics or media copied",
-      "status": "agent_verified_human_domain_review_pending"
+      "status": "agent_verified_human_domain_review_pending",
+      "quality_cohort_review": {
+        "checked_at": "2026-11-19",
+        "scope": "Existing source facts retained; scoped guidance distinguishes conditional cases instead of merging them. Independent domain review remains pending.",
+        "url": "https://www.sonible.com/blog/stereo-to-mono/"
+      }
     },
     {
       "source_id": "prod-gain",
@@ -497,6 +515,29 @@
       "status": "agent_verified_human_domain_review_pending",
       "original_summary": "Ableton announced Live 12.4 in public beta and described Link Audio, which streams audio between enabled devices on a local network. This February announcement establishes its reported beta status on that date; it does not by itself verify stable release availability on October 5.",
       "excerpt_origin": "Bounded publisher-supplied HTML meta description; untrusted source evidence"
+    },
+    {
+      "source_id": "prod-perceived-energy",
+      "path": "verified_production.md",
+      "heading": "Perceived musical energy build release fixed BPM tempo groove complexity dynamic range",
+      "publisher": "RORO project-authored guidance",
+      "url": null,
+      "retrieved_at": null,
+      "reviewed_at": "2026-11-19",
+      "origin": "Project-authored creative advice; no manufacturer or objective energy-scale claim",
+      "license": "Project-authored prose; no third-party article or media copied",
+      "status": "project_authored_human_domain_review_pending",
+      "evidence_locator": "Advisory musical tradeoffs; no external factual verification or listening claim",
+      "technical_cross_checks": [
+        {
+          "publisher": "Yamaha",
+          "url": "https://hub.yamaha.com/proaudio/recording/what-is-loudness/",
+          "published_at": "2023-01-04",
+          "publication_date_source": "page byline",
+          "checked_at": "2026-11-19",
+          "scope": "Dynamic Range section distinguishes quiet/loud level contrast from average loudness; does not support a universal musical-energy metric or all craft suggestions."
+        }
+      ]
     }
   ]
 }

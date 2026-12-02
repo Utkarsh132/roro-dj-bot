@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-19",
+  "purpose": "Primary checks for limited task-scoped clarification after corrected actual-context trials",
+  "independent_human_domain_review": "pending",
+  "records": [
+    {
+      "path": "verified_production.md",
+      "retrieved_at": "2026-11-03",
+      "reviewed_at": "2026-11-15",
+      "origin": "Original summary checked against linked primary source; separately project-authored practice advice",
+      "license": "Publisher retains rights; no source article, lyrics or media copied",
+      "status": "agent_verified_human_domain_review_pending",
+      "source_id": "prod-sidechain-detector",
+      "heading": "Sidechain detector filtering EQ internal external compressor triggering and audible path",
+      "publisher": "Ableton",
+      "url": "https://www.ableton.com/en/manual/live-audio-effect-reference/",
+      "evidence_locator": "Live 12 manual 29.9 Compressor main Dry/Wet;29.9.1 Sidechain Parameters: external/internal trigger Dry/Wet versus main audio blend, detector EQ and headphones audition; Device Activator in23.2.1 rechecked2026-11-03. Intermediate trigger settings combine sources; no undocumented blend law inferred.",
+      "cross_checks": [
+        {
+          "publisher": "Ableton",
+          "url": "https://www.ableton.com/en/manual/working-with-instruments-and-effects/#device-title-bar",
+          "retrieved_at": "2026-11-03",
+          "evidence_locator": "23.2.1 Device Title Bar: deactivating a Live device leaves the signal unprocessed; distinguish this supplied state from active gain reduction and detector audition"
+        },
+        {
+          "publisher": "FabFilter",
+          "url": "https://www.fabfilter.com/learn/compression/side-chain-compression",
+          "retrieved_at": "2026-10-27",
+          "evidence_locator": "Detector/amplifier distinction and detector high-pass example; audible signal is not directly filtered"
+        }
+      ],
+      "state_comparison_recheck": {
+        "date": "2026-11-15",
+        "urls": [
+          "https://www.ableton.com/en/manual/live-audio-effect-reference/#compressor",
+          "https://www.ableton.com/en/manual/working-with-instruments-and-effects/#device-title-bar"
+        ],
+        "scope": "Active normal monitoring, active zero reduction, active detector audition and Device Activator off are separate cases; source facts unchanged; human expert review remains pending."
+      },
+      "quality_cohort_review": {
+        "checked_at": "2026-11-19",
+        "scope": "Existing source facts retained; scoped guidance distinguishes conditional cases instead of merging them. Independent domain review remains pending.",
+        "url": "https://www.ableton.com/en/manual/live-audio-effect-reference/#compressor"
+      }
+    },
+    {
+      "source_id": "prod-stereo",
+      "path": "verified_production.md",
+      "heading": "Stereo width mono compatibility polarity and phase cancellation checks",
+      "publisher": "Ableton",
+      "url": "https://www.ableton.com/en/manual/live-audio-effect-reference/",
+      "retrieved_at": "2026-10-05",
+      "reviewed_at": "2026-10-05",
+      "evidence_locator": "Utility: Mono and Bass Mono controls",
+      "origin": "Original summary checked against linked primary source; separately project-authored practice advice",
+      "license": "Publisher retains rights; no source article, lyrics or media copied",
+      "status": "agent_verified_human_domain_review_pending",
+      "quality_cohort_review": {
+        "checked_at": "2026-11-19",
+        "scope": "Existing source facts retained; scoped guidance distinguishes conditional cases instead of merging them. Independent domain review remains pending.",
+        "url": "https://www.sonible.com/blog/stereo-to-mono/"
+      }
+    },
+    {
+      "source_id": "prod-perceived-energy",
+      "path": "verified_production.md",
+      "heading": "Perceived musical energy build release fixed BPM tempo groove complexity dynamic range",
+      "publisher": "RORO project-authored guidance",
+      "url": null,
+      "retrieved_at": null,
+      "reviewed_at": "2026-11-19",
+      "origin": "Project-authored creative advice; no manufacturer or objective energy-scale claim",
+      "license": "Project-authored prose; no third-party article or media copied",
+      "status": "project_authored_human_domain_review_pending",
+      "evidence_locator": "Advisory musical tradeoffs; no external factual verification or listening claim",
+      "technical_cross_checks": [
+        {
+          "publisher": "Yamaha",
+          "url": "https://hub.yamaha.com/proaudio/recording/what-is-loudness/",
+          "published_at": "2023-01-04",
+          "publication_date_source": "page byline",
+          "checked_at": "2026-11-19",
+          "scope": "Dynamic Range section distinguishes quiet/loud level contrast from average loudness; does not support a universal musical-energy metric or all craft suggestions."
+        }
+      ]
+    }
+  ],
+  "evaluation_separation": "No heldout prompts or actual answers included in runtime guidance; evidence and full outputs remain private."
+}

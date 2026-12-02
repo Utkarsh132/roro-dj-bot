@@ -228,6 +228,58 @@ class SessionRepository:
             return copy.deepcopy(row.response_data) if row else None
         return self._execute(load)
 
+    def speech_message_index(self, session_id: str) -> list[dict]:
+        """Optional speech metadata without changing legacy history snapshots."""
+        import hashlib
+        def load(db):
+            self._guard(db, db.get(ChatSessionModel, session_id))
+            messages = db.scalars(select(ChatMessageModel).where(
+                ChatMessageModel.session_id == session_id).order_by(ChatMessageModel.id)).all()
+            return [{"index": index, "message_id": message.id,
+                     "content_sha256": hashlib.sha256(message.content.encode()).hexdigest()}
+                    for index, message in enumerate(messages) if message.role == "assistant"]
+        return self._execute(load)
+
+    def speech_document(self, session_id: str, *, message_id=None, client_turn_id=None) -> dict:
+        """Load one committed, owned assistant answer; never browser-provided text.
+
+        New answers use their immutable accepted-turn receipt. Historical replay
+        uses a stored assistant row, with its owner's current session authority.
+        Neither operation appends a conversation record or acquires model usage.
+        """
+        import hashlib
+        if (message_id is None) == (client_turn_id is None):
+            raise ValueError("Choose one saved answer identifier")
+        key = str(UUID(str(client_turn_id))) if client_turn_id is not None else None
+        def load(db):
+            session = db.get(ChatSessionModel, session_id)
+            self._guard(db, session)
+            if session is None:
+                raise SessionNotFoundError("Session not found")
+            if key is not None:
+                turn = db.scalar(select(AcceptedChatTurnModel).where(
+                    AcceptedChatTurnModel.session_id == session_id,
+                    AcceptedChatTurnModel.client_turn_id == key))
+                if turn is None or not isinstance(turn.response_data, dict):
+                    raise SessionNotFoundError("Saved answer not found")
+                content = turn.response_data.get("reply")
+                sources = turn.response_data.get("sources", [])
+                identity = "turn:" + key
+            else:
+                message = db.scalar(select(ChatMessageModel).where(
+                    ChatMessageModel.id == message_id, ChatMessageModel.session_id == session_id,
+                    ChatMessageModel.role == "assistant"))
+                if message is None:
+                    raise SessionNotFoundError("Saved answer not found")
+                content, sources = message.content, message.sources or []
+                identity = "message:" + str(message.id)
+            if not isinstance(content, str) or not content.strip():
+                raise SessionNotFoundError("Saved answer not found")
+            return {"text": content, "sources": copy.deepcopy(sources), "identity": identity,
+                    "content_sha256": hashlib.sha256(content.encode()).hexdigest(),
+                    "session_version": session.version}
+        return self._execute(load)
+
     def save_turn(self, session_id: str, runtime: Session, user: str, reply: str, version: int,
                   sources: Sequence[WebSource | dict] | None = None, *,
                   tool_evidence: Sequence[TheoryResult | dict] | None = None,

@@ -94,10 +94,13 @@ describe('explicit incomplete-answer recovery', () => {
       expect(source).toContain('{RECORDER_RELEASE_ENABLED && <button')
       expect(source).toContain('{FILE_TRANSCRIPTION_RELEASE_ENABLED && <>')
       expect(source).toContain('enabled: visible && (RECORDER_RELEASE_ENABLED || FILE_TRANSCRIPTION_RELEASE_ENABLED)')
-      expect(source).toContain('Live microphone capture is not included in this release.')
+      if (!file.startsWith('src/')) expect(source).toContain('Live microphone capture is not included in this release.')
       expect(source).toContain('transcribeRecording(file)')
       expect(source).toContain('aria-label="Attach audio"')
     }
+    const lyricLab = readFileSync(path.resolve('src/components/lyrics/lyric-lab-workspace.tsx'), 'utf8')
+    expect(lyricLab).toContain('{!RECORDER_RELEASE_ENABLED')
+    expect(lyricLab).toContain('Live microphone capture is not included in this release.')
   })
   it.each([false, true])('keeps incomplete recovery metadata through the website client (streaming=%s)', async streaming => {
     vi.stubGlobal('window', { location: { origin: 'http://localhost:3001' }, dispatchEvent: vi.fn() })

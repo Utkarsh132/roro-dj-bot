@@ -1,0 +1,33 @@
+{
+  "collection_id": "mac-first-quality-2026-11-15",
+  "purpose": "runtime provenance, not evaluation or training data",
+  "review_status": "agent_checked_independent_human_domain_review_pending",
+  "primary_rechecks": [
+    {
+      "source_id": "prod-sidechain-detector",
+      "checked_at": "2026-11-15",
+      "urls": [
+        "https://www.ableton.com/en/manual/live-audio-effect-reference/#compressor",
+        "https://www.ableton.com/en/manual/working-with-instruments-and-effects/#device-title-bar"
+      ],
+      "scope": "Existing factual card unchanged; scoped explanation now keeps operating/monitoring comparisons separate. Device-specific facts verified in manufacturer manual29.9,29.9.1 and23.2.1.",
+      "independent_domain_review_completed": false
+    }
+  ],
+  "cards": [
+    {
+      "source_id": "prod-perceived-energy",
+      "path": "verified_production.md",
+      "heading": "Perceived musical energy build release fixed BPM tempo groove complexity dynamic range",
+      "publisher": "RORO project-authored guidance",
+      "url": null,
+      "retrieved_at": null,
+      "reviewed_at": "2026-11-15",
+      "origin": "Project-authored creative advice; no manufacturer or objective energy-scale claim",
+      "license": "Project-authored prose; no third-party article or media copied",
+      "status": "project_authored_human_domain_review_pending",
+      "evidence_locator": "Advisory musical tradeoffs; no external factual verification or listening claim"
+    }
+  ],
+  "evaluation_separation": "Frozen scenario prompts, held-out wording, actual answers and private captures are excluded from runtime knowledge and training."
+}

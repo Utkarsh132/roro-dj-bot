@@ -30,9 +30,13 @@ SYMBOL = rf"{ROOT}(?:(?:add|maj|min|sus|dim|aug|dom|m)\d+[^\s,;?.]*|\s*{QUALITY}
 KEY = re.compile(rf"(?<![\w#])({ROOT})\s+((?:natural\s+)?minor|major)\b", re.I)
 QUALIFIED = re.compile(rf"(?<![\w#])({ROOT}\s*{QUALITY})(?![\w#])", re.I)
 BAR = re.compile(rf"(?<![\w.])({NUMBER})\s*bars?\b", re.I)
-TEMPO = re.compile(rf"(?<![\w.])({NUMBER})\s*(?:(?:dotted[- ]?)?(?:quarter|half|eighth|sixteenth)[- ](?:note[- ]?)?)?\s*bpm\b", re.I)
+TEMPO = re.compile(rf"(?<![\w.])({NUMBER})\s*(?:(?:dotted[- ]?)?(?:quarter|half|eighth|sixteenth)[- ](?:note[- ]?)?)?\s*(?:bpm|beats?\s+per\s+minute)\b", re.I)
 METER = re.compile(r"(?<![\w\d/.])([+-]?\d+)\s*/\s*([+-]?\d+)(?![\d/]|\.\d)")
-DURATION_INTENT = re.compile(r"\b(?:calculate|compute|duration|how\s+long|how\s+many\s+(?:seconds|minutes|beats)|length|last|takes?|timing|time\s+(?:for|of))\b", re.I)
+# Narrative verbs such as "last"/"take" also describe arrangements and edits
+# ("the last bar", "make the pad last eight bars"). Only an explicit timing
+# request opens a calculation; attributable missing-input follow-ups below
+# retain their existing narrow route without reinterpreting creative history.
+DURATION_INTENT = re.compile(r"\b(?:calculate|compute|duration|how\s+(?:long|much\s+time)|how\s+many\s+(?:seconds|minutes|beats)|length|timing|time\s+(?:for|of))\b", re.I)
 CHORD_INTENT = re.compile(r"\b(?:spell|notes?|tones?|chord|triad|fit|belong|diatonic|membership|in\s+key)\b", re.I)
 MEMBERSHIP = re.compile(r"\b(?:fit|belong|diatonic|membership|in\s+(?:the\s+)?key|check|against|within)\b", re.I)
 SCALE_SCOPE = "Major and natural-minor scales in twelve-tone equal temperament."

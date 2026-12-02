@@ -97,6 +97,19 @@ def top_by_keywords(query: str, chunks: list[Chunk], k: int = 3) -> list[Chunk]:
     return [c for s, c in ranked[:k] if s >= 1.0]
 
 
+def _musical_energy_query(query: str) -> bool:
+    """Scope the advisory card with existing instruction/creative boundaries."""
+    from app.services.response_contract import contract_for_request, instruction_text
+    scoped = instruction_text(query).casefold()
+    if (not re.search(r"\benerg(?:y|ies|etic)\b", scoped)
+            or not re.search(r"\b(?:perceived|musical|music|dj|set|tracks?|groove|arrangement|bpm|tempo)\b", scoped)):
+        return False
+    task = contract_for_request(query)
+    return bool(not (task.titles_requested or task.lyrics_requested)
+                and (re.search(r"\b(?:perceived|musical)\s+energy\b", scoped)
+                     or not re.search(r"\b(?:rms|spectral|joules?|kinetic|electrical|battery)\b", scoped)))
+
+
 class KnowledgeBase:
     def __init__(self) -> None:
         self.chunks = load_chunks()
@@ -140,7 +153,9 @@ class KnowledgeBase:
             self.vectors, self.embed_ready = None, False
 
     async def search(self, query: str, k: int = 3) -> list[Chunk]:
-        cache_key = f"{k}:{' '.join(tokenize(query))}"
+        # Quoted and live instructions can have identical lexical tokens but
+        # different eligibility for task-specific advisory evidence.
+        cache_key = f"{k}:energy={int(_musical_energy_query(query))}:{' '.join(tokenize(query))}"
         if cache_key in self._results:
             self._results.move_to_end(cache_key)
             return list(self._results[cache_key])
@@ -153,12 +168,16 @@ class KnowledgeBase:
     async def _search(self, query: str, k: int) -> list[Chunk]:
         # This small curated library fits in memory; lexical retrieval avoids loading
         # a second GPU model for every turn. Semantic retrieval remains opt-in.
-        if not self.chunks:
+        allow_energy = _musical_energy_query(query)
+        indices = [i for i, chunk in enumerate(self.chunks)
+                   if chunk.source_id != "prod-perceived-energy" or allow_energy]
+        chunks = [self.chunks[i] for i in indices]
+        if not chunks:
             return []
         if self.retrieval_mode == "keyword":
-            scores = keyword_scores(query, self.chunks)
+            scores = keyword_scores(query, chunks)
             best = max(scores)
-            ranked = sorted(zip(scores, self.chunks), key=lambda pair: pair[0], reverse=True)
+            ranked = sorted(zip(scores, chunks), key=lambda pair: pair[0], reverse=True)
             terms = set(tokenize(query))
             relevant = [chunk for score, chunk in ranked
                         if score >= max(1.5, best * 0.55)
@@ -166,18 +185,20 @@ class KnowledgeBase:
                              or len(terms & set(chunk.tokens)) >= 2)]
             return relevant[:k]
         await self.ensure_index()
-        kw = np.array(keyword_scores(query, self.chunks))
+        kw = np.array(keyword_scores(query, chunks))
         if self.embed_ready and self.vectors is not None:
             try:
                 q = await asyncio.wait_for(self._embed([f"search_query: {query}"]), timeout=2.0)
-                cos = (self.vectors @ q[0]).astype(float)
+                # The persistent embedding index retains the complete library;
+                # keep eligible chunks aligned with their original vector rows.
+                cos = (self.vectors[indices] @ q[0]).astype(float)
                 kwn = kw / kw.max() if kw.max() > 0 else kw
                 combined = cos + 0.35 * kwn
                 order = np.argsort(-combined)[:k]
-                return [self.chunks[i] for i in order if cos[i] >= 0.45 or kwn[i] >= 0.6]
+                return [chunks[i] for i in order if cos[i] >= 0.45 or kwn[i] >= 0.6]
             except Exception:
                 self.embed_ready = False
-        return top_by_keywords(query, self.chunks, k)
+        return top_by_keywords(query, chunks, k)
 
 
 _kb: KnowledgeBase | None = None

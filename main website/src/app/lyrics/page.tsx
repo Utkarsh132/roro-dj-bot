@@ -7,7 +7,7 @@ import { youtubeConfigured } from '@/lib/youtube'
 
 export const metadata: Metadata = {
   title: 'Lyric lab',
-  description: 'Paste your lyrics and find beats and producers that actually fit them.',
+  description: 'Develop your music ideas with DJ Copilot and find beats that fit your lyrics.',
   // The root layout sets `canonical: '/'`, and metadata is inherited, so a
   // page without this line tells a crawler it is a duplicate of the home
   // page — while the sitemap simultaneously recommends this URL. Every route
@@ -25,20 +25,13 @@ export default async function LyricsPage({ searchParams }: { searchParams: Promi
   const copilotSession = typeof hint === 'string' && /^[A-Za-z0-9_-]{3,100}$/.test(hint) ? hint : null
 
   return (
-    <main id="main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="feed-title shout neon">Lyric lab</h1>
-      <p className="mt-2 mb-2 max-w-2xl text-sm" style={{ color: 'var(--text-secondary)' }}>
-        Develop your ideas with DJ Copilot, or match your lyrics with beats and producers.
-      </p>
-      <p className="mb-8 max-w-2xl text-xs" style={{ color: 'var(--text-muted)' }}>
-        Find beats analyses your lyrics for that request only, without storing them or showing
-        them to producers. DJ Copilot keeps conversations and measured audio evidence private to your RORO account.
-        {assistantEnabled
-          ? ' The assistant panels are separate and opt-in — reading your lyrics with the assistant, or asking it a question, sends them to OpenAI for that request, and nothing is sent until you ask for it.'
-          : ''}
-      </p>
+    <main id="main" className="lyric-lab-page mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <header className="lyric-lab-heading">
+        <h1>Lyric lab</h1>
+        <p>Develop your music ideas or find beats that fit your lyrics.</p>
+      </header>
 
-      <LyricLabWorkspace copilotSession={copilotSession}>
+      <LyricLabWorkspace copilotSession={copilotSession} assistantEnabled={assistantEnabled}>
         <LyricLab assistantEnabled={assistantEnabled} youtubeEnabled={youtubeEnabled} t={(await getDictionary()).lyrics} />
       </LyricLabWorkspace>
     </main>

@@ -10,9 +10,15 @@ KB = BACKEND / 'app/knowledge_base'
 
 def test_new_workflow_chunks_have_registry_provenance():
     selected = [c for c in load_chunks() if c.source_path in {'verified_lyrics.md', 'verified_production.md', 'verified_news_snapshot.md'}]
-    # Includes the two separately source-checked 27 October production cards.
-    assert len(selected) == 20
-    assert all(c.publisher and c.source_url and c.source_url.startswith('https://') for c in selected)
+    # Preserve every source-checked card; authored craft advice must not acquire
+    # a fictitious external publisher or manufacturer-verification claim.
+    factual = [c for c in selected if c.source_id != 'prod-perceived-energy']
+    authored = [c for c in selected if c.source_id == 'prod-perceived-energy']
+    assert len(factual) == 20 and len(authored) == 1
+    assert all(c.publisher and c.source_url and c.source_url.startswith('https://') for c in factual)
+    assert authored[0].source_url is None
+    assert authored[0].verification_status == 'project_authored_human_domain_review_pending'
+    assert authored[0].publisher == 'RORO project-authored guidance'
     assert len([c for c in load_chunks() if c.source_path == 'verified_history.md']) == 14
 
 

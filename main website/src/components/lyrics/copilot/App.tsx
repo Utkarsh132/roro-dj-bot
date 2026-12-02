@@ -1,28 +1,33 @@
 "use client";
+import { SpokenAnswerSettings, SpokenAnswerControls } from "./SpokenAnswers";
+import { readConversationMode, useSpokenAnswers, writeConversationMode } from "./useSpokenAnswers";
+import { ConversationModeSwitch, SpeechStage, type ConversationMode } from "./SpeechStage";
+import { projectSpeechVisuals } from "./speechProjection";
+import { isSavedSpeechAnswer, latestSavedSpeechTurn } from "./speechConversation";
+import { speechMessages } from "./api";
 import { ResponseFailure, canCompactRetry, compactRetry, restartBudgetedRequest, RECORDER_RELEASE_ENABLED, FILE_TRANSCRIPTION_RELEASE_ENABLED } from "./responseRecovery";
 
 
 import {
+  ArrowUp,
   AudioLines,
   ChevronDown,
   ChevronRight,
   CircleAlert,
   FileAudio,
   LoaderCircle,
-  MessageSquareText,
   Mic,
+  Pause,
   Plus,
-  SlidersHorizontal,
   Sparkles,
   Square,
   Upload,
   X,
 } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { API_URL, AUTH_EXPIRED_EVENT, AUTH_UNAVAILABLE_EVENT, COPILOT_UNAVAILABLE_EVENT, CopilotAccessError, AuthenticationError, analyzeAudio, clearAuthentication, currentUser, getSession, listSessions, streamChat, updateAnswer, cancelAnswer, websiteSessionChanged } from "./api";
 import type { AuthUser, SessionSummary } from "./api";
 import { AnswerText } from "./AnswerText";
-import { CopilotBetaNotice } from "./BetaNotice";
 import { instructionText, PrivateDraftMemory, SteeringQueue } from "./steering";
 import { attachLatencyTraceContainer, latencySubmissionTime, startTurnLatencyTrace, type LatencySubmission, type TurnLatencyTrace } from "./latencyTrace";
 import { TheoryEvidence } from "./TheoryEvidence";
@@ -78,16 +83,25 @@ type Health = { status: string; provider?: string; model?: string };
 const initialMessage: Message = { id: "welcome", author: "assistant", content: "Choose a role, ask a music question, or add a short audio clip and I will help you shape it." };
 
 function WorkspaceTools({ view, setView, health, controls }: { view: View; setView: (view: View) => void; health: Health | null; controls: React.ReactNode }) {
-  const links: { id: View; label: string; icon: typeof MessageSquareText }[] = [
-    { id: "chat", label: "Chat", icon: MessageSquareText },
-    { id: "studio", label: "Audio studio", icon: SlidersHorizontal },
-    { id: "upload", label: "Analyze audio", icon: Upload },
+  const views: { id: View; label: string }[] = [
+    { id: "chat", label: "Conversation" },
+    { id: "studio", label: "Audio studio" },
+    { id: "upload", label: "Analyze audio" },
   ];
   return <div className="copilot-toolbar">
-    <nav className="copilot-tools" aria-label="DJ Copilot tools">{links.map(({ id, label, icon: Icon }) =>
-      <button type="button" key={id} aria-pressed={view === id} className={view === id ? "nav-active" : ""} onClick={() => setView(id)}><Icon size={16} aria-hidden="true" /><span>{label}</span></button>
-    )}</nav>
-    <div className="copilot-toolbar-account"><span className={`connection ${health?.status === "ok" ? "online" : "offline"}`}><i aria-hidden="true" />{health?.status === "ok" ? "Copilot connected" : "Copilot unavailable"}</span>{controls}</div>
+    {controls}
+    <details className="workspace-tool-menu">
+      <summary>{view === "chat" ? "Tools" : views.find(item => item.id === view)?.label}<ChevronDown size={14} aria-hidden="true" /></summary>
+      <nav aria-label="DJ Copilot tools">
+        {views.map(({ id, label }) => <button type="button" key={id} aria-pressed={view === id} onClick={event => {
+          setView(id);
+          const menu = event.currentTarget.closest("details");
+          menu?.removeAttribute("open");
+          menu?.querySelector("summary")?.focus();
+        }}>{label}</button>)}
+        {health && health.status !== "ok" && <p role="status">Copilot is temporarily unavailable.</p>}
+      </nav>
+    </details>
   </div>;
 }
 
@@ -126,10 +140,18 @@ function requestedPreviewSession(sessionHint?: string): string | null {
   return requestedConversationHint(window.location.href);
 }
 
-function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, restore, onAccepted, onMissing }: {
-  ownerId: string; visible: boolean; role: CreativeRole; setRole: (role: CreativeRole) => void; studio: StudioLink;
+function ChatPanel({ ownerId, visible, mode, setMode, role, setRole, studio, selectedSession, restore, onAccepted, onMissing }: {
+  ownerId: string; visible: boolean; mode: ConversationMode; setMode: (mode: ConversationMode) => void; role: CreativeRole; setRole: (role: CreativeRole) => void; studio: StudioLink;
   selectedSession: string; restore: boolean; onAccepted: () => void; onMissing: () => void;
 }) {
+  const speech = useSpokenAnswers(ownerId, visible, mode === "speech");
+  const [showTranscript, setShowTranscript] = useState(false);
+  const changeMode = (nextMode: ConversationMode) => {
+    if (nextMode === mode) return;
+    speech.stop();
+    setShowTranscript(false);
+    setMode(nextMode);
+  };
   const draftEpoch = useRef(composerMemory.epoch);
   const restoredComposer = useRef(composerMemory.get(ownerId, selectedSession));
   const [messages, setMessages] = useState<Message[]>([initialMessage]);
@@ -172,6 +194,17 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
         tool_evidence: item.tool_evidence ?? [],
         audio_evidence: item.audio_evidence ?? [], components: item.components ?? [],
       }))]);
+      // Older history shape remains unchanged; speech metadata is owner checked separately.
+      void speechMessages(sessionId.current, restoration.signal).then(metadata => {
+        if (!active || restoration.signal.aborted) return;
+        const ids = new Map(metadata.messages.map(item => [item.index, item.message_id]));
+        setMessages(items => items.map(item => {
+          const match = /^restored-(\d+)$/.exec(item.id);
+          const id = match ? ids.get(Number(match[1])) : undefined;
+          return item.author === "assistant" && id !== undefined
+            ? { ...item, speech_reference: { session_id: sessionId.current, message_id: id } } : item;
+        }));
+      }).catch(() => { /* Speech may be unavailable without affecting history. */ });
       const savedRole = stored.profile?.role;
       if (["dj", "singer", "producer", "musician", "general"].includes(savedRole)) {
         setRole(savedRole as CreativeRole);
@@ -217,10 +250,13 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
       active?.controller.abort();
     };
   }, [ownerId, selectedSession]);
-  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, busy, notice]);
+  useEffect(() => {
+    if (mode === "text") scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+  }, [messages, busy, notice, mode]);
 
   async function runTurn(draft: AnswerDraft, submission: LatencySubmission = latencySubmissionTime()): Promise<void> {
     if (activeTurn.current || !mounted.current) return;
+    speech.stop();
     // A retry starts a fresh active attempt; a later user Stop is not truncation.
     draft = { ...draft, incomplete: false, budgetExpired: false };
     const trace = startTurnLatencyTrace(draft.turnId, "website-embedded", submission.at);
@@ -252,6 +288,7 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
       const target = paintTargets.current.get(assistantId);
       if (target) { target.revision = revision; target.accepted = true; }
       const accepted: Message = { id: assistantId, author: "assistant", content: response.reply,
+        speech_reference: { session_id: sessionId.current, client_turn_id: draft.turnId },
         sources: response.sources ?? [], tool_evidence: response.tool_evidence ?? [],
         audio_evidence: response.audio_evidence ?? [], components: response.components ?? [] };
       const content = instructionText(response.original_request ?? draft.text, response.instructions ?? draft.instructions);
@@ -263,6 +300,7 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
       });
       setSuggestions(response.suggested_actions?.slice(0, 3) || []);
       onAccepted();
+      if (activeTurn.current === active && !current.signal.aborted) speech.accepted({ session_id: sessionId.current, client_turn_id: draft.turnId }, assistantId);
     };
     const queue = new SteeringQueue(draft.text, draft.instructions, {
       send: (instruction, afterSequence, signal) => updateAnswer(sessionId.current, draft.turnId, instruction, afterSequence, signal),
@@ -379,6 +417,7 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
   const pick = (f?: File) => { if (!f) return; const problem = audioSelectionError(f); if (problem) { setError(problem); return; } setError(""); setAttached(f); };
   const stop = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+    speech.stop();
     const active = activeTurn.current;
     if (!active) return;
     const stopEpoch = ++lifecycle.current;
@@ -402,7 +441,134 @@ function ChatPanel({ ownerId, visible, role, setRole, studio, selectedSession, r
     else setNotice("Stopped. Your request is retained below, and your unsent text is unchanged.");
   };
   const started = messages.some(item => item.author === "user");
-  return <section className={`chat-layout ${started ? "started" : "landing"}`}>{!started && <div className="copilot-welcome"><Sparkles size={25} aria-hidden="true" /><h2>What are we making today?</h2><p>Plan a set, shape a hook, or get feedback on a track.</p></div>}{restoring && <p className="account-notice" role="status">Restoring conversation…</p>}{restorationFailed && <p className="error-text" role="alert">{error}</p>}<section className="chat-shell panel"><div className="messages" ref={scrollRef} aria-live="polite">{messages.filter(item => item.id !== "welcome").map(item => <article className={`message ${item.author}`} key={item.id} data-latency-answer-id={paintTargets.current.has(item.id) ? item.id : undefined}>{item.author === "assistant" && <Sparkles size={16} />}<div className="message-content"><AnswerText text={item.content} notation={item.author === "assistant"} allowTables={item.author === "assistant"} /></div>{item.tool_evidence && item.tool_evidence.length > 0 && <TheoryEvidence results={item.tool_evidence} />}{item.audio_evidence && item.audio_evidence.length > 0 && <AudioEvidenceCards evidence={item.audio_evidence} />}{item.sources && item.sources.length > 0 && <Sources sources={item.sources} />}</article>)}{busy && <div className="thinking"><span /><span /><span /> {({ analyzing_audio: "Uploading and measuring audio…", preparing: "Preparing…", retrieving: "Finding and checking sources…", generating: replyStarted ? "Writing…" : "Thinking…", validating: "Checking your requirements…", correcting: "Refining the answer…", continuing: "Continuing the answer…", saving: "Saving…", updating: "Updating your answer with your new instructions…", draining: "Finishing the previous draft before updating your answer…" } as Record<string, string>)[progressStage] || "Working…"}</div>}{error && <div className="error" role="alert"><CircleAlert size={17} />{error}<button onClick={() => setError("")} aria-label="Dismiss error"><X size={16} /></button></div>}</div><div className="suggestions">{suggestions.map(item => <button key={item} disabled={busy || restoring || restorationFailed} onClick={event => submit(undefined, item, latencySubmissionTime(event.timeStamp, "suggestion-click"))}>{item}</button>)}</div>{notice && <p className="steering-notice" role="status">{notice}</p>}{activeTurn.current?.queue.failed && <div className="steering-recovery"><p>Undelivered instructions are kept in order:</p><ol>{activeTurn.current.queue.pending.map(item => <li key={item.id}>{item.text}</li>)}</ol><button type="button" onClick={() => { activeTurn.current?.queue.retry(); setError(""); }}>Retry update</button></div>}{recoverable && <details className="steering-recovery" open={recoverable.incomplete || recoverable.budgetExpired || undefined}><summary>{recoverable.budgetExpired ? "Recover timed-out request" : recoverable.incomplete ? "Recover incomplete answer" : "Recover stopped or interrupted request"}</summary>{recoverable.budgetExpired && <p>This request’s time budget has ended. Check for an already saved answer, or explicitly start a new request using your normal allowance.</p>}{recoverable.incomplete && <p>The model stopped before completing the answer. No turn was saved. Your original request and updates are retained; a compact retry uses your normal allowance.</p>}<pre>{instructionText(recoverable.text, recoverable.instructions)}</pre><div>{recoverable.incomplete && <button type="button" disabled={busy || restoring || restorationFailed || !canCompactRetry(recoverable)} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); const next = compactRetry(recoverable); if (next) void runTurn(next, submission); }}>Retry as a compact answer</button>}<button type="button" disabled={busy || restoring || restorationFailed} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); void runTurn(recoverable, submission); }}>{recoverable.budgetExpired ? "Check for saved answer" : "Retry this request"}</button>{recoverable.budgetExpired && <button type="button" disabled={busy || restoring || restorationFailed} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); const next = restartBudgetedRequest(recoverable); if (next) void runTurn(next, submission); }}>Start a new budgeted request</button>}<button type="button" onClick={() => { const text = instructionText(recoverable.text, recoverable.instructions); const next = currentDraft.current ? `${currentDraft.current}\n\n${text}` : text; currentDraft.current = next; setMessage(next); setRecoverable(null); }}>Add to composer</button><button type="button" aria-label="Discard recovered request" onClick={() => setRecoverable(null)}>Discard</button></div></details>}{!RECORDER_RELEASE_ENABLED && <p className="account-notice voice-input-status">{FILE_TRANSCRIPTION_RELEASE_ENABLED ? "Voice: upload an existing recording. Live microphone capture is not included in this release." : "Live microphone capture and voice transcription are not included in this release."}</p>}{voice.message && <p className="account-notice voice-input-status" role={voice.phase === "failed" ? "alert" : "status"}>{voice.message}</p>}<form className="composer composer-col" onSubmit={submit}>{attached && <div className="attach-chip"><FileAudio size={15} /><span>{attached.name}</span><button type="button" aria-label="Remove attachment" onClick={() => setAttached(null)}><X size={14} /></button></div>}<textarea aria-label="Message roroDJ" disabled={restoring || restorationFailed} value={message} onChange={e => { currentDraft.current = e.target.value; setMessage(e.target.value); }} onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(undefined, undefined, latencySubmissionTime(e.timeStamp, "enter-key")); } }} placeholder={voice.listening ? "Listening…" : busy ? "Add instructions to this answer…" : "Ask roroDJ anything about music…"} rows={2} /><div className="composer-bar"><div className="composer-left">{FILE_TRANSCRIPTION_RELEASE_ENABLED && <><input ref={voiceFileInput} type="file" accept=".wav,.webm,.m4a,.ogg,.mp3" aria-label="Choose a voice recording" hidden onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void voice.transcribeRecording(file); }} /><button type="button" className="tool-button" aria-label="Transcribe voice recording" title="Transcribe a voice recording locally" disabled={voice.active || restoring || restorationFailed} onClick={() => voiceFileInput.current?.click()}><FileAudio size={18} /></button></>}<input ref={fileInput} type="file" accept=".wav,.flac,.ogg,.mp3,.m4a,.aac,audio/*" hidden onChange={e => { pick(e.target.files?.[0]); e.target.value = ""; }} /><button type="button" className="tool-button" aria-label="Attach audio" title="Attach audio" disabled={busy || restoring || restorationFailed} onClick={() => fileInput.current?.click()}><Plus size={18} /></button></div><div className="composer-right"><RoleMenu role={role} setRole={setRole} />{RECORDER_RELEASE_ENABLED && <button type="button" className={`tool-button ${voice.listening ? "listening" : ""}`} aria-label={voice.label} aria-pressed={voice.active} title="Voice input" disabled={restoring || restorationFailed} onClick={() => void voice.toggle()}><Mic size={18} /></button>}{busy && <button type="button" className="send-button is-stop" onClick={stop} aria-label="Stop generating" title="Stop generating"><Square size={15} fill="currentColor" /></button>}<button type="submit" className="send-button" onClick={event => { event.preventDefault(); void submit(undefined, undefined, latencySubmissionTime(event.timeStamp, "send-click")); }} disabled={restoring || restorationFailed || (!message.trim() && (busy || !attached))} aria-label={busy ? "Update this answer" : "Send message"} title={busy ? "Send instructions for this answer" : "Send"}><ChevronRight size={20} /></button></div></div></form></section></section>;
+  const textMode = mode === "text";
+  const turn = useMemo(() => latestSavedSpeechTurn(messages), [messages]);
+  const answer = turn?.answer;
+  const pauseSpeech = !textMode && !busy && speech.state.phase === "playing" && speech.state.messageKey === answer?.id;
+  const primaryLabel = pauseSpeech ? "Pause speech" : busy ? "Update this answer" : "Send message";
+  const stopAvailable = busy || speech.active;
+  const stopLabel = busy ? "Stop generating" : "Stop all speech";
+  const request = turn?.request ?? "";
+  const previousRequest = turn?.previousRequest;
+  const visual = useMemo(() => !textMode && answer
+    ? projectSpeechVisuals(answer, request, previousRequest)
+    : null, [textMode, answer, request, previousRequest]);
+  const progress: Record<string, string> = {
+    analyzing_audio: "Uploading and measuring audio…", preparing: "Preparing…",
+    retrieving: "Finding and checking sources…", generating: replyStarted ? "Writing…" : "Thinking…",
+    validating: "Checking your requirements…", correcting: "Refining the answer…",
+    continuing: "Continuing the answer…", saving: "Saving…",
+    updating: "Updating your answer with your new instructions…",
+    draining: "Finishing the previous draft before updating your answer…",
+  };
+
+  return <section className={`chat-layout ${started ? "started" : "landing"} mode-${mode}`}>
+    <section className="chat-shell panel" aria-label={textMode ? "Text conversation" : "Speech conversation"}>
+      {restoring && <p className="account-notice" role="status">Restoring conversation…</p>}
+      {textMode && !started && !restoring && !restorationFailed && <div className="copilot-welcome"><h2>What are you making?</h2></div>}
+      {!textMode && <SpeechStage
+        speech={speech} busy={busy} visible={visible}
+        answer={answer && { id: answer.id, reference: answer.speech_reference }}
+        showTranscript={showTranscript}
+        onToggleTranscript={() => setShowTranscript(open => !open)}
+        onTextMode={() => changeMode("text")}
+      >
+        {visual && (visual.blocks.length > 0 || visual.showToolEvidence || visual.showAudioEvidence) ? <>
+          {visual.blocks.map((block, index) => <div className="speech-result message-content" key={index}>
+            {block.kind === "recommendations" && <h2 className="speech-result-label">Song picks</h2>}
+            <AnswerText text={block.markdown} notation allowTables />
+          </div>)}
+          {visual.showToolEvidence && answer?.tool_evidence?.length ? <TheoryEvidence results={answer.tool_evidence} /> : null}
+          {visual.showAudioEvidence && answer?.audio_evidence?.length ? <AudioEvidenceCards evidence={answer.audio_evidence} /> : null}
+        </> : null}
+      </SpeechStage>}
+      <div className="messages" ref={scrollRef} hidden={!textMode && !showTranscript}
+        aria-label={!textMode ? "Conversation transcript" : undefined} aria-live={textMode ? "polite" : undefined}>
+        {(textMode || showTranscript) && messages.filter(item => item.id !== "welcome" &&
+          (textMode || item.author === "user" || isSavedSpeechAnswer(item))).map(item => <article
+          className={`message ${item.author}`} key={item.id}
+          data-latency-answer-id={paintTargets.current.has(item.id) ? item.id : undefined}>
+          <div className="message-content"><AnswerText text={item.content} notation={item.author === "assistant"}
+            allowTables={item.author === "assistant"} /></div>
+          {item.tool_evidence?.length ? <TheoryEvidence results={item.tool_evidence} /> : null}
+          {item.audio_evidence?.length ? <AudioEvidenceCards evidence={item.audio_evidence} /> : null}
+          {textMode && item.sources?.length ? <Sources sources={item.sources} /> : null}
+          {textMode && item.author === "assistant" && item.speech_reference && <SpokenAnswerControls
+            speech={speech} reference={item.speech_reference} messageKey={item.id} />}
+        </article>)}
+      </div>
+      {textMode && busy && <div className="thinking" role="status"><span /><span /><span /> {progress[progressStage] || "Working…"}</div>}
+      {error && <div className="error" role="alert"><CircleAlert size={17} />{error}<button onClick={() => setError("")} aria-label="Dismiss error"><X size={16} /></button></div>}
+      {textMode && !started && !busy && !restoring && !restorationFailed && <div className="suggestions">
+        {suggestions.map(item => <button key={item} onClick={event => submit(undefined, item,
+          latencySubmissionTime(event.timeStamp, "suggestion-click"))}>{item}</button>)}
+      </div>}
+      {notice && <p className="steering-notice" role="status">{notice}</p>}{activeTurn.current?.queue.failed && <div className="steering-recovery"><p>Undelivered instructions are kept in order:</p><ol>{activeTurn.current.queue.pending.map(item => <li key={item.id}>{item.text}</li>)}</ol><button type="button" onClick={() => { activeTurn.current?.queue.retry(); setError(""); }}>Retry update</button></div>}{recoverable && <details className="steering-recovery" open={recoverable.incomplete || recoverable.budgetExpired || undefined}><summary>{recoverable.budgetExpired ? "Recover timed-out request" : recoverable.incomplete ? "Recover incomplete answer" : "Recover stopped or interrupted request"}</summary>{recoverable.budgetExpired && <p>This request’s time budget has ended. Check for an already saved answer, or explicitly start a new request using your normal allowance.</p>}{recoverable.incomplete && <p>The model stopped before completing the answer. No turn was saved. Your original request and updates are retained; a compact retry uses your normal allowance.</p>}<pre>{instructionText(recoverable.text, recoverable.instructions)}</pre><div>{recoverable.incomplete && <button type="button" disabled={busy || restoring || restorationFailed || !canCompactRetry(recoverable)} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); const next = compactRetry(recoverable); if (next) void runTurn(next, submission); }}>Retry as a compact answer</button>}<button type="button" disabled={busy || restoring || restorationFailed} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); void runTurn(recoverable, submission); }}>{recoverable.budgetExpired ? "Check for saved answer" : "Retry this request"}</button>{recoverable.budgetExpired && <button type="button" disabled={busy || restoring || restorationFailed} onClick={event => { const submission = latencySubmissionTime(event.timeStamp, "retry-click"); const next = restartBudgetedRequest(recoverable); if (next) void runTurn(next, submission); }}>Start a new budgeted request</button>}<button type="button" onClick={() => { const text = instructionText(recoverable.text, recoverable.instructions); const next = currentDraft.current ? `${currentDraft.current}\n\n${text}` : text; currentDraft.current = next; setMessage(next); setRecoverable(null); }}>Add to composer</button><button type="button" aria-label="Discard recovered request" onClick={() => setRecoverable(null)}>Discard</button></div></details>}
+      <form className="composer composer-col" onSubmit={submit}>
+        <div className="composer-mode-row">
+          <ConversationModeSwitch mode={mode} onChange={changeMode} />
+          {mode === "text" && <details className="text-playback-settings">
+            <summary>Playback settings</summary>
+            <SpokenAnswerSettings speech={speech} />
+          </details>}
+        </div>
+        {attached && <div className="attach-chip">
+          <FileAudio size={15} /><span>{attached.name}</span>
+          <button type="button" aria-label="Remove attachment" onClick={() => setAttached(null)}><X size={14} /></button>
+        </div>}
+        <textarea aria-label="Message roroDJ" disabled={restoring || restorationFailed} value={message}
+          onChange={event => { currentDraft.current = event.target.value; setMessage(event.target.value); }}
+          onKeyDown={event => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              void submit(undefined, undefined, latencySubmissionTime(event.timeStamp, "enter-key"));
+            }
+          }}
+          placeholder={voice.listening ? "Listening…" : busy ? "Add instructions to this answer…" : "Ask RORO about music…"} rows={2}
+        />
+        <div className="composer-bar">
+          <div className="composer-left">
+            {FILE_TRANSCRIPTION_RELEASE_ENABLED && <>
+              <input ref={voiceFileInput} type="file" accept=".wav,.webm,.m4a,.ogg,.mp3" aria-label="Choose a voice recording"
+                hidden onChange={event => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void voice.transcribeRecording(file);
+                }} />
+              <button type="button" className="tool-button" aria-label="Transcribe voice recording"
+                disabled={voice.active || restoring || restorationFailed} onClick={() => voiceFileInput.current?.click()}>
+                <FileAudio size={18} aria-hidden="true" />
+              </button>
+            </>}
+            <input ref={fileInput} type="file" accept=".wav,.flac,.ogg,.mp3,.m4a,.aac,audio/*" hidden
+              onChange={event => { pick(event.target.files?.[0]); event.target.value = ""; }} />
+            <button type="button" className="tool-button attachment-button" aria-label="Attach audio" title="Attach audio" disabled={busy || restoring || restorationFailed}
+              onClick={() => fileInput.current?.click()}><Plus size={20} aria-hidden="true" /></button>
+          </div>
+          <div className="composer-right">
+            <RoleMenu role={role} setRole={setRole} />
+            {RECORDER_RELEASE_ENABLED && <button type="button" className={`tool-button ${voice.listening ? "listening" : ""}`}
+              aria-label={voice.label} aria-pressed={voice.active} title="Voice input" disabled={restoring || restorationFailed}
+              onClick={() => void voice.toggle()}><Mic size={18} aria-hidden="true" /></button>}
+            {stopAvailable ? <button type="button" className="send-button is-stop" onClick={stop}
+              aria-label={stopLabel} title={stopLabel}>
+              <Square size={15} fill="currentColor" aria-hidden="true" />
+            </button> : !textMode && <span className="send-button stop-placeholder" aria-hidden="true" />}
+            <button type={pauseSpeech ? "button" : "submit"} className="send-button" onClick={event => {
+              event.preventDefault();
+              // A second click in the same gesture must not submit a draft after Pause changes to Send.
+              if (event.detail > 1) return;
+              if (pauseSpeech) { speech.pause(); return; }
+              void submit(undefined, undefined, latencySubmissionTime(event.timeStamp, "send-click"));
+            }} disabled={!pauseSpeech && (restoring || restorationFailed || (!message.trim() && (busy || !attached)))}
+              aria-label={primaryLabel} title={primaryLabel}>
+              {pauseSpeech ? <Pause size={20} aria-hidden="true" /> : <ArrowUp size={20} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </section>;
 }
 
 function AnalysisReport({ analysis }: { analysis: AudioAnalysis | null }) {
@@ -461,10 +627,15 @@ function SignIn({ notice, accessNotice = false, onReconnect }: { notice: string;
   </section></section>;
 }
 
-function PrivateWorkspace({ user, health, sessionHint }: {
-  user: AuthUser; health: Health | null; sessionHint?: string;
+function PrivateWorkspace({ user, health, sessionHint, visible }: {
+  user: AuthUser; health: Health | null; sessionHint?: string; visible: boolean;
 }) {
   const [view, setView] = useState<View>("chat");
+  const [mode, setMode] = useState<ConversationMode>(() => readConversationMode(user.id));
+  const selectMode = useCallback((nextMode: ConversationMode) => {
+    setMode(nextMode);
+    writeConversationMode(user.id, nextMode);
+  }, [user.id]);
   // Studio controls belong to this owner-keyed workspace. Retain their context
   // after returning to chat/new conversations, as the visible EQ also persists.
   const [studioOpened, setStudioOpened] = useState(false);
@@ -527,15 +698,14 @@ function PrivateWorkspace({ user, health, sessionHint }: {
       </div></details><button className="ghost-button" onClick={() => { setNotice(""); newConversation(); }} disabled={initializing}><Plus size={15} />New conversation</button>
     </section>;
   return <><WorkspaceTools view={view} setView={selectView} health={health} controls={conversationControls} /><div className="copilot-workspace">
-    <CopilotBetaNotice />
     {notice && <p className="account-notice" role="status">{notice}</p>}
-    {initializing ? <p className="account-notice" role="status">Checking your conversation…</p> : <div hidden={view !== "chat"}><ChatPanel visible={view === "chat"} ownerId={user.id} key={`${user.id}:${sessionId}:${conversationRevision}`} role={role} setRole={setRole} selectedSession={sessionId} restore={restore} onAccepted={accepted} onMissing={missingConversation} studio={{ opened: studioOpened, file: studioFile, analysis, live: studioLive }} /></div>}
-    <div hidden={view !== "studio"}><StudioPanel visible={view === "studio"} file={studioFile} setFile={file => { setAnalysis(null); setStudioFile(file); }} onLive={updateStudioLive} /></div>
+    {initializing ? <p className="account-notice" role="status">Checking your conversation…</p> : <div hidden={view !== "chat"}><ChatPanel visible={visible && view === "chat"} mode={mode} setMode={selectMode} ownerId={user.id} key={`${user.id}:${sessionId}:${conversationRevision}`} role={role} setRole={setRole} selectedSession={sessionId} restore={restore} onAccepted={accepted} onMissing={missingConversation} studio={{ opened: studioOpened, file: studioFile, analysis, live: studioLive }} /></div>}
+    <div hidden={view !== "studio"}><StudioPanel visible={visible && view === "studio"} file={studioFile} setFile={file => { setAnalysis(null); setStudioFile(file); }} onLive={updateStudioLive} /></div>
     {view === "upload" && <UploadPanel analysis={analysis} setAnalysis={setAnalysis} setStudioFile={setStudioFile} />}
   </div></>;
 }
 
-export default function App({ sessionHint }: { sessionHint?: string }) {
+export default function App({ sessionHint, visible = true }: { sessionHint?: string; visible?: boolean }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
   const [notice, setNotice] = useState("");
@@ -615,7 +785,7 @@ export default function App({ sessionHint }: { sessionHint?: string }) {
   return <div className="app-shell" ref={workspace}>
     {user ? <>
       {notice && <div className="account-notice" role="status"><p>{notice}</p><button type="button" className="ghost-button" onClick={() => void refreshAuthentication(true)}>Check website session</button></div>}
-      <PrivateWorkspace key={user.id} user={user} health={health} sessionHint={sessionHint} />
+      <PrivateWorkspace key={user.id} user={user} health={health} sessionHint={sessionHint} visible={visible} />
     </> : checking ? <p className="account-notice" role="status">Checking your session…</p> : <SignIn notice={notice} accessNotice={accessNotice} onReconnect={() => void refreshAuthentication(true)} />}
   </div>;
 }
