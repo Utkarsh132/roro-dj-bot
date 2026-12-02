@@ -1,0 +1,15 @@
+{
+  "model": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+  "revision": "549bd405037d98ba91de026f851569932fd73d3b",
+  "files": {
+    "chat_template.jinja": "241c50d86bdfe5e43307da87f559cd2416aacd67a8de46c15acc0105ef2200b7",
+    "config.json": "014c9d24f1f9ea8441ad9d5ce4e44c69251ac295d1672306fe47e13dd49bb707",
+    "generation_config.json": "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de",
+    "model-00001-of-00002.safetensors": "453cc0af7cd9a3bcaebea78432884d8fd738d5b263c3ce72bb5f50ab5e78ba55",
+    "model-00002-of-00002.safetensors": "2d17a861a6f19da2bd201b33b19e909a28f5b09c1512b7dc3ee7905bc008b084",
+    "model.safetensors.index.json": "f7acbb97b7a45e97a176f543a34313c6c8aa44c14f361f067114dd09544dc3b4",
+    "processor_config.json": "5d02cd3fea3215a525f017b17ee6cb222014cb9de37005ffdee96e8ffec2c771",
+    "tokenizer.json": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "tokenizer_config.json": "a649af5e5f6c0b830dd2d65b25ef41e670ecb0431c711b0ab7bffa29756001b0"
+  }
+}

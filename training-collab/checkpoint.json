@@ -1,0 +1,134 @@
+{
+  "active_local_serving": {
+    "adapter": null,
+    "adapter_note": "No adapter. Historical adapters are preserved separately.",
+    "api_generation": {
+      "context_window_setting": 4096,
+      "reply_limit_tokens": 500,
+      "temperature": 0.3
+    },
+    "chat_template_arguments": {
+      "enable_thinking": false
+    },
+    "chat_template_sha256": "241c50d86bdfe5e43307da87f559cd2416aacd67a8de46c15acc0105ef2200b7",
+    "model_environment_evidence": "Open MLX and tokenizer extension paths identify the existing serving interpreter environment. The guarded recipe requires a separate environment.",
+    "model_id": "unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+    "model_server": {
+      "decode_concurrency": 1,
+      "max_tokens": 500,
+      "prefill_step_size": 512,
+      "prompt_cache_entries": 4,
+      "prompt_cache_max_bytes": 536870912,
+      "prompt_concurrency": 1
+    },
+    "note": "Runtime source snapshots are captured separately from the maintained worktree commit.",
+    "revision": "549bd405037d98ba91de026f851569932fd73d3b",
+    "tokenizer_config_sha256": "a649af5e5f6c0b830dd2d65b25ef41e670ecb0431c711b0ab7bffa29756001b0",
+    "tokenizer_sha256": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f",
+    "website_build_id": "wdEaKWLSFtpk3OB2TJb0A"
+  },
+  "dependencies": {
+    "backend": {
+      "alembic": "1.20.0",
+      "fastapi": "0.142.2",
+      "httpx": "0.28.1",
+      "mlx": null,
+      "mlx-lm": null,
+      "pydantic": "2.13.5",
+      "pydantic-settings": "2.15.0",
+      "python": "3.12.14",
+      "sqlalchemy": "2.1.2",
+      "uvicorn": "0.54.0"
+    },
+    "model": {
+      "huggingface-hub": "1.33.0",
+      "mlx": "0.32.3",
+      "mlx-lm": "0.32.0",
+      "python": "3.12.14",
+      "tokenizers": "0.23.2",
+      "transformers": "5.18.0"
+    },
+    "observed_host": {
+      "machine": "arm64",
+      "macos": "27.0.1"
+    },
+    "speech": {
+      "kokoro": "0.9.4",
+      "numpy": "2.5.5",
+      "python": "3.12.14",
+      "soundfile": "0.13.1",
+      "torch": "2.15.0"
+    },
+    "training": {
+      "mlx": "0.32.3",
+      "mlx-lm": "0.32.0",
+      "python": "3.12.14",
+      "tokenizers": "0.23.2",
+      "transformers": "5.18.0"
+    },
+    "website": {
+      "next": "16.3.0",
+      "node": "v26.10.0",
+      "npm": "11.19.1",
+      "prisma": "7.9.1",
+      "react": "19.2.8"
+    }
+  },
+  "historical_dataset_manifest_sha256": {
+    "data/test.jsonl": "a210f833536c8fb74e8dd78ccf6e993703617b7f02f6b448fb4fc3e8daab48fe",
+    "data/test_hard.jsonl": "37447d63686e8b30cb75059359f3285a41ec47cd00e27fd007b60f070ec701cc",
+    "data/train.jsonl": "8f4c8480c8415ef5e46c4a74aa18743c63cdeb8f45ade909fb1ec907954c8577",
+    "data/valid.jsonl": "d2f9f854e4be36e8f01daef9487ae1fbdb04ba7cc0c6c4c4b146745f1b6c780f",
+    "data_candidate/manifest.json": "648f3c6b17f418c9232ba2b9e867c0a0734981af1df41ee4b8d763797bad9f1c",
+    "data_candidate/test.jsonl": "5412aa41f7aeb821742f09750cfcbf016c1400d6ec448657bc952e0fae00c171",
+    "data_candidate/test_hard.jsonl": "d64c5b4c729631585b412397e44751454ae97a999645b57cfebd25d8e2f7e059",
+    "data_candidate/train.jsonl": "7e62b3539f4c539acdf7fee920a07e9bb5f08bb60c9e19792d01d354a53635e1",
+    "data_candidate/valid.jsonl": "f66bced01f2c3a53717017cd88c9cd5b2dfc1e73fdadc3b3718199affd5849d4",
+    "data_history_v5/manifest.json": "c06900fed8a8e4dd217083c06934d599d6e96684093b11ee60102c671510f033",
+    "data_history_v5/test.jsonl": "1d7fefc4ff8cc959f89afb96d6f78c81a30f3436468f171ac61fc4a3bd652404",
+    "data_history_v5/train.jsonl": "07f8a5866fe32c7ca2e5962a748a1ff6ffefd7b8f79fede4edfdf2c1b77a17ed",
+    "data_history_v5/valid.jsonl": "0eac9bc8fc48f0cf5b303e139f3dcdbf16375da4a690c8b6e85e51f41dac1258",
+    "data_v1_backup/test.jsonl": "cea5421f0671a7ed6c5aefc0c12f06b027eb72722efd41a6bb9d8b82f8ec15a3",
+    "data_v1_backup/train.jsonl": "1943330023a92afda2bd2e0a8af9395d06873bb793c77a9462e061a2e325639b",
+    "data_v1_backup/valid.jsonl": "cea5421f0671a7ed6c5aefc0c12f06b027eb72722efd41a6bb9d8b82f8ec15a3",
+    "data_v2_backup/test.jsonl": "8ff85e0689503f55acf0707b3308716502238d2b2092b09f641c763ece7f86c0",
+    "data_v2_backup/test_hard.jsonl": "59643e5dc7c77d5d4434c95be6cb8df95c99dc79a3ff6e48cc6bcd4c63fa14e0",
+    "data_v2_backup/train.jsonl": "d23b193523e548c5845447831132f103caf7e4f351067e2e3850d729780f71bb",
+    "data_v2_backup/valid.jsonl": "e8febb52d9927172e2a276699c59ab93b403761fcdfc2b2e5ecaf7c22a25df9b",
+    "data_v3_oldspelling_backup/test.jsonl": "f6545a87c568b4238ebb2935fb84af99bf4afdb5769f87d3948e04aea204d03d",
+    "data_v3_oldspelling_backup/test_hard.jsonl": "4a1c6deec4c352d2a922dc4133ff04e4203fda0693402f6db85615dfb4eb2d0f",
+    "data_v3_oldspelling_backup/train.jsonl": "129b6ec0780fbd8daa9cc656a96a890614a09089c53854543b252bb9719b194d",
+    "data_v3_oldspelling_backup/valid.jsonl": "0d1411828acf473b48455990ec15cecfb353f1d81e837dcd2065e5a66efd6f97"
+  },
+  "observed_on": "2026-12-02",
+  "other_artifact_count": 90,
+  "recovery": {
+    "artifact_inventory": "artifact-hashes.json",
+    "artifact_inventory_sha256": "8bd3b6dcd63fb55d02cecec91d21f7db3f8e2d7352203d99832eee58097f82a1",
+    "off_machine_backup_verified": false,
+    "scope": "Owner-only same-Mac storage outside the checkout. No credentials, models, databases or uploads in the shared branch.",
+    "serving_inventory": "private-serving-hashes.json",
+    "serving_inventory_sha256": "35c9a3b7c7bcd7170f11bc77aab413e2efb3ec9662b29e2f1bfdc4a80accd2c2",
+    "source_bundle": "source-checkpoint-final.bundle",
+    "source_bundle_sha256": "df09a99724a3504d6b149e061b8492ff69bf240872c3a87dbb14d9f3ed882cc1"
+  },
+  "schema_version": 1,
+  "source": {
+    "commit": "2786ca55ba3eb2c2dcaeec6c3c7fb50627219547",
+    "file_count": 1502,
+    "original_worktree_head_at_capture": "57914e5e886dc54245c54d5fe22538e09e1a3ffa",
+    "tag": "local-checkpoint-20261202-pre-collaboration-v2",
+    "tag_location": "owner-held bundle, local only",
+    "tree": "de062452708298b1d68ee9cc99f0b762190e946f"
+  },
+  "weight_files": {
+    "gemma-base/model-00001-of-00002.safetensors": {
+      "bytes": 3273206126,
+      "sha256": "453cc0af7cd9a3bcaebea78432884d8fd738d5b263c3ce72bb5f50ab5e78ba55"
+    },
+    "gemma-base/model-00002-of-00002.safetensors": {
+      "bytes": 3301494681,
+      "sha256": "2d17a861a6f19da2bd201b33b19e909a28f5b09c1512b7dc3ee7905bc008b084"
+    }
+  }
+}

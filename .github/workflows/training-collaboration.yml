@@ -1,0 +1,22 @@
+name: Training contribution checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - 'codex/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-data:
+    name: Validate data and exporter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 backend/training/collaboration/dataset.py validate
+      - run: python3 -m unittest discover -s backend/training/collaboration/tests -q

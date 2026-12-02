@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv*/
+.env*
+*.patch
+*.bundle
+*.sqlite*
+*.db
+*.safetensors
+runs/
+exports/
